@@ -1,6 +1,8 @@
 #include "common/Diagnostics.hpp"
 #include "common/SourceFile.hpp"
 #include "driver/CommandLine.hpp"
+#include "lexer/Lexer.hpp"
+#include "lexer/TokenPrinter.hpp"
 
 #include <iostream>
 #include <string>
@@ -9,6 +11,7 @@
 namespace {
 
 constexpr int exitSuccess = 0;
+constexpr int exitSourceErrors = 1;
 constexpr int exitUsageError = 2;
 
 }
@@ -36,7 +39,14 @@ int main(int argc, char** argv) {
         return exitUsageError;
     }
 
-    std::cout << source->name() << ": " << source->lineCount() << " lines, " << source->text().size()
-              << " bytes\n";
-    return exitSuccess;
+    DiagnosticEngine diagnostics;
+    Lexer lexer(source, diagnostics);
+    std::vector<Token> tokens = lexer.tokenize();
+
+    if (commandLine.options.showTokens) {
+        printTokenStream(std::cout, tokens);
+    }
+
+    DiagnosticPrinter(*source).printAll(std::cerr, diagnostics);
+    return diagnostics.hasErrors() ? exitSourceErrors : exitSuccess;
 }

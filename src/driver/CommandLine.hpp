@@ -8,6 +8,7 @@ namespace bminor {
 struct Options {
     std::string inputPath;
     bool showHelp = false;
+    bool showTokens = false;
 };
 
 struct CommandLineResult {

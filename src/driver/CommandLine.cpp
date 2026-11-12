@@ -7,6 +7,8 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
     for (const std::string& argument : arguments) {
         if (argument == "-h" || argument == "--help") {
             result.options.showHelp = true;
+        } else if (argument == "--tokens") {
+            result.options.showTokens = true;
         } else if (!argument.empty() && argument[0] == '-') {
             result.ok = false;
             result.error = "unknown option '" + argument + "'";
@@ -30,6 +32,7 @@ std::string usageText(const std::string& programName) {
     return "usage: " + programName + " [options] <file.bminor>\n"
            "\n"
            "options:\n"
+           "  --tokens          print the token stream produced by the lexer\n"
            "  -h, --help        show this help message\n";
 }
 

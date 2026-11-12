@@ -15,3 +15,13 @@ The executable is placed in the build folder.
 ```bash
 ./build/bminor --help
 ```
+
+## Usage
+
+To see the token stream that the lexer produces for a source file run this command.
+
+```bash
+./build/bminor --tokens examples/valid/factorial.bminor
+```
+
+Every token is printed with its file name and line and column. Lexical errors are printed to standard error and the program keeps scanning after each one.
