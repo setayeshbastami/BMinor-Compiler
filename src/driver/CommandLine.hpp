@@ -1,0 +1,22 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+namespace bminor {
+
+struct Options {
+    std::string inputPath;
+    bool showHelp = false;
+};
+
+struct CommandLineResult {
+    Options options;
+    bool ok = true;
+    std::string error;
+};
+
+CommandLineResult parseCommandLine(const std::vector<std::string>& arguments);
+std::string usageText(const std::string& programName);
+
+}

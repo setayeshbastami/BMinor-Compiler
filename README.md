@@ -1,0 +1,17 @@
+# B-Minor Compiler Front End
+
+This repository holds my course project for the Principles of Compiler Design course at Amirkabir University of Technology. The project is a front end for the B-Minor language written in C++17 and it grows over three phases.
+
+## Building
+
+The project builds with GNU make and any C++17 compiler. On my machine I build it inside WSL Ubuntu with clang++.
+
+```bash
+make
+```
+
+The executable is placed in the build folder.
+
+```bash
+./build/bminor --help
+```
