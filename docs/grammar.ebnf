@@ -1,0 +1,45 @@
+program            ⇐ { declaration } EOF
+
+declaration        ⇐ IDENT ':' ( function_header ( '=' block | ';' ) | variable_tail )
+local_declaration  ⇐ IDENT ':' ( function_header ';' | variable_tail )
+function_header    ⇐ 'function' type '(' [ param_list ] ')'
+variable_tail      ⇐ type [ '=' initializer ] ';'
+param_list         ⇐ param { ',' param }
+param              ⇐ IDENT ':' type
+
+type               ⇐ 'integer' | 'boolean' | 'char' | 'string' | 'void'
+                   | 'array' '[' [ expression ] ']' type
+
+initializer        ⇐ expression
+                   | '{' initializer { ',' initializer } '}'
+
+block              ⇐ '{' { statement } '}'
+
+statement          ⇐ local_declaration
+                   | block
+                   | 'if' '(' expression ')' statement [ 'else' statement ]
+                   | 'for' '(' [ expression ] ';' [ expression ] ';' [ expression ] ')' statement
+                   | 'print' [ expression_list ] ';'
+                   | 'return' [ expression ] ';'
+                   | expression ';'
+
+expression_list    ⇐ expression { ',' expression }
+
+expression         ⇐ assignment
+assignment         ⇐ logical [ '=' assignment ]
+logical            ⇐ comparison { ( '&&' | '||' ) comparison }
+comparison         ⇐ additive { ( '<' | '<=' | '>' | '>=' | '==' | '!=' ) additive }
+additive           ⇐ term { ( '+' | '-' ) term }
+term               ⇐ power { ( '*' | '/' | '%' ) power }
+power              ⇐ unary [ '^' power ]
+unary              ⇐ ( '-' | '!' ) unary
+                   | increment
+increment          ⇐ postfix { '++' | '--' }
+postfix            ⇐ primary { '[' expression ']' | '(' [ expression_list ] ')' }
+primary            ⇐ IDENT
+                   | INTEGER_LITERAL
+                   | CHAR_LITERAL
+                   | STRING_LITERAL
+                   | 'true'
+                   | 'false'
+                   | '(' expression ')'

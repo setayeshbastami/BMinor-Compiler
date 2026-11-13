@@ -26,6 +26,10 @@ To see the token stream that the lexer produces for a source file run this comma
 
 Every token is printed with its file name and line and column. Lexical errors are printed to standard error and the program keeps scanning after each one.
 
+## Grammar
+
+The grammar of the parser is written in EBNF in [docs/grammar.ebnf](docs/grammar.ebnf). The file [docs/grammar.md](docs/grammar.md) explains how I designed it and lists the FIRST and FOLLOW sets and the two places where one token of lookahead is not enough.
+
 ## Testing
 
 The unit tests use a small test framework that lives in the tests folder so the project needs no outside library. This command builds the tests and runs all of them from the repository root.
