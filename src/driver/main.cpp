@@ -1,8 +1,10 @@
+#include "ast/AstPrinter.hpp"
 #include "common/Diagnostics.hpp"
 #include "common/SourceFile.hpp"
 #include "driver/CommandLine.hpp"
 #include "lexer/Lexer.hpp"
 #include "lexer/TokenPrinter.hpp"
+#include "parser/Parser.hpp"
 
 #include <iostream>
 #include <string>
@@ -43,8 +45,14 @@ int main(int argc, char** argv) {
     Lexer lexer(source, diagnostics);
     std::vector<Token> tokens = lexer.tokenize();
 
+    Parser parser(tokens, diagnostics);
+    std::unique_ptr<Program> program = parser.parseProgram();
+
     if (commandLine.options.showTokens) {
         printTokenStream(std::cout, tokens);
+    }
+    if (commandLine.options.showAst) {
+        printAst(std::cout, *program);
     }
 
     DiagnosticPrinter(*source).printAll(std::cerr, diagnostics);

@@ -11,6 +11,14 @@ TEST_CASE("command line", "input file with tokens option") {
     CHECK_EQ(result.options.inputPath, "prog.bminor");
 }
 
+TEST_CASE("command line", "ast option") {
+    auto result = parseCommandLine({"--ast", "--tokens", "prog.bminor"});
+    CHECK(result.ok);
+    CHECK(result.options.showAst);
+    CHECK(result.options.showTokens);
+    CHECK(bminor::usageText("bminor").find("--ast") != std::string::npos);
+}
+
 TEST_CASE("command line", "option order does not matter") {
     auto result = parseCommandLine({"prog.bminor", "--tokens"});
     CHECK(result.ok);

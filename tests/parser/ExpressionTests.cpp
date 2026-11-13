@@ -1,0 +1,137 @@
+#include "framework/TestFramework.hpp"
+#include "parser/Parser.hpp"
+#include "support/ParseHelpers.hpp"
+
+using bmtest::expressionShape;
+
+TEST_CASE("expressions", "multiplication binds tighter than addition") {
+    CHECK_EQ(expressionShape("a + b * c"), "(a + (b * c))");
+    CHECK_EQ(expressionShape("a * b + c"), "((a * b) + c)");
+    CHECK_EQ(expressionShape("2 * -3"), "(2 * (-3))");
+}
+
+TEST_CASE("expressions", "left associative levels") {
+    CHECK_EQ(expressionShape("a - b - c"), "((a - b) - c)");
+    CHECK_EQ(expressionShape("a / b % c"), "((a / b) % c)");
+    CHECK_EQ(expressionShape("a < b == c"), "((a < b) == c)");
+    CHECK_EQ(expressionShape("a && b && c"), "((a && b) && c)");
+}
+
+TEST_CASE("expressions", "power is right associative and above multiplication") {
+    CHECK_EQ(expressionShape("a ^ b ^ c"), "(a ^ (b ^ c))");
+    CHECK_EQ(expressionShape("a ^ b * c"), "((a ^ b) * c)");
+    CHECK_EQ(expressionShape("a * b ^ c"), "(a * (b ^ c))");
+}
+
+TEST_CASE("expressions", "unary operators bind tighter than power") {
+    CHECK_EQ(expressionShape("-a ^ b"), "((-a) ^ b)");
+    CHECK_EQ(expressionShape("a ^ -b"), "(a ^ (-b))");
+    CHECK_EQ(expressionShape("- -a"), "(-(-a))");
+    CHECK_EQ(expressionShape("!a && b"), "((!a) && b)");
+    CHECK_EQ(expressionShape("!!a"), "(!(!a))");
+}
+
+TEST_CASE("expressions", "logical operators share one level") {
+    CHECK_EQ(expressionShape("a || b && c"), "((a || b) && c)");
+    CHECK_EQ(expressionShape("a && b || c"), "((a && b) || c)");
+}
+
+TEST_CASE("expressions", "comparison is below arithmetic and above logic") {
+    CHECK_EQ(expressionShape("a + b < c * d"), "((a + b) < (c * d))");
+    CHECK_EQ(expressionShape("a < b && c != d"), "((a < b) && (c != d))");
+    CHECK_EQ(expressionShape("a <= b || c >= d"), "((a <= b) || (c >= d))");
+}
+
+TEST_CASE("expressions", "assignment is lowest and right associative") {
+    CHECK_EQ(expressionShape("a = b = c"), "(a = (b = c))");
+    CHECK_EQ(expressionShape("x = y + 1 == z"), "(x = ((y + 1) == z))");
+    CHECK_EQ(expressionShape("m[i][j] = f(g(x))"), "(m[i][j] = f(g(x)))");
+    CHECK_EQ(expressionShape("(a) = 1"), "(a = 1)");
+}
+
+TEST_CASE("expressions", "parentheses override precedence") {
+    CHECK_EQ(expressionShape("(a + b) * c"), "((a + b) * c)");
+    CHECK_EQ(expressionShape("(a ^ b) ^ c"), "((a ^ b) ^ c)");
+    CHECK_EQ(expressionShape("((((x))))"), "x");
+}
+
+TEST_CASE("expressions", "postfix increment and decrement") {
+    CHECK_EQ(expressionShape("x--"), "(x--)");
+    CHECK_EQ(expressionShape("a[i]++"), "(a[i]++)");
+    CHECK_EQ(expressionShape("-x++"), "(-(x++))");
+    CHECK_EQ(expressionShape("x++ + y"), "((x++) + y)");
+    CHECK_EQ(expressionShape("a+++b"), "((a++) + b)");
+}
+
+TEST_CASE("expressions", "calls and indexing") {
+    CHECK_EQ(expressionShape("f()"), "f()");
+    CHECK_EQ(expressionShape("f(a, b + 1)[2]"), "f(a, (b + 1))[2]");
+    CHECK_EQ(expressionShape("a[b[c]]"), "a[b[c]]");
+    CHECK_EQ(expressionShape("f(x = 1)"), "f((x = 1))");
+}
+
+TEST_CASE("expressions", "literals") {
+    CHECK_EQ(expressionShape("x = 'a'"), "(x = 'a')");
+    CHECK_EQ(expressionShape("x = '\\n'"), "(x = '\\n')");
+    CHECK_EQ(expressionShape("s = \"hi\\n\""), "(s = \"hi\\n\")");
+    CHECK_EQ(expressionShape("b = true || false"), "(b = (true || false))");
+    CHECK_EQ(expressionShape("n = 9223372036854775807"), "(n = 9223372036854775807)");
+}
+
+TEST_CASE("expressions", "assignment target must be a variable or array element") {
+    CHECK_EQ(expressionShape("1 = x"), "error 2:3 the left side of '=' must be a variable or an array element");
+    CHECK_EQ(expressionShape("a + b = c"), "error 2:7 the left side of '=' must be a variable or an array element");
+    CHECK_EQ(expressionShape("f() = 2"), "error 2:5 the left side of '=' must be a variable or an array element");
+}
+
+TEST_CASE("expressions", "increment needs a variable or array element") {
+    CHECK_EQ(expressionShape("f(x)++"), "error 2:5 '++' can only be applied to a variable or an array element");
+    CHECK_EQ(expressionShape("x++--"), "error 2:4 '--' can only be applied to a variable or an array element");
+    CHECK_EQ(expressionShape("5--"), "error 2:2 '--' can only be applied to a variable or an array element");
+}
+
+TEST_CASE("expressions", "only names can be called") {
+    CHECK_EQ(expressionShape("a[0](1)"), "error 2:5 only a function name can be called");
+    CHECK_EQ(expressionShape("(f)(1)"), "f(1)");
+    CHECK_EQ(expressionShape("f(1)(2)"), "error 2:5 only a function name can be called");
+}
+
+TEST_CASE("expressions", "malformed expressions") {
+    CHECK_EQ(expressionShape("--x"), "error 2:1 expected an expression but found '--'");
+    CHECK_EQ(expressionShape("x = "), "error 2:5 expected an expression but found ';'");
+    CHECK_EQ(expressionShape("f(1,)"), "error 2:5 expected an expression but found ')'");
+    CHECK_EQ(expressionShape("a[1"), "error 2:4 expected ']' to close the array index but found ';'");
+    CHECK_EQ(expressionShape("(a + b"), "error 2:7 expected ')' to close the parenthesis but found ';'");
+    CHECK_EQ(expressionShape("f(a b)"), "error 2:5 expected ')' to close the argument list but found identifier 'b'");
+    CHECK_EQ(expressionShape("a * / b"), "error 2:5 expected an expression but found '/'");
+}
+
+TEST_CASE("expressions", "node locations point at the operator or the name") {
+    auto result = bmtest::parseText("f: function void () = {\n  total = n * fact(n - 1);\n}");
+    REQUIRE_EQ(result.syntaxErrorCount(), std::size_t{0});
+    auto* function = dynamic_cast<bminor::FuncDecl*>(result.program->declarations.at(0).get());
+    REQUIRE(function != nullptr);
+    auto* statement = dynamic_cast<bminor::ExprStmt*>(function->body->statements.at(0).get());
+    REQUIRE(statement != nullptr);
+    auto* assign = dynamic_cast<bminor::AssignExpr*>(statement->expression.get());
+    REQUIRE(assign != nullptr);
+    CHECK_EQ(statement->location.lineColumn(), "2:3");
+    CHECK_EQ(assign->location.lineColumn(), "2:9");
+    auto* product = dynamic_cast<bminor::BinaryExpr*>(assign->value.get());
+    REQUIRE(product != nullptr);
+    CHECK_EQ(product->location.lineColumn(), "2:13");
+    CHECK_EQ(product->left->location.lineColumn(), "2:11");
+    CHECK_EQ(product->right->location.lineColumn(), "2:15");
+}
+
+TEST_CASE("expressions", "assignable expressions") {
+    auto result = bmtest::parseText("f: function void () = {\n  a[1];\n  b;\n  c + 1;\n}");
+    auto* function = dynamic_cast<bminor::FuncDecl*>(result.program->declarations.at(0).get());
+    REQUIRE(function != nullptr);
+    auto expressionAt = [&](std::size_t index) -> const bminor::Expr& {
+        return *dynamic_cast<bminor::ExprStmt&>(*function->body->statements.at(index)).expression;
+    };
+    CHECK(bminor::isAssignable(expressionAt(0)));
+    CHECK(bminor::isAssignable(expressionAt(1)));
+    CHECK_FALSE(bminor::isAssignable(expressionAt(2)));
+}

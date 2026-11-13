@@ -26,6 +26,14 @@ To see the token stream that the lexer produces for a source file run this comma
 
 Every token is printed with its file name and line and column. Lexical errors are printed to standard error and the program keeps scanning after each one.
 
+To see the abstract syntax tree that the parser builds run this command.
+
+```bash
+./build/bminor --ast examples/valid/factorial.bminor
+```
+
+Each node is printed with its fields and its line and column. Every node also has a type field that stays null in this phase because types are checked in phase 2. Syntax errors are printed to standard error in the same format as lexical errors. The program exits with status 0 when the file has no errors and with status 1 when it has any lexical or syntax error.
+
 ## Grammar
 
 The grammar of the parser is written in EBNF in [docs/grammar.ebnf](docs/grammar.ebnf). The file [docs/grammar.md](docs/grammar.md) explains how I designed it and lists the FIRST and FOLLOW sets and the two places where one token of lookahead is not enough.

@@ -9,6 +9,7 @@ struct Options {
     std::string inputPath;
     bool showHelp = false;
     bool showTokens = false;
+    bool showAst = false;
 };
 
 struct CommandLineResult {
