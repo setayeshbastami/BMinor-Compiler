@@ -25,3 +25,17 @@ To see the token stream that the lexer produces for a source file run this comma
 ```
 
 Every token is printed with its file name and line and column. Lexical errors are printed to standard error and the program keeps scanning after each one.
+
+## Testing
+
+The unit tests use a small test framework that lives in the tests folder so the project needs no outside library. This command builds the tests and runs all of them from the repository root.
+
+```bash
+make test
+```
+
+The test program can also run a subset of the tests. Each argument is matched against the suite and test names and a test runs when any argument appears in its name.
+
+```bash
+./build/bminor_tests lexer
+```
