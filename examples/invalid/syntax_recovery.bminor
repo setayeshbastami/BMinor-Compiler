@@ -1,0 +1,14 @@
+count: integer = 10;
+limit: integer = ;
+
+sum: function integer (values: array [] integer, n: integer) = {
+    total: integer = 0
+    for (i = 0, i < n; i++) {
+        total = total + values[i];
+    }
+    while (total > 100) total = total / 2;
+    if (total > 50 return total;
+    return total;
+}
+
+flag: boolean = true;

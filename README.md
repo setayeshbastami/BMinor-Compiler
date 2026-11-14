@@ -34,9 +34,15 @@ To see the abstract syntax tree that the parser builds run this command.
 
 Each node is printed with its fields and its line and column. Every node also has a type field that stays null in this phase because types are checked in phase 2. Syntax errors are printed to standard error in the same format as lexical errors. The program exits with status 0 when the file has no errors and with status 1 when it has any lexical or syntax error.
 
+The parser does not stop at the first syntax error. It uses panic mode recovery so every independent error in the file is reported and the tree still holds the parts that were parsed correctly. This example has five different mistakes and all of them are reported in one run.
+
+```bash
+./build/bminor examples/invalid/syntax_recovery.bminor
+```
+
 ## Grammar
 
-The grammar of the parser is written in EBNF in [docs/grammar.ebnf](docs/grammar.ebnf). The file [docs/grammar.md](docs/grammar.md) explains how I designed it and lists the FIRST and FOLLOW sets and the two places where one token of lookahead is not enough.
+The grammar of the parser is written in EBNF in [docs/grammar.ebnf](docs/grammar.ebnf). The file [docs/grammar.md](docs/grammar.md) explains how I designed it and lists the FIRST and FOLLOW sets and the two places where one token of lookahead is not enough. It also describes the synchronizing sets that the parser uses to recover from syntax errors.
 
 ## Testing
 

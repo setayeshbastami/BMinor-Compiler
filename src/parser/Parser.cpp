@@ -50,12 +50,129 @@ const Token& Parser::peekToken(std::size_t ahead) const {
     return index < tokens_.size() ? tokens_[index] : tokens_.back();
 }
 
+Parser::NestingGuard::NestingGuard(Parser& parser) : parser_(parser) {
+    if (parser_.depth_ >= maxNesting) {
+        parser_.fail(parser_.current(), "the program is nested too deeply, the limit is " +
+                                            std::to_string(maxNesting) + " levels");
+    }
+    ++parser_.depth_;
+}
+
+Parser::NestingGuard::~NestingGuard() {
+    --parser_.depth_;
+}
+
+void Parser::checkChainLength(std::size_t length) {
+    if (depth_ + length > maxNesting) {
+        fail(current(), "the expression is too long, the limit is " + std::to_string(maxNesting) +
+                            " operators in one chain");
+    }
+}
+
+bool Parser::atDeclarationStart() const {
+    return check(TokenKind::Identifier) && peekToken(1).is(TokenKind::Colon);
+}
+
 const Token& Parser::advance() {
     const Token& token = tokens_[position_];
     if (!token.is(TokenKind::EndOfFile)) {
         ++position_;
     }
+    panicking_ = false;
     return token;
+}
+
+void Parser::skipToken() {
+    if (!check(TokenKind::EndOfFile)) {
+        ++position_;
+    }
+}
+
+void Parser::synchronizeStatement() {
+    while (!check(TokenKind::EndOfFile)) {
+        switch (current().kind) {
+        case TokenKind::Semicolon:
+            skipToken();
+            return;
+        case TokenKind::RightBrace:
+        case TokenKind::LeftBrace:
+        case TokenKind::KwIf:
+        case TokenKind::KwElse:
+        case TokenKind::KwFor:
+        case TokenKind::KwPrint:
+        case TokenKind::KwReturn:
+        case TokenKind::KwWhile:
+            return;
+        default:
+            break;
+        }
+        if (atDeclarationStart()) {
+            return;
+        }
+        skipToken();
+    }
+}
+
+void Parser::recoverInsideHeader(std::size_t semicolonsAllowed) {
+    std::size_t parenDepth = 1;
+    while (!check(TokenKind::EndOfFile)) {
+        switch (current().kind) {
+        case TokenKind::LeftParen:
+            ++parenDepth;
+            break;
+        case TokenKind::RightParen:
+            skipToken();
+            if (--parenDepth == 0) {
+                return;
+            }
+            continue;
+        case TokenKind::Semicolon:
+            if (semicolonsAllowed == 0) {
+                return;
+            }
+            --semicolonsAllowed;
+            break;
+        case TokenKind::LeftBrace:
+        case TokenKind::RightBrace:
+        case TokenKind::KwIf:
+        case TokenKind::KwElse:
+        case TokenKind::KwFor:
+        case TokenKind::KwPrint:
+        case TokenKind::KwReturn:
+        case TokenKind::KwWhile:
+            return;
+        default:
+            break;
+        }
+        skipToken();
+    }
+}
+
+bool Parser::atDeclarationBoundary() const {
+    if (!atDeclarationStart()) {
+        return false;
+    }
+    if (position_ == 0) {
+        return true;
+    }
+    const Token& previous = tokens_[position_ - 1];
+    return previous.is(TokenKind::Semicolon) || previous.is(TokenKind::RightBrace) ||
+           previous.location.line < current().location.line;
+}
+
+void Parser::synchronizeDeclaration() {
+    std::size_t braceDepth = 0;
+    while (!check(TokenKind::EndOfFile)) {
+        if (braceDepth == 0 && atDeclarationBoundary()) {
+            return;
+        }
+        if (check(TokenKind::LeftBrace)) {
+            ++braceDepth;
+        } else if (check(TokenKind::RightBrace) && braceDepth > 0) {
+            --braceDepth;
+        }
+        skipToken();
+    }
 }
 
 bool Parser::accept(TokenKind kind) {
@@ -76,6 +193,12 @@ const Token& Parser::expect(TokenKind kind, std::string_view context) {
         message += context;
     }
     message += " but found " + describeToken(current());
+    if (kind == TokenKind::Semicolon && position_ > 0 &&
+        tokens_[position_ - 1].location.line < current().location.line) {
+        reportError(current(), message);
+        panicking_ = true;
+        return tokens_[position_ - 1];
+    }
     fail(current(), message);
 }
 
@@ -99,11 +222,16 @@ std::unique_ptr<Program> Parser::parseProgram() {
     SourceLocation start;
     start.file = tokens_.back().location.file;
     auto program = std::make_unique<Program>(start);
-    try {
-        while (!check(TokenKind::EndOfFile)) {
+    while (!check(TokenKind::EndOfFile)) {
+        std::size_t startPosition = position_;
+        try {
             program->declarations.push_back(parseDeclaration(true));
+        } catch (const ParseFailure&) {
+            synchronizeDeclaration();
+            if (position_ == startPosition) {
+                skipToken();
+            }
         }
-    } catch (const ParseFailure&) {
     }
     return program;
 }
@@ -167,6 +295,7 @@ std::unique_ptr<Param> Parser::parseParam() {
 }
 
 TypePtr Parser::parseType() {
+    NestingGuard guard(*this);
     if (std::optional<PrimitiveKind> primitive = primitiveFor(current().kind)) {
         const Token& keyword = advance();
         return std::make_unique<PrimitiveType>(keyword.location, *primitive);
@@ -186,6 +315,7 @@ TypePtr Parser::parseType() {
 }
 
 ExprPtr Parser::parseInitializer() {
+    NestingGuard guard(*this);
     if (!check(TokenKind::LeftBrace)) {
         return parseExpression();
     }
@@ -199,7 +329,21 @@ ExprPtr Parser::parseInitializer() {
     return list;
 }
 
+StmtPtr Parser::parseStatementOrRecover() {
+    std::size_t startPosition = position_;
+    try {
+        return parseStatement();
+    } catch (const ParseFailure&) {
+        synchronizeStatement();
+        if (position_ == startPosition) {
+            skipToken();
+        }
+        return nullptr;
+    }
+}
+
 StmtPtr Parser::parseStatement() {
+    NestingGuard guard(*this);
     switch (current().kind) {
     case TokenKind::LeftBrace:
         return parseBlock();
@@ -211,10 +355,20 @@ StmtPtr Parser::parseStatement() {
         return parsePrint();
     case TokenKind::KwReturn:
         return parseReturn();
+    case TokenKind::KwWhile:
+        return parseWhile();
+    case TokenKind::KwElse: {
+        bool recovering = panicking_;
+        const Token& keyword = advance();
+        if (!recovering) {
+            reportError(keyword, "'else' without a matching 'if'");
+        }
+        return parseStatement();
+    }
     default:
         break;
     }
-    if (check(TokenKind::Identifier) && peekToken(1).is(TokenKind::Colon)) {
+    if (atDeclarationStart()) {
         SourceLocation location = current().location;
         return std::make_unique<DeclStmt>(location, parseDeclaration(false));
     }
@@ -225,8 +379,15 @@ StmtPtr Parser::parseIf() {
     const Token& keyword = advance();
     auto statement = std::make_unique<IfStmt>(keyword.location);
     expect(TokenKind::LeftParen, "after 'if'");
-    statement->condition = parseExpression();
-    expect(TokenKind::RightParen, "after the if condition");
+    try {
+        statement->condition = parseExpression();
+        expect(TokenKind::RightParen, "after the if condition");
+    } catch (const ParseFailure&) {
+        recoverInsideHeader(0);
+    }
+    if (check(TokenKind::KwElse)) {
+        fail(current(), "expected a statement before 'else'");
+    }
     statement->thenBranch = parseStatement();
     if (accept(TokenKind::KwElse)) {
         statement->elseBranch = parseStatement();
@@ -238,18 +399,25 @@ StmtPtr Parser::parseFor() {
     const Token& keyword = advance();
     auto statement = std::make_unique<ForStmt>(keyword.location);
     expect(TokenKind::LeftParen, "after 'for'");
-    if (!check(TokenKind::Semicolon)) {
-        statement->init = parseExpression();
+    std::size_t semicolonsLeft = 2;
+    try {
+        if (!check(TokenKind::Semicolon)) {
+            statement->init = parseExpression();
+        }
+        expect(TokenKind::Semicolon, "after the loop initializer");
+        --semicolonsLeft;
+        if (!check(TokenKind::Semicolon)) {
+            statement->condition = parseExpression();
+        }
+        expect(TokenKind::Semicolon, "after the loop condition");
+        --semicolonsLeft;
+        if (!check(TokenKind::RightParen)) {
+            statement->step = parseExpression();
+        }
+        expect(TokenKind::RightParen, "to close the for header");
+    } catch (const ParseFailure&) {
+        recoverInsideHeader(semicolonsLeft);
     }
-    expect(TokenKind::Semicolon, "after the loop initializer");
-    if (!check(TokenKind::Semicolon)) {
-        statement->condition = parseExpression();
-    }
-    expect(TokenKind::Semicolon, "after the loop condition");
-    if (!check(TokenKind::RightParen)) {
-        statement->step = parseExpression();
-    }
-    expect(TokenKind::RightParen, "to close the for header");
     statement->body = parseStatement();
     return statement;
 }
@@ -274,13 +442,33 @@ StmtPtr Parser::parseReturn() {
     return statement;
 }
 
+StmtPtr Parser::parseWhile() {
+    const Token& keyword = advance();
+    reportError(keyword, "B-Minor has no while loop, write it as for (; condition ;) instead");
+    auto statement = std::make_unique<ForStmt>(keyword.location);
+    expect(TokenKind::LeftParen, "after 'while'");
+    try {
+        statement->condition = parseExpression();
+        expect(TokenKind::RightParen, "after the loop condition");
+    } catch (const ParseFailure&) {
+        recoverInsideHeader(0);
+    }
+    statement->body = parseStatement();
+    return statement;
+}
+
 std::unique_ptr<BlockStmt> Parser::parseBlock() {
     const Token& brace = expect(TokenKind::LeftBrace, "to start a block");
     auto block = std::make_unique<BlockStmt>(brace.location);
     while (!check(TokenKind::RightBrace) && !check(TokenKind::EndOfFile)) {
-        block->statements.push_back(parseStatement());
+        if (StmtPtr statement = parseStatementOrRecover()) {
+            block->statements.push_back(std::move(statement));
+        }
     }
-    expect(TokenKind::RightBrace, "to close the block");
+    if (!accept(TokenKind::RightBrace)) {
+        reportError(current(), "expected '}' to close the block that starts at " + brace.location.lineColumn() +
+                                   " but found end of file");
+    }
     return block;
 }
 
@@ -292,6 +480,7 @@ StmtPtr Parser::parseExpressionStatement() {
 }
 
 ExprPtr Parser::parseExpression() {
+    NestingGuard guard(*this);
     return parseAssignment();
 }
 
@@ -304,6 +493,7 @@ ExprPtr Parser::parseAssignment() {
     if (!isAssignable(*target)) {
         reportError(equals, "the left side of '=' must be a variable or an array element");
     }
+    NestingGuard guard(*this);
     ExprPtr value = parseAssignment();
     return std::make_unique<AssignExpr>(equals.location, std::move(target), std::move(value));
 }
@@ -318,51 +508,42 @@ std::optional<BinaryOp> Parser::currentBinaryOp(
     return std::nullopt;
 }
 
-ExprPtr Parser::parseLogical() {
-    ExprPtr left = parseComparison();
-    while (auto op = currentBinaryOp({{TokenKind::AndAnd, BinaryOp::And}, {TokenKind::OrOr, BinaryOp::Or}})) {
+ExprPtr Parser::parseLeftAssociative(OperandParser operand,
+                                     std::initializer_list<std::pair<TokenKind, BinaryOp>> operators) {
+    ExprPtr left = (this->*operand)();
+    std::size_t chainLength = 0;
+    while (auto op = currentBinaryOp(operators)) {
+        checkChainLength(++chainLength);
         const Token& opToken = advance();
-        ExprPtr right = parseComparison();
+        ExprPtr right = (this->*operand)();
         left = std::make_unique<BinaryExpr>(opToken.location, *op, std::move(left), std::move(right));
     }
     return left;
+}
+
+ExprPtr Parser::parseLogical() {
+    return parseLeftAssociative(&Parser::parseComparison,
+                                {{TokenKind::AndAnd, BinaryOp::And}, {TokenKind::OrOr, BinaryOp::Or}});
 }
 
 ExprPtr Parser::parseComparison() {
-    ExprPtr left = parseAdditive();
-    while (auto op = currentBinaryOp({{TokenKind::Less, BinaryOp::Less},
-                                      {TokenKind::LessEqual, BinaryOp::LessEqual},
-                                      {TokenKind::Greater, BinaryOp::Greater},
-                                      {TokenKind::GreaterEqual, BinaryOp::GreaterEqual},
-                                      {TokenKind::EqualEqual, BinaryOp::Equal},
-                                      {TokenKind::NotEqual, BinaryOp::NotEqual}})) {
-        const Token& opToken = advance();
-        ExprPtr right = parseAdditive();
-        left = std::make_unique<BinaryExpr>(opToken.location, *op, std::move(left), std::move(right));
-    }
-    return left;
+    return parseLeftAssociative(&Parser::parseAdditive, {{TokenKind::Less, BinaryOp::Less},
+                                                         {TokenKind::LessEqual, BinaryOp::LessEqual},
+                                                         {TokenKind::Greater, BinaryOp::Greater},
+                                                         {TokenKind::GreaterEqual, BinaryOp::GreaterEqual},
+                                                         {TokenKind::EqualEqual, BinaryOp::Equal},
+                                                         {TokenKind::NotEqual, BinaryOp::NotEqual}});
 }
 
 ExprPtr Parser::parseAdditive() {
-    ExprPtr left = parseTerm();
-    while (auto op = currentBinaryOp({{TokenKind::Plus, BinaryOp::Add}, {TokenKind::Minus, BinaryOp::Subtract}})) {
-        const Token& opToken = advance();
-        ExprPtr right = parseTerm();
-        left = std::make_unique<BinaryExpr>(opToken.location, *op, std::move(left), std::move(right));
-    }
-    return left;
+    return parseLeftAssociative(&Parser::parseTerm,
+                                {{TokenKind::Plus, BinaryOp::Add}, {TokenKind::Minus, BinaryOp::Subtract}});
 }
 
 ExprPtr Parser::parseTerm() {
-    ExprPtr left = parsePower();
-    while (auto op = currentBinaryOp({{TokenKind::Star, BinaryOp::Multiply},
-                                      {TokenKind::Slash, BinaryOp::Divide},
-                                      {TokenKind::Percent, BinaryOp::Modulo}})) {
-        const Token& opToken = advance();
-        ExprPtr right = parsePower();
-        left = std::make_unique<BinaryExpr>(opToken.location, *op, std::move(left), std::move(right));
-    }
-    return left;
+    return parseLeftAssociative(&Parser::parsePower, {{TokenKind::Star, BinaryOp::Multiply},
+                                                      {TokenKind::Slash, BinaryOp::Divide},
+                                                      {TokenKind::Percent, BinaryOp::Modulo}});
 }
 
 ExprPtr Parser::parsePower() {
@@ -371,6 +552,7 @@ ExprPtr Parser::parsePower() {
         return base;
     }
     const Token& caret = advance();
+    NestingGuard guard(*this);
     ExprPtr exponent = parsePower();
     return std::make_unique<BinaryExpr>(caret.location, BinaryOp::Power, std::move(base), std::move(exponent));
 }
@@ -379,6 +561,7 @@ ExprPtr Parser::parseUnary() {
     if (check(TokenKind::Minus) || check(TokenKind::Not)) {
         const Token& opToken = advance();
         UnaryOp op = opToken.is(TokenKind::Minus) ? UnaryOp::Negate : UnaryOp::Not;
+        NestingGuard guard(*this);
         ExprPtr operand = parseUnary();
         return std::make_unique<UnaryExpr>(opToken.location, op, std::move(operand));
     }
@@ -387,7 +570,9 @@ ExprPtr Parser::parseUnary() {
 
 ExprPtr Parser::parseIncrement() {
     ExprPtr operand = parsePostfix();
+    std::size_t chainLength = 0;
     while (check(TokenKind::PlusPlus) || check(TokenKind::MinusMinus)) {
+        checkChainLength(++chainLength);
         const Token& opToken = advance();
         if (!isAssignable(*operand)) {
             reportError(opToken, "'" + opToken.lexeme + "' can only be applied to a variable or an array element");
@@ -400,7 +585,11 @@ ExprPtr Parser::parseIncrement() {
 
 ExprPtr Parser::parsePostfix() {
     ExprPtr expression = parsePrimary();
+    std::size_t chainLength = 0;
     while (true) {
+        if (check(TokenKind::LeftBracket) || check(TokenKind::LeftParen)) {
+            checkChainLength(++chainLength);
+        }
         if (check(TokenKind::LeftBracket)) {
             const Token& bracket = advance();
             ExprPtr index = parseExpression();

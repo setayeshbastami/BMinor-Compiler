@@ -181,5 +181,8 @@ TEST_CASE("statements", "errors at the end of statements") {
 
 TEST_CASE("statements", "else without a then branch") {
     CHECK_EQ(errorsOf(inFunction("if (a) else b;")),
-             std::vector<std::string>{"2:8 expected an expression but found keyword 'else'"});
+             std::vector<std::string>{"2:8 expected a statement before 'else'"});
+    auto result = parseText(inFunction("if (a) else b;\nc = 1;"));
+    CHECK_EQ(result.syntaxErrorCount(), std::size_t{1});
+    CHECK_EQ(bodyOf(result).statements.size(), std::size_t{2});
 }

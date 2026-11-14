@@ -145,7 +145,7 @@ TEST_CASE("declarations", "statement at the top level") {
 
 TEST_CASE("declarations", "unclosed block at end of file") {
     CHECK_EQ(errorsOf("f: function void () = {\n  x = 1;\n"),
-             std::vector<std::string>{"3:1 expected '}' to close the block but found end of file"});
+             std::vector<std::string>{"3:1 expected '}' to close the block that starts at 1:23 but found end of file"});
 }
 
 TEST_CASE("declarations", "nested function definition") {

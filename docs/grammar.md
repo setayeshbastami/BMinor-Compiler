@@ -191,3 +191,45 @@ Both `local_declaration` and `expression ';'` can start with `IDENT` so one toke
 ### The dangling else
 
 In `if (a) if (b) x = 1; else x = 2;` the `else` could belong to either if. In terms of the sets `else` is in FIRST of the optional else part and also in FOLLOW of `statement`. This is the dangling else ambiguity from the course slides. My parser always takes the else part when it sees `else` so the else is attached to the nearest if that does not have one yet. This is the same rule that C and Java use.
+
+## Error recovery
+
+The parser uses panic mode recovery from the course. When the current token cannot continue the rule being parsed the parser reports one syntax error and throws an internal exception. The exception is caught at the nearest statement inside a block or at the nearest top level declaration. There the parser skips tokens until it reaches a synchronizing token and then it goes on with the next statement or declaration. The tree keeps everything that was parsed before and after the bad part.
+
+### Synchronizing sets
+
+| where the error is caught | the parser skips until | and then |
+|---|---|---|
+| a statement inside a block | `;` | it consumes the `;` and starts the next statement |
+| a statement inside a block | `}` `{` `if` `else` `for` `print` `return` `while` or `IDENT ':'` | it stops before the token so it starts the next statement or closes the block |
+| a top level declaration | `IDENT ':'` outside any braces that starts a line or comes right after `;` or `}` | it stops before the name and parses a new declaration |
+| the header of `if` `for` or `while` | the matching `)` | it consumes the `)` and parses the body as usual |
+
+The statement set comes from FOLLOW of `statement` together with `;` which ends most statements. FOLLOW of `statement` also has `(` `-` `!` and the literals but these tokens often appear in the middle of a broken expression. Stopping at them would start a new statement in the middle of the old one and cause more errors so I left them out. `IDENT` is kept only when `:` follows it because then it can only start a declaration. The top level set is FIRST of `declaration`. The parser counts braces while it skips so the body of a broken function is skipped as a whole and its local declarations are not taken for global ones.
+
+A header is the part of a statement between its parentheses. When the error is inside a header the parser skips to the closing parenthesis and still parses the body. This keeps the statement in the tree so a later `else` still finds its `if`. The skip also stops at `{` `}` and the statement keywords because a missing `)` is common and the body usually starts right there.
+
+### Avoiding cascades
+
+After an error the parser is in panic mode and it does not report new errors until it consumes a token in the normal way. So errors that only follow from the first one are not printed. In `if (a b) x = 1; else y = 2;` only the missing `)` is reported and the if statement still gets both of its branches. If no token is consumed during recovery the parser skips one token so it can never get stuck in a loop.
+
+### Missing semicolon at the end of a line
+
+A missing `;` is the most common mistake. When the parser expects `;` and the next token is already on a later line it reports the error and goes on as if the `;` was there. So the next line is parsed normally and its own errors are still found. When the missing `;` is in the middle of a line the normal panic mode is used.
+
+### Errors with their own messages
+
+| situation | message |
+|---|---|
+| a `while` loop | `B-Minor has no while loop, write it as for (; condition ;) instead` |
+| `else` with no `if` before it | `'else' without a matching 'if'` |
+| `if (c) else` with no then branch | `expected a statement before 'else'` |
+| a function body inside a block | `function definitions cannot be nested inside a block` |
+| `{` right after a function header | `expected '=' before the body of function 'name'` |
+| a block that is still open at the end of the file | `expected '}' to close the block that starts at line:column but found end of file` |
+| more than 500 nested levels | `the program is nested too deeply, the limit is 500 levels` |
+| more than 500 operators in one chain | `the expression is too long, the limit is 500 operators in one chain` |
+
+For a `while` loop the parser still reads the condition and the body and keeps them in the tree as a for loop with only a condition. This way the rest of the function is checked normally.
+
+The two limits protect the recursive descent functions from running out of stack on very deep input. Real programs never get close to them.
