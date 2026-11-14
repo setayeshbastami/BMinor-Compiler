@@ -2,6 +2,8 @@
 #include "common/Diagnostics.hpp"
 #include "common/SourceFile.hpp"
 #include "driver/CommandLine.hpp"
+#include "highlight/AnsiRenderer.hpp"
+#include "highlight/Highlighter.hpp"
 #include "lexer/Lexer.hpp"
 #include "lexer/TokenPrinter.hpp"
 #include "parser/Parser.hpp"
@@ -53,6 +55,9 @@ int main(int argc, char** argv) {
     }
     if (commandLine.options.showAst) {
         printAst(std::cout, *program);
+    }
+    if (commandLine.options.showAnsi) {
+        std::cout << renderAnsi(source->text(), highlightTokens(tokens, program.get(), diagnostics));
     }
 
     DiagnosticPrinter(*source).printAll(std::cerr, diagnostics);

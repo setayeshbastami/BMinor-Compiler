@@ -19,6 +19,13 @@ TEST_CASE("command line", "ast option") {
     CHECK(bminor::usageText("bminor").find("--ast") != std::string::npos);
 }
 
+TEST_CASE("command line", "ansi option") {
+    auto result = parseCommandLine({"--ansi", "prog.bminor"});
+    CHECK(result.ok);
+    CHECK(result.options.showAnsi);
+    CHECK(bminor::usageText("bminor").find("--ansi") != std::string::npos);
+}
+
 TEST_CASE("command line", "option order does not matter") {
     auto result = parseCommandLine({"prog.bminor", "--tokens"});
     CHECK(result.ok);

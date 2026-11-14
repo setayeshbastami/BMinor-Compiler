@@ -10,6 +10,7 @@ struct Options {
     bool showHelp = false;
     bool showTokens = false;
     bool showAst = false;
+    bool showAnsi = false;
 };
 
 struct CommandLineResult {

@@ -11,6 +11,8 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
             result.options.showTokens = true;
         } else if (argument == "--ast") {
             result.options.showAst = true;
+        } else if (argument == "--ansi") {
+            result.options.showAnsi = true;
         } else if (!argument.empty() && argument[0] == '-') {
             result.ok = false;
             result.error = "unknown option '" + argument + "'";
@@ -36,6 +38,7 @@ std::string usageText(const std::string& programName) {
            "options:\n"
            "  --tokens          print the token stream produced by the lexer\n"
            "  --ast             print the abstract syntax tree built by the parser\n"
+           "  --ansi            print the source with syntax highlighting for the terminal\n"
            "  -h, --help        show this help message\n";
 }
 

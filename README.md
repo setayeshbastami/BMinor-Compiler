@@ -40,6 +40,16 @@ The parser does not stop at the first syntax error. It uses panic mode recovery 
 ./build/bminor examples/invalid/syntax_recovery.bminor
 ```
 
+## Syntax highlighting
+
+The highlighter colors the source by the role of each token. Keywords and type names and literals and operators and comments get their color from the lexer. Identifiers get their color from the AST so a function name is yellow where it is declared and where it is used while a variable keeps the default color of the terminal. Names are looked up through the scopes of the program so a parameter or a local variable that has the same name as a function is still shown as a variable. Tokens with a lexical or syntax error are red and underlined. This command prints the highlighted source in the terminal.
+
+```bash
+./build/bminor --ansi examples/valid/factorial.bminor
+```
+
+The orange and green and gray colors use the 256 color mode of the terminal which almost every modern terminal supports.
+
 ## Grammar
 
 The grammar of the parser is written in EBNF in [docs/grammar.ebnf](docs/grammar.ebnf). The file [docs/grammar.md](docs/grammar.md) explains how I designed it and lists the FIRST and FOLLOW sets and the two places where one token of lookahead is not enough. It also describes the synchronizing sets that the parser uses to recover from syntax errors.
