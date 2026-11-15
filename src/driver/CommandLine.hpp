@@ -11,6 +11,7 @@ struct Options {
     bool showTokens = false;
     bool showAst = false;
     bool showAnsi = false;
+    std::string htmlPath;
 };
 
 struct CommandLineResult {

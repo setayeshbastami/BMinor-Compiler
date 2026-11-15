@@ -26,6 +26,21 @@ TEST_CASE("command line", "ansi option") {
     CHECK(bminor::usageText("bminor").find("--ansi") != std::string::npos);
 }
 
+TEST_CASE("command line", "html option takes a file name") {
+    auto result = parseCommandLine({"prog.bminor", "--html", "out.html"});
+    CHECK(result.ok);
+    CHECK_EQ(result.options.htmlPath, "out.html");
+    CHECK_EQ(result.options.inputPath, "prog.bminor");
+
+    auto toStdout = parseCommandLine({"--html", "-", "prog.bminor"});
+    CHECK(toStdout.ok);
+    CHECK_EQ(toStdout.options.htmlPath, "-");
+
+    auto missing = parseCommandLine({"prog.bminor", "--html"});
+    CHECK_FALSE(missing.ok);
+    CHECK_EQ(missing.error, "option '--html' needs an output file name");
+}
+
 TEST_CASE("command line", "option order does not matter") {
     auto result = parseCommandLine({"prog.bminor", "--tokens"});
     CHECK(result.ok);

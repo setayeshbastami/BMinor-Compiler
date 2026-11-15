@@ -8,14 +8,39 @@ namespace bminor {
 
 namespace {
 
+std::size_t expectedUtf8Length(unsigned char lead) {
+    if (lead < 0x80) {
+        return 1;
+    }
+    if (lead >= 0xC2 && lead <= 0xDF) {
+        return 2;
+    }
+    if (lead >= 0xE0 && lead <= 0xEF) {
+        return 3;
+    }
+    if (lead >= 0xF0 && lead <= 0xF4) {
+        return 4;
+    }
+    return 0;
+}
+
+std::string hexBytes(std::string_view text) {
+    std::string result;
+    for (char c : text) {
+        char buffer[8];
+        std::snprintf(buffer, sizeof(buffer), "\\x%02X", static_cast<unsigned>(static_cast<unsigned char>(c)));
+        result += buffer;
+    }
+    return result;
+}
+
 std::string printableCharacter(std::string_view text) {
-    if (text.size() == 1) {
-        unsigned char byte = static_cast<unsigned char>(text[0]);
-        if (byte < 0x20 || byte == 0x7F) {
-            char buffer[8];
-            std::snprintf(buffer, sizeof(buffer), "\\x%02X", static_cast<unsigned>(byte));
-            return buffer;
-        }
+    unsigned char lead = static_cast<unsigned char>(text[0]);
+    if (text.size() == 1 && (lead < 0x20 || lead == 0x7F)) {
+        return hexBytes(text);
+    }
+    if (expectedUtf8Length(lead) != text.size()) {
+        return hexBytes(text);
     }
     return std::string(text);
 }

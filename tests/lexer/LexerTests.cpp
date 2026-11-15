@@ -383,6 +383,14 @@ TEST_CASE("lexer", "control characters are shown in hex") {
     CHECK_EQ(result.stream(), "IDENT(a) INVALID('\x01') IDENT(b) EOF");
 }
 
+TEST_CASE("lexer", "broken UTF-8 bytes are shown in hex") {
+    auto result = lexText("\xFF x \xC3 y \xE2\x82 z");
+    CHECK_EQ(result.messages(), (std::vector<std::string>{"invalid character '\\xFF'", "invalid character '\\xC3'",
+                                                          "invalid character '\\xE2\\x82'"}));
+    CHECK_EQ(result.token(1).lexeme, "x");
+    CHECK_EQ(result.token(5).lexeme, "z");
+}
+
 TEST_CASE("lexer", "several errors in one file are all reported") {
     auto result = lexText("a @ \"open\nb # 'xy'\n/* tail");
     CHECK_EQ(result.messages(),

@@ -4,10 +4,12 @@
 #include "driver/CommandLine.hpp"
 #include "highlight/AnsiRenderer.hpp"
 #include "highlight/Highlighter.hpp"
+#include "highlight/HtmlRenderer.hpp"
 #include "lexer/Lexer.hpp"
 #include "lexer/TokenPrinter.hpp"
 #include "parser/Parser.hpp"
 
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -56,10 +58,30 @@ int main(int argc, char** argv) {
     if (commandLine.options.showAst) {
         printAst(std::cout, *program);
     }
+    std::vector<HighlightSpan> spans;
+    if (commandLine.options.showAnsi || !commandLine.options.htmlPath.empty()) {
+        spans = highlightTokens(tokens, program.get(), diagnostics);
+    }
     if (commandLine.options.showAnsi) {
-        std::cout << renderAnsi(source->text(), highlightTokens(tokens, program.get(), diagnostics));
+        std::cout << renderAnsi(source->text(), spans);
     }
 
     DiagnosticPrinter(*source).printAll(std::cerr, diagnostics);
+
+    const std::string& htmlPath = commandLine.options.htmlPath;
+    if (!htmlPath.empty()) {
+        std::string page = renderHtmlPage(*source, spans, diagnostics);
+        if (htmlPath == "-") {
+            std::cout << page;
+        } else {
+            std::ofstream output(htmlPath, std::ios::out | std::ios::binary | std::ios::trunc);
+            output << page;
+            output.close();
+            if (!output) {
+                std::cerr << programName << ": cannot write file '" << htmlPath << "'\n";
+                return exitUsageError;
+            }
+        }
+    }
     return diagnostics.hasErrors() ? exitSourceErrors : exitSuccess;
 }

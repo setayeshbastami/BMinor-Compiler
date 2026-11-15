@@ -50,6 +50,14 @@ The highlighter colors the source by the role of each token. Keywords and type n
 
 The orange and green and gray colors use the 256 color mode of the terminal which almost every modern terminal supports.
 
+The same highlighting can be written as a standalone HTML page. The page has the source in a pre element with one span for each token and an embedded style sheet. It has no JavaScript and loads nothing from the network so it can be opened from disk in any browser. Line numbers are shown next to the code and tokens with errors have a tooltip with the error message. When the file has errors the page also lists them with links to their lines.
+
+```bash
+./build/bminor --html build/factorial.html examples/valid/factorial.bminor
+```
+
+The page is written to the build folder here so it stays out of version control. Using - as the file name writes the page to standard output instead of a file.
+
 ## Grammar
 
 The grammar of the parser is written in EBNF in [docs/grammar.ebnf](docs/grammar.ebnf). The file [docs/grammar.md](docs/grammar.md) explains how I designed it and lists the FIRST and FOLLOW sets and the two places where one token of lookahead is not enough. It also describes the synchronizing sets that the parser uses to recover from syntax errors.
