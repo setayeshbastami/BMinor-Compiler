@@ -65,7 +65,29 @@ TEST_CASE("recovery", "bad declarations are skipped and the rest is parsed") {
                                   "2:4 expected a type but found identifier 'foo'",
                                   "4:21 expected ':' after the parameter name but found keyword 'integer'",
                               }));
-    CHECK_EQ(declarationNames(result), (std::vector<std::string>{"c", "e"}));
+    CHECK_EQ(declarationNames(result), (std::vector<std::string>{"c", "d", "e"}));
+}
+
+TEST_CASE("recovery", "an error in a parameter list keeps the function body") {
+    auto result = parseText("average: function integer (a: array [] integer n: integer) = {\n  x = ;\n}");
+    CHECK_EQ(result.errors(), (std::vector<std::string>{
+                                  "1:48 expected ')' to close the parameter list but found identifier 'n'",
+                                  "2:7 expected an expression but found ';'",
+                              }));
+    auto* function = dynamic_cast<bminor::FuncDecl*>(result.program->declarations.at(0).get());
+    REQUIRE(function != nullptr);
+    CHECK_EQ(function->params.size(), std::size_t{1});
+    CHECK_FALSE(function->isPrototype());
+}
+
+TEST_CASE("recovery", "syntax errors caused by a lexical error are not reported") {
+    auto result = parseText("mask: boolean = a & b;\nnext: integer;");
+    CHECK_EQ(result.errors(), std::vector<std::string>{"1:19 invalid character '&', did you mean '&&'"});
+    CHECK_EQ(declarationNames(result), (std::vector<std::string>{"next"}));
+
+    auto swallowed = parseText("s: string = \"open;\nt: integer;");
+    CHECK_EQ(swallowed.errors(), std::vector<std::string>{"1:13 unterminated string literal"});
+    CHECK_EQ(declarationNames(swallowed), (std::vector<std::string>{"s", "t"}));
 }
 
 TEST_CASE("recovery", "missing semicolon at the end of a line") {
@@ -193,7 +215,7 @@ TEST_CASE("recovery", "errors in several functions") {
 TEST_CASE("recovery", "lexical and syntax errors together") {
     auto result = parseText("x: integer = 5 @ 6;\ny: string = \"open;\nz: integer;");
     CHECK_EQ(result.diagnostics.count(bminor::DiagnosticKind::LexicalError), std::size_t{2});
-    CHECK_EQ(result.syntaxErrorCount(), std::size_t{2});
+    CHECK_EQ(result.syntaxErrorCount(), std::size_t{0});
     CHECK_EQ(declarationNames(result), (std::vector<std::string>{"y", "z"}));
 }
 

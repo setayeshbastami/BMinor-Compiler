@@ -203,15 +203,17 @@ The parser uses panic mode recovery from the course. When the current token cann
 | a statement inside a block | `;` | it consumes the `;` and starts the next statement |
 | a statement inside a block | `}` `{` `if` `else` `for` `print` `return` `while` or `IDENT ':'` | it stops before the token so it starts the next statement or closes the block |
 | a top level declaration | `IDENT ':'` outside any braces that starts a line or comes right after `;` or `}` | it stops before the name and parses a new declaration |
-| the header of `if` `for` or `while` | the matching `)` | it consumes the `)` and parses the body as usual |
+| the header of `if` `for` or `while` or the parameter list of a function | the matching `)` | it consumes the `)` and parses the body as usual |
 
 The statement set comes from FOLLOW of `statement` together with `;` which ends most statements. FOLLOW of `statement` also has `(` `-` `!` and the literals but these tokens often appear in the middle of a broken expression. Stopping at them would start a new statement in the middle of the old one and cause more errors so I left them out. `IDENT` is kept only when `:` follows it because then it can only start a declaration. The top level set is FIRST of `declaration`. The parser counts braces while it skips so the body of a broken function is skipped as a whole and its local declarations are not taken for global ones.
 
-A header is the part of a statement between its parentheses. When the error is inside a header the parser skips to the closing parenthesis and still parses the body. This keeps the statement in the tree so a later `else` still finds its `if`. The skip also stops at `{` `}` and the statement keywords because a missing `)` is common and the body usually starts right there.
+A header is the part of a statement between its parentheses. The parameter list of a function is handled the same way. When the error is inside a header the parser skips to the closing parenthesis and still parses the body. This keeps the statement in the tree so a later `else` still finds its `if` and the errors inside a function body are still found when its parameter list is broken. The skip also stops at `{` `}` and the statement keywords because a missing `)` is common and the body usually starts right there.
 
 ### Avoiding cascades
 
 After an error the parser is in panic mode and it does not report new errors until it consumes a token in the normal way. So errors that only follow from the first one are not printed. In `if (a b) x = 1; else y = 2;` only the missing `)` is reported and the if statement still gets both of its branches. If no token is consumed during recovery the parser skips one token so it can never get stuck in a loop.
+
+The parser never sees invalid characters because it removes them from the token list. A syntax error at the token right after an invalid character or right after a malformed literal is almost always caused by that lexical error. In `a & b` the parser would complain about `b` and an unterminated string swallows the `;` at the end of its line. So the parser does not report a syntax error at such a token and the user only sees the lexical error that explains the problem.
 
 ### Missing semicolon at the end of a line
 

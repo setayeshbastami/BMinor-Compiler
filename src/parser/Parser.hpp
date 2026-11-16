@@ -41,6 +41,7 @@ private:
     const Token& current() const { return tokens_[position_]; }
     const Token& peekToken(std::size_t ahead) const;
     bool check(TokenKind kind) const { return current().kind == kind; }
+    bool followsLexicalError(const Token& token) const;
     bool atDeclarationStart() const;
     bool atDeclarationBoundary() const;
     const Token& advance();
@@ -89,6 +90,7 @@ private:
     std::optional<BinaryOp> currentBinaryOp(std::initializer_list<std::pair<TokenKind, BinaryOp>> operators) const;
 
     std::vector<Token> tokens_;
+    std::vector<bool> followsLexicalError_;
     DiagnosticEngine& diagnostics_;
     std::size_t position_ = 0;
     std::size_t depth_ = 0;

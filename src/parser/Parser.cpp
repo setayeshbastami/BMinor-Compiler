@@ -1,5 +1,7 @@
 #include "parser/Parser.hpp"
 
+#include <functional>
+
 namespace bminor {
 
 namespace {
@@ -30,10 +32,18 @@ bool isAssignable(const Expr& expression) {
 }
 
 Parser::Parser(const std::vector<Token>& tokens, DiagnosticEngine& diagnostics) : diagnostics_(diagnostics) {
+    bool previousHadLexicalError = false;
     for (const Token& token : tokens) {
-        if (!token.isTrivia() && !token.is(TokenKind::Invalid)) {
-            tokens_.push_back(token);
+        if (token.isTrivia()) {
+            continue;
         }
+        if (token.is(TokenKind::Invalid)) {
+            previousHadLexicalError = true;
+            continue;
+        }
+        tokens_.push_back(token);
+        followsLexicalError_.push_back(previousHadLexicalError);
+        previousHadLexicalError = token.malformed;
     }
     if (tokens_.empty() || !tokens_.back().is(TokenKind::EndOfFile)) {
         Token end;
@@ -42,7 +52,16 @@ Parser::Parser(const std::vector<Token>& tokens, DiagnosticEngine& diagnostics) 
             end.location = tokens.back().location;
         }
         tokens_.push_back(end);
+        followsLexicalError_.push_back(previousHadLexicalError);
     }
+}
+
+bool Parser::followsLexicalError(const Token& token) const {
+    std::less<const Token*> before;
+    if (tokens_.empty() || before(&token, tokens_.data()) || !before(&token, tokens_.data() + tokens_.size())) {
+        return false;
+    }
+    return followsLexicalError_[static_cast<std::size_t>(&token - tokens_.data())];
 }
 
 const Token& Parser::peekToken(std::size_t ahead) const {
@@ -203,7 +222,7 @@ const Token& Parser::expect(TokenKind kind, std::string_view context) {
 }
 
 void Parser::reportError(const Token& at, const std::string& message) {
-    if (panicking_) {
+    if (panicking_ || followsLexicalError(at)) {
         return;
     }
     diagnostics_.report(DiagnosticKind::SyntaxError, at.location, at.length(), message);
@@ -253,13 +272,17 @@ std::unique_ptr<FuncDecl> Parser::parseFunctionRest(const Token& nameToken, bool
     auto function = std::make_unique<FuncDecl>(nameToken.location, nameToken.lexeme);
     function->returnType = parseType();
     expect(TokenKind::LeftParen, "after the return type");
-    if (!check(TokenKind::RightParen)) {
-        function->params.push_back(parseParam());
-        while (accept(TokenKind::Comma)) {
+    try {
+        if (!check(TokenKind::RightParen)) {
             function->params.push_back(parseParam());
+            while (accept(TokenKind::Comma)) {
+                function->params.push_back(parseParam());
+            }
         }
+        expect(TokenKind::RightParen, "to close the parameter list");
+    } catch (const ParseFailure&) {
+        recoverInsideHeader(0);
     }
-    expect(TokenKind::RightParen, "to close the parameter list");
 
     if (check(TokenKind::Assign)) {
         const Token& equals = advance();
