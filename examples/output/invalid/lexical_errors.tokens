@@ -1,0 +1,54 @@
+examples/invalid/lexical_errors.bminor:1:1   IDENT(price)
+examples/invalid/lexical_errors.bminor:1:6   COLON
+examples/invalid/lexical_errors.bminor:1:8   KW(integer)
+examples/invalid/lexical_errors.bminor:1:16  ASSIGN
+examples/invalid/lexical_errors.bminor:1:18  INT(25)
+examples/invalid/lexical_errors.bminor:1:20  INVALID('$')  [error]
+examples/invalid/lexical_errors.bminor:1:21  SEMI
+examples/invalid/lexical_errors.bminor:2:1   IDENT(mask)
+examples/invalid/lexical_errors.bminor:2:5   COLON
+examples/invalid/lexical_errors.bminor:2:7   KW(boolean)
+examples/invalid/lexical_errors.bminor:2:15  ASSIGN
+examples/invalid/lexical_errors.bminor:2:17  IDENT(a)
+examples/invalid/lexical_errors.bminor:2:19  INVALID('&')  [error]
+examples/invalid/lexical_errors.bminor:2:21  IDENT(b)
+examples/invalid/lexical_errors.bminor:2:23  INVALID('|')  [error]
+examples/invalid/lexical_errors.bminor:2:25  IDENT(c)
+examples/invalid/lexical_errors.bminor:2:26  SEMI
+examples/invalid/lexical_errors.bminor:3:1   IDENT(big)
+examples/invalid/lexical_errors.bminor:3:4   COLON
+examples/invalid/lexical_errors.bminor:3:6   KW(integer)
+examples/invalid/lexical_errors.bminor:3:14  ASSIGN
+examples/invalid/lexical_errors.bminor:3:16  INT(99999999999999999999)  [error]
+examples/invalid/lexical_errors.bminor:3:36  SEMI
+examples/invalid/lexical_errors.bminor:4:1   IDENT(empty)
+examples/invalid/lexical_errors.bminor:4:6   COLON
+examples/invalid/lexical_errors.bminor:4:8   KW(char)
+examples/invalid/lexical_errors.bminor:4:13  ASSIGN
+examples/invalid/lexical_errors.bminor:4:15  CHAR('')  [error]
+examples/invalid/lexical_errors.bminor:4:17  SEMI
+examples/invalid/lexical_errors.bminor:5:1   IDENT(pair)
+examples/invalid/lexical_errors.bminor:5:5   COLON
+examples/invalid/lexical_errors.bminor:5:7   KW(char)
+examples/invalid/lexical_errors.bminor:5:12  ASSIGN
+examples/invalid/lexical_errors.bminor:5:14  CHAR('ab')  [error]
+examples/invalid/lexical_errors.bminor:5:18  SEMI
+examples/invalid/lexical_errors.bminor:6:1   IDENT(accent)
+examples/invalid/lexical_errors.bminor:6:7   COLON
+examples/invalid/lexical_errors.bminor:6:9   KW(char)
+examples/invalid/lexical_errors.bminor:6:14  ASSIGN
+examples/invalid/lexical_errors.bminor:6:16  CHAR('é')  [error]
+examples/invalid/lexical_errors.bminor:6:19  SEMI
+examples/invalid/lexical_errors.bminor:7:1   IDENT(open)
+examples/invalid/lexical_errors.bminor:7:5   COLON
+examples/invalid/lexical_errors.bminor:7:7   KW(string)
+examples/invalid/lexical_errors.bminor:7:14  ASSIGN
+examples/invalid/lexical_errors.bminor:7:16  STRING("never closed;)  [error]
+examples/invalid/lexical_errors.bminor:8:1   IDENT(after)
+examples/invalid/lexical_errors.bminor:8:6   COLON
+examples/invalid/lexical_errors.bminor:8:8   KW(integer)
+examples/invalid/lexical_errors.bminor:8:16  ASSIGN
+examples/invalid/lexical_errors.bminor:8:18  INT(1)
+examples/invalid/lexical_errors.bminor:8:19  SEMI
+examples/invalid/lexical_errors.bminor:9:1   COMMENT(/* this comment is never closed\nlast: integer = 2;\n)  [error]
+examples/invalid/lexical_errors.bminor:11:1  EOF

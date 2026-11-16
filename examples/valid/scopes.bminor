@@ -1,0 +1,27 @@
+limit: integer = 10;
+
+report: function void (value: integer);
+
+square: function integer (x: integer) = {
+    return x * x;
+}
+
+main: function void () = {
+    report(square(limit));
+    square: integer = 4;
+    square = square + limit;
+    {
+        limit: boolean = false;
+        if (!limit) report(square);
+    }
+    helper: function integer (n: integer);
+    report(helper(square));
+}
+
+report: function void (value: integer) = {
+    print "value ", value, '\n';
+}
+
+helper: function integer (n: integer) = {
+    return n - 1;
+}

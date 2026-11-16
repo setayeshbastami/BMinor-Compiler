@@ -1,0 +1,20 @@
+greeting: string = "hello\n";
+quote: string = "she said \"hi\" and left";
+path: string = "C:\\temp\\file";
+empty: string = "";
+newline: char = '\n';
+backslash: char = '\\';
+apostrophe: char = '\'';
+zero: char = '\0';
+letter: char = 'b';
+
+show: function void (s: string, c: char) = {
+    print s, c, newline;
+}
+
+main: function void () = {
+    show(greeting, letter);
+    show(quote, apostrophe);
+    show(path, backslash);
+    if (letter == 'b' && empty == "") print "letters match", newline;
+}

@@ -1,0 +1,12 @@
+x [4;31minteger[0m [38;5;250m=[0m [38;5;208m1[0m;
+y: [36minteger[0m [38;5;250m=[0m [38;5;208m2[0m
+[4;31mz[0m: [34;1marray[0m [[38;5;208m3[0m [4;31minteger[0m;
+
+[33maverage[0m: [34;1mfunction[0m [36minteger[0m (a: [36marray[0m [] [36minteger[0m [4;31mn[0m: [36minteger[0m) [38;5;250m=[0m {
+    total: [36minteger[0m [38;5;250m=[0m [38;5;208m0[0m;
+    total [38;5;250m=[0m a[[38;5;208m0[0m] [38;5;250m+[0m a[[38;5;208m1[0m[4;31m;[0m
+    [34;1mprint[0m total [38;5;250m/[0m (n[4;31m;[0m
+    [34;1mreturn[0m total
+[4;31m}[0m
+
+ok: [36minteger[0m [38;5;250m=[0m [38;5;208m5[0m;

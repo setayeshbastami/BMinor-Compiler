@@ -1,0 +1,14 @@
+count: [36minteger[0m [38;5;250m=[0m [38;5;208m10[0m;
+limit: [36minteger[0m [38;5;250m=[0m [4;31m;[0m
+
+[33msum[0m: [34;1mfunction[0m [36minteger[0m (values: [36marray[0m [] [36minteger[0m, n: [36minteger[0m) [38;5;250m=[0m {
+    total: [36minteger[0m [38;5;250m=[0m [38;5;208m0[0m
+    [4;31mfor[0m (i [38;5;250m=[0m [38;5;208m0[0m[4;31m,[0m i [38;5;250m<[0m n; i[38;5;250m++[0m) {
+        total [38;5;250m=[0m total [38;5;250m+[0m values[i];
+    }
+    [4;31mwhile[0m (total [38;5;250m>[0m [38;5;208m100[0m) total [38;5;250m=[0m total [38;5;250m/[0m [38;5;208m2[0m;
+    [34;1mif[0m (total [38;5;250m>[0m [38;5;208m50[0m [4;31mreturn[0m total;
+    [34;1mreturn[0m total;
+}
+
+flag: [36mboolean[0m [38;5;250m=[0m [38;5;208mtrue[0m;

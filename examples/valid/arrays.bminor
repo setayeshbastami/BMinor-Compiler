@@ -1,0 +1,27 @@
+primes: array [5] integer = {2, 3, 5, 7, 11};
+grid: array [2] array [3] boolean = {{true, false, true}, {false, true, false}};
+
+sum: function integer (values: array [] integer, count: integer) = {
+    total: integer = 0;
+    i: integer;
+    for (i = 0; i < count; i++) {
+        total = total + values[i];
+    }
+    return total;
+}
+
+countTrue: function integer (row: array [] boolean, width: integer) = {
+    found: integer = 0;
+    i: integer;
+    for (i = 0; i < width; i++) {
+        if (row[i]) found++;
+    }
+    return found;
+}
+
+main: function void () = {
+    print "sum of primes is ", sum(primes, 5), '\n';
+    print "first row has ", countTrue(grid[0], 3), '\n';
+    primes[4] = primes[3] * 2 - 3;
+    grid[1][2] = !grid[1][2];
+}

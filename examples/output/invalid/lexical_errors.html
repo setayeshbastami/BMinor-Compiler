@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>examples/invalid/lexical_errors.bminor - B-Minor</title>
+<style>
+:root {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: #1b1d23;
+  color: #e6e6e6;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+header {
+  padding: 14px 24px;
+  border-bottom: 1px solid #2f333d;
+}
+h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.summary {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #9aa0aa;
+}
+.summary.bad {
+  color: #ff8080;
+}
+.listing {
+  display: flex;
+  overflow-x: auto;
+  padding: 14px 0;
+}
+pre {
+  margin: 0;
+  font-family: "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 14px;
+  line-height: 1.55;
+  tab-size: 4;
+}
+.lines {
+  padding: 0 14px 0 24px;
+  text-align: right;
+  color: #5c6370;
+  border-right: 1px solid #2f333d;
+  user-select: none;
+}
+.lines span {
+  display: block;
+}
+.lines span:target {
+  color: #ffd27a;
+}
+.code {
+  padding: 0 24px;
+}
+.kw {
+  color: #5ea1ff;
+  font-weight: bold;
+}
+.type {
+  color: #4ec9c0;
+}
+.fn {
+  color: #e8c35a;
+}
+.var {
+  color: #e6e6e6;
+}
+.int,
+.bool {
+  color: #f39c4a;
+}
+.str,
+.chr {
+  color: #a6cc70;
+}
+.op {
+  color: #c4c8d0;
+}
+.punc {
+  color: #e6e6e6;
+}
+.cmt {
+  color: #7f8590;
+  font-style: italic;
+}
+.err {
+  color: #ff6b6b;
+  text-decoration: underline wavy #ff4f4f;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+.diagnostics,
+.legend {
+  padding: 0 24px 16px;
+  font-size: 13px;
+}
+h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 14px 0 8px;
+}
+.diagnostics ol {
+  margin: 0;
+  padding-left: 22px;
+}
+.diagnostics li {
+  margin: 3px 0;
+}
+.diagnostics a {
+  color: #8ab4f8;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+.legend div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>examples/invalid/lexical_errors.bminor</h1>
+<div class="summary bad">9 lexical errors</div>
+</header>
+<div class="listing">
+<pre class="lines" aria-hidden="true"><code><span id="L1">1</span><span id="L2">2</span><span id="L3">3</span><span id="L4">4</span><span id="L5">5</span><span id="L6">6</span><span id="L7">7</span><span id="L8">8</span><span id="L9">9</span><span id="L10">10</span></code></pre>
+<pre class="code"><code><span class="var">price</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int">25</span><span class="err" title="lexical error: invalid character &#39;$&#39;">$</span><span class="punc">;</span>
+<span class="var">mask</span><span class="punc">:</span> <span class="type">boolean</span> <span class="op">=</span> <span class="var">a</span> <span class="err" title="lexical error: invalid character &#39;&amp;&#39;, did you mean &#39;&amp;&amp;&#39;">&amp;</span> <span class="var">b</span> <span class="err" title="lexical error: invalid character &#39;|&#39;, did you mean &#39;||&#39;">|</span> <span class="var">c</span><span class="punc">;</span>
+<span class="var">big</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int err" title="lexical error: integer literal 99999999999999999999 does not fit in a 64-bit signed integer">99999999999999999999</span><span class="punc">;</span>
+<span class="var">empty</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr err" title="lexical error: empty character literal">&#39;&#39;</span><span class="punc">;</span>
+<span class="var">pair</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr err" title="lexical error: character literal must contain exactly one character">&#39;ab&#39;</span><span class="punc">;</span>
+<span class="var">accent</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr err" title="lexical error: character literal must hold a single ASCII character">&#39;é&#39;</span><span class="punc">;</span>
+<span class="var">open</span><span class="punc">:</span> <span class="type">string</span> <span class="op">=</span> <span class="lit str err" title="lexical error: unterminated string literal">&quot;never closed;</span>
+<span class="var">after</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int">1</span><span class="punc">;</span>
+<span class="cmt err" title="lexical error: unterminated block comment">/* this comment is never closed
+last: integer = 2;
+</span></code></pre>
+</div>
+<section class="diagnostics">
+<h2>Errors</h2>
+<ol>
+<li><a href="#L1">1:20</a> lexical error: invalid character &#39;$&#39;</li>
+<li><a href="#L2">2:19</a> lexical error: invalid character &#39;&amp;&#39;, did you mean &#39;&amp;&amp;&#39;</li>
+<li><a href="#L2">2:23</a> lexical error: invalid character &#39;|&#39;, did you mean &#39;||&#39;</li>
+<li><a href="#L3">3:16</a> lexical error: integer literal 99999999999999999999 does not fit in a 64-bit signed integer</li>
+<li><a href="#L4">4:15</a> lexical error: empty character literal</li>
+<li><a href="#L5">5:14</a> lexical error: character literal must contain exactly one character</li>
+<li><a href="#L6">6:16</a> lexical error: character literal must hold a single ASCII character</li>
+<li><a href="#L7">7:16</a> lexical error: unterminated string literal</li>
+<li><a href="#L9">9:1</a> lexical error: unterminated block comment</li>
+</ol>
+</section>
+<section class="legend">
+<h2>Legend</h2>
+<div><span class="kw">keyword</span><span class="type">type</span><span class="fn">function</span><span class="var">variable</span><span class="lit int">integer</span><span class="lit str">string</span><span class="lit chr">char</span><span class="lit bool">boolean</span><span class="op">operator</span><span class="cmt">comment</span><span class="err">error</span></div>
+</section>
+</body>
+</html>

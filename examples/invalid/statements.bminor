@@ -1,0 +1,17 @@
+print "top level";
+
+main: function void () {
+    i: integer = 0;
+    while (i < 3) i++;
+    else i = 0;
+    inner: function void () = {
+        print "nested";
+    }
+    if (i > 1) else i--;
+    1 = i;
+    f(i)++;
+    i[0](1);
+    for (i = 0, i < 3; i++) print i;
+}
+
+done: boolean = true;

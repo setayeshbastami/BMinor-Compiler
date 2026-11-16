@@ -1,0 +1,10 @@
+price: [36minteger[0m [38;5;250m=[0m [38;5;208m25[0m[4;31m$[0m;
+mask: [36mboolean[0m [38;5;250m=[0m a [4;31m&[0m b [4;31m|[0m c;
+big: [36minteger[0m [38;5;250m=[0m [4;31m99999999999999999999[0m;
+empty: [36mchar[0m [38;5;250m=[0m [4;31m''[0m;
+pair: [36mchar[0m [38;5;250m=[0m [4;31m'ab'[0m;
+accent: [36mchar[0m [38;5;250m=[0m [4;31m'é'[0m;
+open: [36mstring[0m [38;5;250m=[0m [4;31m"never closed;[0m
+after: [36minteger[0m [38;5;250m=[0m [38;5;208m1[0m;
+[4;31m/* this comment is never closed[0m
+[4;31mlast: integer = 2;[0m

@@ -1,0 +1,16 @@
+examples/invalid/syntax_recovery.bminor:2:18: syntax error: expected an expression but found ';'
+ 2 | limit: integer = ;
+   |                  ^
+examples/invalid/syntax_recovery.bminor:6:5: syntax error: expected ';' after the variable declaration but found keyword 'for'
+ 6 |     for (i = 0, i < n; i++) {
+   |     ^~~
+examples/invalid/syntax_recovery.bminor:6:15: syntax error: expected ';' after the loop initializer but found ','
+ 6 |     for (i = 0, i < n; i++) {
+   |               ^
+examples/invalid/syntax_recovery.bminor:9:5: syntax error: B-Minor has no while loop, write it as for (; condition ;) instead
+ 9 |     while (total > 100) total = total / 2;
+   |     ^~~~~
+examples/invalid/syntax_recovery.bminor:10:20: syntax error: expected ')' after the if condition but found keyword 'return'
+ 10 |     if (total > 50 return total;
+    |                    ^~~~~~
+exit status 1

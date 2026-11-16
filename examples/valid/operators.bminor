@@ -1,0 +1,21 @@
+/* precedence and associativity
+   follow the table in the project spec */
+power: function integer (base: integer, exponent: integer) = {
+    return base ^ exponent ^ 1;
+}
+
+main: function void () = {
+    a: integer = 2;
+    b: integer = 3;
+    c: integer = -a ^ 2 + b * 4 % 5 - 6 / 2;
+    ok: boolean = a < b && b <= c || !(a == c) && c != 0;
+    big: boolean = a >= b || b > c;
+    a = b = c;
+    a++;
+    b--;
+    c = -(a + b) * power(a, 2);
+    if (ok) if (big) print "both"; else print "only ok";
+    for (;;) {
+        return;
+    }
+}

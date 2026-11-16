@@ -1,0 +1,4 @@
+examples/invalid/lexer_recovery.bminor:1:15: lexical error: invalid character '@'
+ 1 | x: integer = 5@;
+   |               ^
+exit status 1

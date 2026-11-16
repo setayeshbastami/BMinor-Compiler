@@ -1,0 +1,12 @@
+x integer = 1;
+y: integer = 2
+z: array [3 integer;
+
+average: function integer (a: array [] integer n: integer) = {
+    total: integer = 0;
+    total = a[0] + a[1;
+    print total / (n;
+    return total
+}
+
+ok: integer = 5;

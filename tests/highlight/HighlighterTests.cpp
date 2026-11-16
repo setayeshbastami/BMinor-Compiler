@@ -2,8 +2,10 @@
 #include "highlight/AnsiRenderer.hpp"
 #include "highlight/Highlighter.hpp"
 #include "support/ParseHelpers.hpp"
+#include "support/TextHelpers.hpp"
 
 using namespace bminor;
+using bmtest::stripAnsi;
 
 namespace {
 
@@ -44,22 +46,6 @@ std::vector<std::string> identifierRoles(std::string text) {
             out.push_back(describe(result, result.spans.at(index)));
         }
         ++index;
-    }
-    return out;
-}
-
-std::string stripAnsi(const std::string& text) {
-    std::string out;
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        if (text[i] == '\x1b' && i + 1 < text.size() && text[i + 1] == '[') {
-            std::size_t end = text.find('m', i);
-            if (end == std::string::npos) {
-                break;
-            }
-            i = end;
-            continue;
-        }
-        out += text[i];
     }
     return out;
 }

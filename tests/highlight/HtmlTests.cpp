@@ -2,8 +2,11 @@
 #include "highlight/Highlighter.hpp"
 #include "highlight/HtmlRenderer.hpp"
 #include "support/ParseHelpers.hpp"
+#include "support/TextHelpers.hpp"
 
 using namespace bminor;
+using bmtest::isValidUtf8;
+using bmtest::stripTagsAndUnescape;
 
 namespace {
 
@@ -19,48 +22,6 @@ Rendered render(std::string text) {
     result.code = renderHtmlCode(result.parsed.source->text(), spans);
     result.page = renderHtmlPage(*result.parsed.source, spans, result.parsed.diagnostics);
     return result;
-}
-
-std::string unescapeAndStripTags(const std::string& html) {
-    std::string out;
-    for (std::size_t i = 0; i < html.size(); ++i) {
-        if (html[i] == '<') {
-            i = html.find('>', i);
-            continue;
-        }
-        if (html[i] == '&') {
-            std::size_t end = html.find(';', i);
-            std::string entity = html.substr(i, end - i + 1);
-            if (entity == "&amp;") out += '&';
-            else if (entity == "&lt;") out += '<';
-            else if (entity == "&gt;") out += '>';
-            else if (entity == "&quot;") out += '"';
-            else if (entity == "&#39;") out += '\'';
-            else out += entity;
-            i = end;
-            continue;
-        }
-        out += html[i];
-    }
-    return out;
-}
-
-bool isValidUtf8(const std::string& text) {
-    std::size_t i = 0;
-    while (i < text.size()) {
-        unsigned char c = static_cast<unsigned char>(text[i]);
-        std::size_t extra = c < 0x80 ? 0 : (c >> 5) == 0x6 ? 1 : (c >> 4) == 0xE ? 2 : (c >> 3) == 0x1E ? 3 : 99;
-        if (extra == 99 || i + extra >= text.size()) {
-            return false;
-        }
-        for (std::size_t k = 1; k <= extra; ++k) {
-            if ((static_cast<unsigned char>(text[i + k]) & 0xC0) != 0x80) {
-                return false;
-            }
-        }
-        i += extra + 1;
-    }
-    return true;
 }
 
 std::size_t countOf(const std::string& text, const std::string& part) {
@@ -166,7 +127,7 @@ TEST_CASE("html", "the code keeps the exact source text") {
         "f: function void () = {\n  while (x) { print 'q', \"open\n}\n/* unclosed",
     };
     for (const std::string& sample : samples) {
-        CHECK_EQ(unescapeAndStripTags(render(sample).code), sample);
+        CHECK_EQ(stripTagsAndUnescape(render(sample).code), sample);
     }
 }
 

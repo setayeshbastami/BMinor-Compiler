@@ -1,0 +1,20 @@
+greeting: [36mstring[0m [38;5;250m=[0m [38;5;113m"hello\n"[0m;
+quote: [36mstring[0m [38;5;250m=[0m [38;5;113m"she said \"hi\" and left"[0m;
+path: [36mstring[0m [38;5;250m=[0m [38;5;113m"C:\\temp\\file"[0m;
+empty: [36mstring[0m [38;5;250m=[0m [38;5;113m""[0m;
+newline: [36mchar[0m [38;5;250m=[0m [38;5;113m'\n'[0m;
+backslash: [36mchar[0m [38;5;250m=[0m [38;5;113m'\\'[0m;
+apostrophe: [36mchar[0m [38;5;250m=[0m [38;5;113m'\''[0m;
+zero: [36mchar[0m [38;5;250m=[0m [38;5;113m'\0'[0m;
+letter: [36mchar[0m [38;5;250m=[0m [38;5;113m'b'[0m;
+
+[33mshow[0m: [34;1mfunction[0m [36mvoid[0m (s: [36mstring[0m, c: [36mchar[0m) [38;5;250m=[0m {
+    [34;1mprint[0m s, c, newline;
+}
+
+[33mmain[0m: [34;1mfunction[0m [36mvoid[0m () [38;5;250m=[0m {
+    [33mshow[0m(greeting, letter);
+    [33mshow[0m(quote, apostrophe);
+    [33mshow[0m(path, backslash);
+    [34;1mif[0m (letter [38;5;250m==[0m [38;5;113m'b'[0m [38;5;250m&&[0m empty [38;5;250m==[0m [38;5;113m""[0m) [34;1mprint[0m [38;5;113m"letters match"[0m, newline;
+}

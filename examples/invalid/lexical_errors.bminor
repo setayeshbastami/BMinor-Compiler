@@ -1,0 +1,10 @@
+price: integer = 25$;
+mask: boolean = a & b | c;
+big: integer = 99999999999999999999;
+empty: char = '';
+pair: char = 'ab';
+accent: char = 'é';
+open: string = "never closed;
+after: integer = 1;
+/* this comment is never closed
+last: integer = 2;

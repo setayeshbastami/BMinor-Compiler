@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>examples/valid/scopes.bminor - B-Minor</title>
+<style>
+:root {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: #1b1d23;
+  color: #e6e6e6;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+header {
+  padding: 14px 24px;
+  border-bottom: 1px solid #2f333d;
+}
+h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.summary {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #9aa0aa;
+}
+.summary.bad {
+  color: #ff8080;
+}
+.listing {
+  display: flex;
+  overflow-x: auto;
+  padding: 14px 0;
+}
+pre {
+  margin: 0;
+  font-family: "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 14px;
+  line-height: 1.55;
+  tab-size: 4;
+}
+.lines {
+  padding: 0 14px 0 24px;
+  text-align: right;
+  color: #5c6370;
+  border-right: 1px solid #2f333d;
+  user-select: none;
+}
+.lines span {
+  display: block;
+}
+.lines span:target {
+  color: #ffd27a;
+}
+.code {
+  padding: 0 24px;
+}
+.kw {
+  color: #5ea1ff;
+  font-weight: bold;
+}
+.type {
+  color: #4ec9c0;
+}
+.fn {
+  color: #e8c35a;
+}
+.var {
+  color: #e6e6e6;
+}
+.int,
+.bool {
+  color: #f39c4a;
+}
+.str,
+.chr {
+  color: #a6cc70;
+}
+.op {
+  color: #c4c8d0;
+}
+.punc {
+  color: #e6e6e6;
+}
+.cmt {
+  color: #7f8590;
+  font-style: italic;
+}
+.err {
+  color: #ff6b6b;
+  text-decoration: underline wavy #ff4f4f;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+.diagnostics,
+.legend {
+  padding: 0 24px 16px;
+  font-size: 13px;
+}
+h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 14px 0 8px;
+}
+.diagnostics ol {
+  margin: 0;
+  padding-left: 22px;
+}
+.diagnostics li {
+  margin: 3px 0;
+}
+.diagnostics a {
+  color: #8ab4f8;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+.legend div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>examples/valid/scopes.bminor</h1>
+<div class="summary">no errors</div>
+</header>
+<div class="listing">
+<pre class="lines" aria-hidden="true"><code><span id="L1">1</span><span id="L2">2</span><span id="L3">3</span><span id="L4">4</span><span id="L5">5</span><span id="L6">6</span><span id="L7">7</span><span id="L8">8</span><span id="L9">9</span><span id="L10">10</span><span id="L11">11</span><span id="L12">12</span><span id="L13">13</span><span id="L14">14</span><span id="L15">15</span><span id="L16">16</span><span id="L17">17</span><span id="L18">18</span><span id="L19">19</span><span id="L20">20</span><span id="L21">21</span><span id="L22">22</span><span id="L23">23</span><span id="L24">24</span><span id="L25">25</span><span id="L26">26</span><span id="L27">27</span></code></pre>
+<pre class="code"><code><span class="var">limit</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int">10</span><span class="punc">;</span>
+
+<span class="fn">report</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">void</span> <span class="punc">(</span><span class="var">value</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span><span class="punc">;</span>
+
+<span class="fn">square</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">integer</span> <span class="punc">(</span><span class="var">x</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
+    <span class="kw">return</span> <span class="var">x</span> <span class="op">*</span> <span class="var">x</span><span class="punc">;</span>
+<span class="punc">}</span>
+
+<span class="fn">main</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">void</span> <span class="punc">(</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
+    <span class="fn">report</span><span class="punc">(</span><span class="fn">square</span><span class="punc">(</span><span class="var">limit</span><span class="punc">)</span><span class="punc">)</span><span class="punc">;</span>
+    <span class="var">square</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int">4</span><span class="punc">;</span>
+    <span class="var">square</span> <span class="op">=</span> <span class="var">square</span> <span class="op">+</span> <span class="var">limit</span><span class="punc">;</span>
+    <span class="punc">{</span>
+        <span class="var">limit</span><span class="punc">:</span> <span class="type">boolean</span> <span class="op">=</span> <span class="lit bool">false</span><span class="punc">;</span>
+        <span class="kw">if</span> <span class="punc">(</span><span class="op">!</span><span class="var">limit</span><span class="punc">)</span> <span class="fn">report</span><span class="punc">(</span><span class="var">square</span><span class="punc">)</span><span class="punc">;</span>
+    <span class="punc">}</span>
+    <span class="fn">helper</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">integer</span> <span class="punc">(</span><span class="var">n</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span><span class="punc">;</span>
+    <span class="fn">report</span><span class="punc">(</span><span class="fn">helper</span><span class="punc">(</span><span class="var">square</span><span class="punc">)</span><span class="punc">)</span><span class="punc">;</span>
+<span class="punc">}</span>
+
+<span class="fn">report</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">void</span> <span class="punc">(</span><span class="var">value</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
+    <span class="kw">print</span> <span class="lit str">&quot;value &quot;</span><span class="punc">,</span> <span class="var">value</span><span class="punc">,</span> <span class="lit chr">&#39;\n&#39;</span><span class="punc">;</span>
+<span class="punc">}</span>
+
+<span class="fn">helper</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">integer</span> <span class="punc">(</span><span class="var">n</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
+    <span class="kw">return</span> <span class="var">n</span> <span class="op">-</span> <span class="lit int">1</span><span class="punc">;</span>
+<span class="punc">}</span>
+</code></pre>
+</div>
+<section class="legend">
+<h2>Legend</h2>
+<div><span class="kw">keyword</span><span class="type">type</span><span class="fn">function</span><span class="var">variable</span><span class="lit int">integer</span><span class="lit str">string</span><span class="lit chr">char</span><span class="lit bool">boolean</span><span class="op">operator</span><span class="cmt">comment</span><span class="err">error</span></div>
+</section>
+</body>
+</html>

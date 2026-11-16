@@ -1,0 +1,14 @@
+examples/invalid/lexer_recovery.bminor:1:1   IDENT(x)
+examples/invalid/lexer_recovery.bminor:1:2   COLON
+examples/invalid/lexer_recovery.bminor:1:4   KW(integer)
+examples/invalid/lexer_recovery.bminor:1:12  ASSIGN
+examples/invalid/lexer_recovery.bminor:1:14  INT(5)
+examples/invalid/lexer_recovery.bminor:1:15  INVALID('@')  [error]
+examples/invalid/lexer_recovery.bminor:1:16  SEMI
+examples/invalid/lexer_recovery.bminor:2:1   IDENT(y)
+examples/invalid/lexer_recovery.bminor:2:2   COLON
+examples/invalid/lexer_recovery.bminor:2:4   KW(integer)
+examples/invalid/lexer_recovery.bminor:2:12  ASSIGN
+examples/invalid/lexer_recovery.bminor:2:14  INT(10)
+examples/invalid/lexer_recovery.bminor:2:16  SEMI
+examples/invalid/lexer_recovery.bminor:3:1   EOF
