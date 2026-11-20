@@ -2,9 +2,15 @@
 
 This repository holds my course project for the Principles of Compiler Design course at Amirkabir University of Technology. The project is a front end for the B-Minor language written in C++17 and it grows over three phases.
 
+Phase 1 is complete. It has a hand written lexer and a recursive descent parser with panic mode error recovery and an abstract syntax tree where every node has a location and a type field. On top of the tree there is a syntax highlighter that tells function names apart from variables and writes colored output for the terminal and as a standalone HTML page.
+
+## Requirements
+
+The project needs GNU make and bash and a C++17 compiler such as g++ or clang++. It uses only the standard library. The sanitizer build needs a compiler with AddressSanitizer and UndefinedBehaviorSanitizer which both g++ and clang++ have on Linux. On Windows the project builds inside WSL.
+
 ## Building
 
-The project builds with GNU make and any C++17 compiler. On my machine I build it inside WSL Ubuntu with clang++.
+The Makefile uses g++ when it is installed and clang++ otherwise. On my machine I build it inside WSL Ubuntu with clang++.
 
 ```bash
 make
@@ -17,6 +23,22 @@ The executable is placed in the build folder.
 ```
 
 ## Usage
+
+The program reads one B-Minor source file and the options choose what it prints. Error messages always go to standard error so they never mix with the output.
+
+| option | output |
+|---|---|
+| `--tokens` | the token stream with the location of every token |
+| `--ast` | the abstract syntax tree |
+| `--ansi` | the source with colors for the terminal |
+| `--html <file>` | the source as a highlighted HTML page |
+| `-h` or `--help` | the list of options |
+
+| exit status | meaning |
+|---|---|
+| 0 | the file has no errors |
+| 1 | the file has at least one lexical or syntax error |
+| 2 | the command line is wrong or a file cannot be read or written |
 
 To see the token stream that the lexer produces for a source file run this command.
 
@@ -84,6 +106,30 @@ cat examples/output/valid/scopes.ansi
 ## Grammar
 
 The grammar of the parser is written in EBNF in [docs/grammar.ebnf](docs/grammar.ebnf). The file [docs/grammar.md](docs/grammar.md) explains how I designed it and lists the FIRST and FOLLOW sets and the two places where one token of lookahead is not enough. It also describes the synchronizing sets that the parser uses to recover from syntax errors.
+
+## Documentation
+
+| file | contents |
+|---|---|
+| docs/grammar.ebnf | the grammar of the parser in EBNF |
+| docs/grammar.md | the design of the grammar and the FIRST and FOLLOW sets and the error recovery |
+| docs/phase1-document.pdf | the technical document of phase 1 in Persian |
+
+The Persian document explains the requirements of the project and my own assumptions in separate sections. It then covers the lexer and the grammar and the parser and the error recovery and the tree and the highlighter and the tests.
+
+## Project structure
+
+| path | contents |
+|---|---|
+| src/common | source files and locations and the diagnostic engine |
+| src/lexer | tokens and the lexer and the token stream printer |
+| src/parser | the recursive descent parser and its error recovery |
+| src/ast | the tree nodes and the visitors and the tree printer |
+| src/highlight | token roles and the ANSI and HTML renderers |
+| src/driver | the command line and the main function |
+| tests | the test framework and the unit tests and the golden script |
+| examples | sample programs and their generated outputs |
+| docs | the grammar and the Persian technical document |
 
 ## Testing
 
