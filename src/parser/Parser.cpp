@@ -238,9 +238,7 @@ void Parser::fail(const Token& at, const std::string& message) {
 }
 
 std::unique_ptr<Program> Parser::parseProgram() {
-    SourceLocation start;
-    start.file = tokens_.back().location.file;
-    auto program = std::make_unique<Program>(start);
+    auto program = std::make_unique<Program>(tokens_.front().location);
     while (!check(TokenKind::EndOfFile)) {
         std::size_t startPosition = position_;
         try {
@@ -508,6 +506,7 @@ ExprPtr Parser::parseExpression() {
 }
 
 ExprPtr Parser::parseAssignment() {
+    SourceLocation start = current().location;
     ExprPtr target = parseLogical();
     if (!check(TokenKind::Assign)) {
         return target;
@@ -518,7 +517,7 @@ ExprPtr Parser::parseAssignment() {
     }
     NestingGuard guard(*this);
     ExprPtr value = parseAssignment();
-    return std::make_unique<AssignExpr>(equals.location, std::move(target), std::move(value));
+    return std::make_unique<AssignExpr>(start, equals.location, std::move(target), std::move(value));
 }
 
 std::optional<BinaryOp> Parser::currentBinaryOp(
@@ -533,13 +532,14 @@ std::optional<BinaryOp> Parser::currentBinaryOp(
 
 ExprPtr Parser::parseLeftAssociative(OperandParser operand,
                                      std::initializer_list<std::pair<TokenKind, BinaryOp>> operators) {
+    SourceLocation start = current().location;
     ExprPtr left = (this->*operand)();
     std::size_t chainLength = 0;
     while (auto op = currentBinaryOp(operators)) {
         checkChainLength(++chainLength);
         const Token& opToken = advance();
         ExprPtr right = (this->*operand)();
-        left = std::make_unique<BinaryExpr>(opToken.location, *op, std::move(left), std::move(right));
+        left = std::make_unique<BinaryExpr>(start, opToken.location, *op, std::move(left), std::move(right));
     }
     return left;
 }
@@ -570,6 +570,7 @@ ExprPtr Parser::parseTerm() {
 }
 
 ExprPtr Parser::parsePower() {
+    SourceLocation start = current().location;
     ExprPtr base = parseUnary();
     if (!check(TokenKind::Caret)) {
         return base;
@@ -577,7 +578,8 @@ ExprPtr Parser::parsePower() {
     const Token& caret = advance();
     NestingGuard guard(*this);
     ExprPtr exponent = parsePower();
-    return std::make_unique<BinaryExpr>(caret.location, BinaryOp::Power, std::move(base), std::move(exponent));
+    return std::make_unique<BinaryExpr>(start, caret.location, BinaryOp::Power, std::move(base),
+                                        std::move(exponent));
 }
 
 ExprPtr Parser::parseUnary() {
@@ -592,6 +594,7 @@ ExprPtr Parser::parseUnary() {
 }
 
 ExprPtr Parser::parseIncrement() {
+    SourceLocation start = current().location;
     ExprPtr operand = parsePostfix();
     std::size_t chainLength = 0;
     while (check(TokenKind::PlusPlus) || check(TokenKind::MinusMinus)) {
@@ -601,12 +604,13 @@ ExprPtr Parser::parseIncrement() {
             reportError(opToken, "'" + opToken.lexeme + "' can only be applied to a variable or an array element");
         }
         PostfixOp op = opToken.is(TokenKind::PlusPlus) ? PostfixOp::Increment : PostfixOp::Decrement;
-        operand = std::make_unique<PostfixExpr>(opToken.location, op, std::move(operand));
+        operand = std::make_unique<PostfixExpr>(start, opToken.location, op, std::move(operand));
     }
     return operand;
 }
 
 ExprPtr Parser::parsePostfix() {
+    SourceLocation start = current().location;
     ExprPtr expression = parsePrimary();
     std::size_t chainLength = 0;
     while (true) {
@@ -617,7 +621,8 @@ ExprPtr Parser::parsePostfix() {
             const Token& bracket = advance();
             ExprPtr index = parseExpression();
             expect(TokenKind::RightBracket, "to close the array index");
-            expression = std::make_unique<IndexExpr>(bracket.location, std::move(expression), std::move(index));
+            expression =
+                std::make_unique<IndexExpr>(start, bracket.location, std::move(expression), std::move(index));
         } else if (check(TokenKind::LeftParen)) {
             const Token& paren = advance();
             std::vector<ExprPtr> arguments;
@@ -631,8 +636,7 @@ ExprPtr Parser::parsePostfix() {
                 continue;
             }
             std::unique_ptr<Identifier> name(static_cast<Identifier*>(expression.release()));
-            SourceLocation location = name->location;
-            auto call = std::make_unique<CallExpr>(location, std::move(name));
+            auto call = std::make_unique<CallExpr>(start, std::move(name));
             call->arguments = std::move(arguments);
             expression = std::move(call);
         } else {

@@ -106,22 +106,89 @@ TEST_CASE("expressions", "malformed expressions") {
     CHECK_EQ(expressionShape("a * / b"), "error 2:5 expected an expression but found '/'");
 }
 
-TEST_CASE("expressions", "node locations point at the operator or the name") {
-    auto result = bmtest::parseText("f: function void () = {\n  total = n * fact(n - 1);\n}");
-    REQUIRE_EQ(result.syntaxErrorCount(), std::size_t{0});
-    auto* function = dynamic_cast<bminor::FuncDecl*>(result.program->declarations.at(0).get());
-    REQUIRE(function != nullptr);
-    auto* statement = dynamic_cast<bminor::ExprStmt*>(function->body->statements.at(0).get());
-    REQUIRE(statement != nullptr);
-    auto* assign = dynamic_cast<bminor::AssignExpr*>(statement->expression.get());
+namespace {
+
+struct ParsedStatement {
+    bmtest::ParseResult result;
+    bminor::Expr* expression = nullptr;
+};
+
+ParsedStatement parseStatementExpression(const std::string& line) {
+    ParsedStatement parsed{bmtest::parseText("f: function void () = {\n" + line + "\n}"), nullptr};
+    auto* function = dynamic_cast<bminor::FuncDecl*>(parsed.result.program->declarations.at(0).get());
+    if (function != nullptr && function->body != nullptr && !function->body->statements.empty()) {
+        if (auto* statement = dynamic_cast<bminor::ExprStmt*>(function->body->statements[0].get())) {
+            parsed.expression = statement->expression.get();
+        }
+    }
+    return parsed;
+}
+
+}
+
+TEST_CASE("expressions", "node locations are the first token and operators keep their own position") {
+    auto parsed = parseStatementExpression("  total = n * fact(n - 1);");
+    REQUIRE_EQ(parsed.result.syntaxErrorCount(), std::size_t{0});
+    auto* assign = dynamic_cast<bminor::AssignExpr*>(parsed.expression);
     REQUIRE(assign != nullptr);
-    CHECK_EQ(statement->location.lineColumn(), "2:3");
-    CHECK_EQ(assign->location.lineColumn(), "2:9");
+    CHECK_EQ(assign->location.lineColumn(), "2:3");
+    CHECK_EQ(assign->operatorLocation.lineColumn(), "2:9");
     auto* product = dynamic_cast<bminor::BinaryExpr*>(assign->value.get());
     REQUIRE(product != nullptr);
-    CHECK_EQ(product->location.lineColumn(), "2:13");
+    CHECK_EQ(product->location.lineColumn(), "2:11");
+    CHECK_EQ(product->operatorLocation.lineColumn(), "2:13");
     CHECK_EQ(product->left->location.lineColumn(), "2:11");
     CHECK_EQ(product->right->location.lineColumn(), "2:15");
+}
+
+TEST_CASE("expressions", "a parenthesized operand starts at the parenthesis") {
+    auto parsed = parseStatementExpression("  y = (a + b) * c;");
+    auto* assign = dynamic_cast<bminor::AssignExpr*>(parsed.expression);
+    REQUIRE(assign != nullptr);
+    CHECK_EQ(assign->operatorLocation.lineColumn(), "2:5");
+    auto* product = dynamic_cast<bminor::BinaryExpr*>(assign->value.get());
+    REQUIRE(product != nullptr);
+    CHECK_EQ(product->location.lineColumn(), "2:7");
+    CHECK_EQ(product->operatorLocation.lineColumn(), "2:15");
+    auto* sum = dynamic_cast<bminor::BinaryExpr*>(product->left.get());
+    REQUIRE(sum != nullptr);
+    CHECK_EQ(sum->location.lineColumn(), "2:8");
+    CHECK_EQ(sum->operatorLocation.lineColumn(), "2:10");
+}
+
+TEST_CASE("expressions", "index and postfix nodes start at the indexed name") {
+    auto parsed = parseStatementExpression("  m[i][j]++;");
+    auto* increment = dynamic_cast<bminor::PostfixExpr*>(parsed.expression);
+    REQUIRE(increment != nullptr);
+    CHECK_EQ(increment->location.lineColumn(), "2:3");
+    CHECK_EQ(increment->operatorLocation.lineColumn(), "2:10");
+    auto* outer = dynamic_cast<bminor::IndexExpr*>(increment->operand.get());
+    REQUIRE(outer != nullptr);
+    CHECK_EQ(outer->location.lineColumn(), "2:3");
+    CHECK_EQ(outer->operatorLocation.lineColumn(), "2:7");
+    auto* inner = dynamic_cast<bminor::IndexExpr*>(outer->array.get());
+    REQUIRE(inner != nullptr);
+    CHECK_EQ(inner->location.lineColumn(), "2:3");
+    CHECK_EQ(inner->operatorLocation.lineColumn(), "2:4");
+}
+
+TEST_CASE("expressions", "power and call nodes start at their first token") {
+    auto parsed = parseStatementExpression("  z = (f)(2) ^ 3;");
+    auto* assign = dynamic_cast<bminor::AssignExpr*>(parsed.expression);
+    REQUIRE(assign != nullptr);
+    auto* power = dynamic_cast<bminor::BinaryExpr*>(assign->value.get());
+    REQUIRE(power != nullptr);
+    CHECK_EQ(power->location.lineColumn(), "2:7");
+    CHECK_EQ(power->operatorLocation.lineColumn(), "2:14");
+    auto* call = dynamic_cast<bminor::CallExpr*>(power->left.get());
+    REQUIRE(call != nullptr);
+    CHECK_EQ(call->location.lineColumn(), "2:7");
+    CHECK_EQ(call->callee->location.lineColumn(), "2:8");
+}
+
+TEST_CASE("expressions", "operator errors still point at the operator") {
+    CHECK_EQ(expressionShape("x + 1 = 2"), "error 2:7 the left side of '=' must be a variable or an array element");
+    CHECK_EQ(expressionShape("(x)++++"), "error 2:6 '++' can only be applied to a variable or an array element");
 }
 
 TEST_CASE("expressions", "assignable expressions") {

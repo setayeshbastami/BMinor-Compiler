@@ -35,18 +35,18 @@ TEST_CASE("statements", "spec example for factorial") {
                            "      declaredType: PrimitiveType(name='integer', loc=1:34, type=null)\n"
                            "    body: Block(loc=1:46, type=null)\n"
                            "      statements[0]: IfStmt(loc=2:5, type=null)\n"
-                           "        condition: BinaryExpr(op='<=', loc=2:11, type=null)\n"
+                           "        condition: BinaryExpr(op='<=', loc=2:9, type=null)\n"
                            "          left: Identifier(name='n', loc=2:9, type=null)\n"
-                           "          right: IntegerLiteral(value=1, loc=2:14, type=null)\n"
+                           "          right: IntLiteral(value=1, loc=2:14, type=null)\n"
                            "        then: ReturnStmt(loc=2:17, type=null)\n"
-                           "          value: IntegerLiteral(value=1, loc=2:24, type=null)\n"
+                           "          value: IntLiteral(value=1, loc=2:24, type=null)\n"
                            "      statements[1]: ReturnStmt(loc=3:5, type=null)\n"
-                           "        value: BinaryExpr(op='*', loc=3:14, type=null)\n"
+                           "        value: BinaryExpr(op='*', loc=3:12, type=null)\n"
                            "          left: Identifier(name='n', loc=3:12, type=null)\n"
                            "          right: CallExpr(callee='factorial', loc=3:16, type=null)\n"
-                           "            args[0]: BinaryExpr(op='-', loc=3:28, type=null)\n"
+                           "            args[0]: BinaryExpr(op='-', loc=3:26, type=null)\n"
                            "              left: Identifier(name='n', loc=3:26, type=null)\n"
-                           "              right: IntegerLiteral(value=1, loc=3:30, type=null)\n");
+                           "              right: IntLiteral(value=1, loc=3:30, type=null)\n");
 }
 
 TEST_CASE("statements", "if with and without else") {

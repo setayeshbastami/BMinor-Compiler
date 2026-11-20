@@ -27,9 +27,10 @@ std::unique_ptr<PrimitiveType> primitive(PrimitiveKind kind, int line, int colum
 
 std::unique_ptr<ReturnStmt> specReturn() {
     auto call = std::make_unique<CallExpr>(at(3, 16), name("factorial", 3, 16));
-    call->arguments.push_back(
-        std::make_unique<BinaryExpr>(at(3, 28), BinaryOp::Subtract, name("n", 3, 26), number(1, 3, 30)));
-    auto product = std::make_unique<BinaryExpr>(at(3, 14), BinaryOp::Multiply, name("n", 3, 12), std::move(call));
+    call->arguments.push_back(std::make_unique<BinaryExpr>(at(3, 26), at(3, 28), BinaryOp::Subtract,
+                                                           name("n", 3, 26), number(1, 3, 30)));
+    auto product = std::make_unique<BinaryExpr>(at(3, 12), at(3, 14), BinaryOp::Multiply, name("n", 3, 12),
+                                                std::move(call));
     auto statement = std::make_unique<ReturnStmt>(at(3, 5));
     statement->value = std::move(product);
     return statement;
@@ -55,12 +56,12 @@ public:
 TEST_CASE("ast", "spec example for a return statement") {
     auto statement = specReturn();
     CHECK_EQ(astToString(*statement), "ReturnStmt(loc=3:5, type=null)\n"
-                                      "  value: BinaryExpr(op='*', loc=3:14, type=null)\n"
+                                      "  value: BinaryExpr(op='*', loc=3:12, type=null)\n"
                                       "    left: Identifier(name='n', loc=3:12, type=null)\n"
                                       "    right: CallExpr(callee='factorial', loc=3:16, type=null)\n"
-                                      "      args[0]: BinaryExpr(op='-', loc=3:28, type=null)\n"
+                                      "      args[0]: BinaryExpr(op='-', loc=3:26, type=null)\n"
                                       "        left: Identifier(name='n', loc=3:26, type=null)\n"
-                                      "        right: IntegerLiteral(value=1, loc=3:30, type=null)\n");
+                                      "        right: IntLiteral(value=1, loc=3:30, type=null)\n");
 }
 
 TEST_CASE("ast", "declarations and types") {
@@ -99,7 +100,7 @@ TEST_CASE("ast", "declarations and types") {
                                    "    body: Block(loc=1:48, type=null)\n"
                                    "  declarations[1]: VarDecl(name='grid', loc=2:1, type=null)\n"
                                    "    declaredType: ArrayType(loc=2:7, type=null)\n"
-                                   "      size: IntegerLiteral(value=2, loc=2:14, type=null)\n"
+                                   "      size: IntLiteral(value=2, loc=2:14, type=null)\n"
                                    "      elementType: PrimitiveType(name='boolean', loc=2:17, type=null)\n"
                                    "    initializer: InitializerList(loc=2:27, type=null)\n"
                                    "      elements[0]: BooleanLiteral(value=true, loc=2:28, type=null)\n"
@@ -111,9 +112,10 @@ TEST_CASE("ast", "declarations and types") {
 TEST_CASE("ast", "statements with optional parts") {
     auto block = std::make_unique<BlockStmt>(at(1, 1));
     auto loop = std::make_unique<ForStmt>(at(2, 3));
-    loop->condition = std::make_unique<BinaryExpr>(at(2, 12), BinaryOp::Less, name("i", 2, 10), number(3, 2, 14));
+    loop->condition =
+        std::make_unique<BinaryExpr>(at(2, 10), at(2, 12), BinaryOp::Less, name("i", 2, 10), number(3, 2, 14));
     loop->body = std::make_unique<ExprStmt>(
-        at(2, 18), std::make_unique<PostfixExpr>(at(2, 19), PostfixOp::Increment, name("i", 2, 18)));
+        at(2, 18), std::make_unique<PostfixExpr>(at(2, 18), at(2, 19), PostfixOp::Increment, name("i", 2, 18)));
     block->statements.push_back(std::move(loop));
 
     auto branch = std::make_unique<IfStmt>(at(3, 3));
@@ -130,17 +132,17 @@ TEST_CASE("ast", "statements with optional parts") {
     block->statements.push_back(std::make_unique<DeclStmt>(at(4, 3), std::move(local)));
 
     auto store = std::make_unique<AssignExpr>(
-        at(5, 8), std::make_unique<IndexExpr>(at(5, 4), name("a", 5, 3), number(0, 5, 5)),
+        at(5, 3), at(5, 8), std::make_unique<IndexExpr>(at(5, 3), at(5, 4), name("a", 5, 3), number(0, 5, 5)),
         std::make_unique<CharLiteral>(at(5, 10), '\0'));
     block->statements.push_back(std::make_unique<ExprStmt>(at(5, 3), std::move(store)));
 
     CHECK_EQ(astToString(*block), "Block(loc=1:1, type=null)\n"
                                   "  statements[0]: ForStmt(loc=2:3, type=null)\n"
-                                  "    condition: BinaryExpr(op='<', loc=2:12, type=null)\n"
+                                  "    condition: BinaryExpr(op='<', loc=2:10, type=null)\n"
                                   "      left: Identifier(name='i', loc=2:10, type=null)\n"
-                                  "      right: IntegerLiteral(value=3, loc=2:14, type=null)\n"
+                                  "      right: IntLiteral(value=3, loc=2:14, type=null)\n"
                                   "    body: ExprStmt(loc=2:18, type=null)\n"
-                                  "      expression: PostfixExpr(op='++', loc=2:19, type=null)\n"
+                                  "      expression: PostfixExpr(op='++', loc=2:18, type=null)\n"
                                   "        operand: Identifier(name='i', loc=2:18, type=null)\n"
                                   "  statements[1]: IfStmt(loc=3:3, type=null)\n"
                                   "    condition: UnaryExpr(op='!', loc=3:7, type=null)\n"
@@ -153,10 +155,10 @@ TEST_CASE("ast", "statements with optional parts") {
                                   "    declaration: VarDecl(name='x', loc=4:3, type=null)\n"
                                   "      declaredType: PrimitiveType(name='char', loc=4:6, type=null)\n"
                                   "  statements[3]: ExprStmt(loc=5:3, type=null)\n"
-                                  "    expression: AssignExpr(loc=5:8, type=null)\n"
-                                  "      target: IndexExpr(loc=5:4, type=null)\n"
+                                  "    expression: AssignExpr(loc=5:3, type=null)\n"
+                                  "      target: IndexExpr(loc=5:3, type=null)\n"
                                   "        array: Identifier(name='a', loc=5:3, type=null)\n"
-                                  "        index: IntegerLiteral(value=0, loc=5:5, type=null)\n"
+                                  "        index: IntLiteral(value=0, loc=5:5, type=null)\n"
                                   "      value: CharLiteral(value='\\0', loc=5:10, type=null)\n");
 }
 
@@ -179,7 +181,8 @@ TEST_CASE("ast", "every node keeps a location") {
     auto statement = specReturn();
     auto* product = dynamic_cast<BinaryExpr*>(statement->value.get());
     REQUIRE(product != nullptr);
-    CHECK_EQ(product->location.lineColumn(), "3:14");
+    CHECK_EQ(product->location.lineColumn(), "3:12");
+    CHECK_EQ(product->operatorLocation.lineColumn(), "3:14");
     CHECK_EQ(product->left->location.lineColumn(), "3:12");
     auto* call = dynamic_cast<CallExpr*>(product->right.get());
     REQUIRE(call != nullptr);

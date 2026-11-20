@@ -114,7 +114,7 @@ class IntegerLiteral final : public Expr {
 public:
     IntegerLiteral(SourceLocation where, std::int64_t number) : Expr(std::move(where)), value(number) {}
     void accept(AstVisitor& visitor) override;
-    std::string_view nodeName() const override { return "IntegerLiteral"; }
+    std::string_view nodeName() const override { return "IntLiteral"; }
 
     std::int64_t value;
 };
@@ -148,11 +148,13 @@ public:
 
 class BinaryExpr final : public Expr {
 public:
-    BinaryExpr(SourceLocation where, BinaryOp binaryOp, ExprPtr lhs, ExprPtr rhs)
-        : Expr(std::move(where)), op(binaryOp), left(std::move(lhs)), right(std::move(rhs)) {}
+    BinaryExpr(SourceLocation where, SourceLocation operatorAt, BinaryOp binaryOp, ExprPtr lhs, ExprPtr rhs)
+        : Expr(std::move(where)), operatorLocation(std::move(operatorAt)), op(binaryOp), left(std::move(lhs)),
+          right(std::move(rhs)) {}
     void accept(AstVisitor& visitor) override;
     std::string_view nodeName() const override { return "BinaryExpr"; }
 
+    SourceLocation operatorLocation;
     BinaryOp op;
     ExprPtr left;
     ExprPtr right;
@@ -171,22 +173,25 @@ public:
 
 class PostfixExpr final : public Expr {
 public:
-    PostfixExpr(SourceLocation where, PostfixOp postfixOp, ExprPtr inner)
-        : Expr(std::move(where)), op(postfixOp), operand(std::move(inner)) {}
+    PostfixExpr(SourceLocation where, SourceLocation operatorAt, PostfixOp postfixOp, ExprPtr inner)
+        : Expr(std::move(where)), operatorLocation(std::move(operatorAt)), op(postfixOp), operand(std::move(inner)) {}
     void accept(AstVisitor& visitor) override;
     std::string_view nodeName() const override { return "PostfixExpr"; }
 
+    SourceLocation operatorLocation;
     PostfixOp op;
     ExprPtr operand;
 };
 
 class AssignExpr final : public Expr {
 public:
-    AssignExpr(SourceLocation where, ExprPtr assignTarget, ExprPtr assignedValue)
-        : Expr(std::move(where)), target(std::move(assignTarget)), value(std::move(assignedValue)) {}
+    AssignExpr(SourceLocation where, SourceLocation operatorAt, ExprPtr assignTarget, ExprPtr assignedValue)
+        : Expr(std::move(where)), operatorLocation(std::move(operatorAt)), target(std::move(assignTarget)),
+          value(std::move(assignedValue)) {}
     void accept(AstVisitor& visitor) override;
     std::string_view nodeName() const override { return "AssignExpr"; }
 
+    SourceLocation operatorLocation;
     ExprPtr target;
     ExprPtr value;
 };
@@ -204,11 +209,13 @@ public:
 
 class IndexExpr final : public Expr {
 public:
-    IndexExpr(SourceLocation where, ExprPtr indexed, ExprPtr position)
-        : Expr(std::move(where)), array(std::move(indexed)), index(std::move(position)) {}
+    IndexExpr(SourceLocation where, SourceLocation operatorAt, ExprPtr indexed, ExprPtr position)
+        : Expr(std::move(where)), operatorLocation(std::move(operatorAt)), array(std::move(indexed)),
+          index(std::move(position)) {}
     void accept(AstVisitor& visitor) override;
     std::string_view nodeName() const override { return "IndexExpr"; }
 
+    SourceLocation operatorLocation;
     ExprPtr array;
     ExprPtr index;
 };

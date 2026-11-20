@@ -4,6 +4,12 @@
 using bmtest::errorsOf;
 using bmtest::parseText;
 
+TEST_CASE("declarations", "program location is its first token") {
+    auto result = parseText("// note\n\n  x: integer;");
+    CHECK_CONTAINS(result.ast(), "Program(loc=3:3, type=null)");
+    CHECK_FALSE(result.diagnostics.hasErrors());
+}
+
 TEST_CASE("declarations", "empty program") {
     auto result = parseText("");
     CHECK_EQ(result.ast(), "Program(loc=1:1, type=null)\n");
@@ -32,12 +38,12 @@ TEST_CASE("declarations", "array with initializer list") {
     CHECK_EQ(result.ast(), "Program(loc=1:1, type=null)\n"
                            "  declarations[0]: VarDecl(name='a', loc=1:1, type=null)\n"
                            "    declaredType: ArrayType(loc=1:4, type=null)\n"
-                           "      size: IntegerLiteral(value=3, loc=1:11, type=null)\n"
+                           "      size: IntLiteral(value=3, loc=1:11, type=null)\n"
                            "      elementType: PrimitiveType(name='integer', loc=1:14, type=null)\n"
                            "    initializer: InitializerList(loc=1:24, type=null)\n"
-                           "      elements[0]: IntegerLiteral(value=1, loc=1:25, type=null)\n"
-                           "      elements[1]: IntegerLiteral(value=2, loc=1:28, type=null)\n"
-                           "      elements[2]: IntegerLiteral(value=3, loc=1:31, type=null)\n");
+                           "      elements[0]: IntLiteral(value=1, loc=1:25, type=null)\n"
+                           "      elements[1]: IntLiteral(value=2, loc=1:28, type=null)\n"
+                           "      elements[2]: IntLiteral(value=3, loc=1:31, type=null)\n");
 }
 
 TEST_CASE("declarations", "nested arrays and nested initializers") {
@@ -53,7 +59,7 @@ TEST_CASE("declarations", "nested arrays and nested initializers") {
 TEST_CASE("declarations", "array size can be any expression") {
     auto result = parseText("a: array [n + 1] char;");
     CHECK_FALSE(result.diagnostics.hasErrors());
-    CHECK_CONTAINS(result.ast(), "size: BinaryExpr(op='+', loc=1:13, type=null)");
+    CHECK_CONTAINS(result.ast(), "size: BinaryExpr(op='+', loc=1:11, type=null)");
 }
 
 TEST_CASE("declarations", "function definition with parameters and body") {
@@ -74,11 +80,11 @@ TEST_CASE("declarations", "function definition with parameters and body") {
                            "      statements[0]: DeclStmt(loc=2:3, type=null)\n"
                            "        declaration: VarDecl(name='total', loc=2:3, type=null)\n"
                            "          declaredType: PrimitiveType(name='integer', loc=2:10, type=null)\n"
-                           "          initializer: IntegerLiteral(value=0, loc=2:20, type=null)\n"
+                           "          initializer: IntLiteral(value=0, loc=2:20, type=null)\n"
                            "      statements[1]: ExprStmt(loc=3:3, type=null)\n"
-                           "        expression: AssignExpr(loc=3:9, type=null)\n"
+                           "        expression: AssignExpr(loc=3:3, type=null)\n"
                            "          target: Identifier(name='total', loc=3:3, type=null)\n"
-                           "          value: BinaryExpr(op='+', loc=3:17, type=null)\n"
+                           "          value: BinaryExpr(op='+', loc=3:11, type=null)\n"
                            "            left: Identifier(name='total', loc=3:11, type=null)\n"
                            "            right: Identifier(name='n', loc=3:19, type=null)\n");
 }
