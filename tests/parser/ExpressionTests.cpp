@@ -31,9 +31,25 @@ TEST_CASE("expressions", "unary operators bind tighter than power") {
     CHECK_EQ(expressionShape("!!a"), "(!(!a))");
 }
 
-TEST_CASE("expressions", "logical operators share one level") {
-    CHECK_EQ(expressionShape("a || b && c"), "((a || b) && c)");
+TEST_CASE("expressions", "logical and binds tighter than logical or as in C") {
+    CHECK_EQ(expressionShape("a || b && c"), "(a || (b && c))");
     CHECK_EQ(expressionShape("a && b || c"), "((a && b) || c)");
+    CHECK_EQ(expressionShape("a || b && c || d"), "((a || (b && c)) || d)");
+    CHECK_EQ(expressionShape("a || b || c"), "((a || b) || c)");
+    CHECK_EQ(expressionShape("!a && b || c"), "(((!a) && b) || c)");
+}
+
+TEST_CASE("expressions", "relational operators bind tighter than equality as in C") {
+    CHECK_EQ(expressionShape("a == b < c"), "(a == (b < c))");
+    CHECK_EQ(expressionShape("a < b == c > d"), "((a < b) == (c > d))");
+    CHECK_EQ(expressionShape("a != b >= c"), "(a != (b >= c))");
+    CHECK_EQ(expressionShape("a == b != c"), "((a == b) != c)");
+    CHECK_EQ(expressionShape("a < b <= c"), "((a < b) <= c)");
+}
+
+TEST_CASE("expressions", "equality binds tighter than logical and") {
+    CHECK_EQ(expressionShape("a && b == c"), "(a && (b == c))");
+    CHECK_EQ(expressionShape("a == b && c != d || e"), "(((a == b) && (c != d)) || e)");
 }
 
 TEST_CASE("expressions", "comparison is below arithmetic and above logic") {
@@ -43,6 +59,8 @@ TEST_CASE("expressions", "comparison is below arithmetic and above logic") {
 }
 
 TEST_CASE("expressions", "assignment is lowest and right associative") {
+    CHECK_EQ(expressionShape("x = y = z"), "(x = (y = z))");
+    CHECK_EQ(expressionShape("a = b || c && d"), "(a = (b || (c && d)))");
     CHECK_EQ(expressionShape("a = b = c"), "(a = (b = c))");
     CHECK_EQ(expressionShape("x = y + 1 == z"), "(x = ((y + 1) == z))");
     CHECK_EQ(expressionShape("m[i][j] = f(g(x))"), "(m[i][j] = f(g(x)))");
@@ -61,6 +79,13 @@ TEST_CASE("expressions", "postfix increment and decrement") {
     CHECK_EQ(expressionShape("-x++"), "(-(x++))");
     CHECK_EQ(expressionShape("x++ + y"), "((x++) + y)");
     CHECK_EQ(expressionShape("a+++b"), "((a++) + b)");
+}
+
+TEST_CASE("expressions", "increment shares the postfix level with calls and indexing") {
+    CHECK_EQ(expressionShape("a++[i]"), "(a++)[i]");
+    CHECK_EQ(expressionShape("a[i]--[j]"), "(a[i]--)[j]");
+    CHECK_EQ(expressionShape("-a[i]++ ^ 2"), "((-(a[i]++)) ^ 2)");
+    CHECK_EQ(expressionShape("x++(1)"), "error 2:4 only a function name can be called");
 }
 
 TEST_CASE("expressions", "calls and indexing") {
