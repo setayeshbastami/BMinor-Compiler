@@ -74,13 +74,14 @@ private:
 
     ExprPtr parseExpression();
     ExprPtr parseAssignment();
-    ExprPtr parseLogical();
-    ExprPtr parseComparison();
+    ExprPtr parseLogicalOr();
+    ExprPtr parseLogicalAnd();
+    ExprPtr parseEquality();
+    ExprPtr parseRelational();
     ExprPtr parseAdditive();
     ExprPtr parseTerm();
     ExprPtr parsePower();
     ExprPtr parseUnary();
-    ExprPtr parseIncrement();
     ExprPtr parsePostfix();
     ExprPtr parsePrimary();
     std::vector<ExprPtr> parseExpressionList();

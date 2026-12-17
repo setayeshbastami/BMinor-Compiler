@@ -507,7 +507,7 @@ ExprPtr Parser::parseExpression() {
 
 ExprPtr Parser::parseAssignment() {
     SourceLocation start = current().location;
-    ExprPtr target = parseLogical();
+    ExprPtr target = parseLogicalOr();
     if (!check(TokenKind::Assign)) {
         return target;
     }
@@ -544,18 +544,24 @@ ExprPtr Parser::parseLeftAssociative(OperandParser operand,
     return left;
 }
 
-ExprPtr Parser::parseLogical() {
-    return parseLeftAssociative(&Parser::parseComparison,
-                                {{TokenKind::AndAnd, BinaryOp::And}, {TokenKind::OrOr, BinaryOp::Or}});
+ExprPtr Parser::parseLogicalOr() {
+    return parseLeftAssociative(&Parser::parseLogicalAnd, {{TokenKind::OrOr, BinaryOp::Or}});
 }
 
-ExprPtr Parser::parseComparison() {
+ExprPtr Parser::parseLogicalAnd() {
+    return parseLeftAssociative(&Parser::parseEquality, {{TokenKind::AndAnd, BinaryOp::And}});
+}
+
+ExprPtr Parser::parseEquality() {
+    return parseLeftAssociative(&Parser::parseRelational,
+                                {{TokenKind::EqualEqual, BinaryOp::Equal}, {TokenKind::NotEqual, BinaryOp::NotEqual}});
+}
+
+ExprPtr Parser::parseRelational() {
     return parseLeftAssociative(&Parser::parseAdditive, {{TokenKind::Less, BinaryOp::Less},
                                                          {TokenKind::LessEqual, BinaryOp::LessEqual},
                                                          {TokenKind::Greater, BinaryOp::Greater},
-                                                         {TokenKind::GreaterEqual, BinaryOp::GreaterEqual},
-                                                         {TokenKind::EqualEqual, BinaryOp::Equal},
-                                                         {TokenKind::NotEqual, BinaryOp::NotEqual}});
+                                                         {TokenKind::GreaterEqual, BinaryOp::GreaterEqual}});
 }
 
 ExprPtr Parser::parseAdditive() {
@@ -590,23 +596,7 @@ ExprPtr Parser::parseUnary() {
         ExprPtr operand = parseUnary();
         return std::make_unique<UnaryExpr>(opToken.location, op, std::move(operand));
     }
-    return parseIncrement();
-}
-
-ExprPtr Parser::parseIncrement() {
-    SourceLocation start = current().location;
-    ExprPtr operand = parsePostfix();
-    std::size_t chainLength = 0;
-    while (check(TokenKind::PlusPlus) || check(TokenKind::MinusMinus)) {
-        checkChainLength(++chainLength);
-        const Token& opToken = advance();
-        if (!isAssignable(*operand)) {
-            reportError(opToken, "'" + opToken.lexeme + "' can only be applied to a variable or an array element");
-        }
-        PostfixOp op = opToken.is(TokenKind::PlusPlus) ? PostfixOp::Increment : PostfixOp::Decrement;
-        operand = std::make_unique<PostfixExpr>(start, opToken.location, op, std::move(operand));
-    }
-    return operand;
+    return parsePostfix();
 }
 
 ExprPtr Parser::parsePostfix() {
@@ -614,10 +604,18 @@ ExprPtr Parser::parsePostfix() {
     ExprPtr expression = parsePrimary();
     std::size_t chainLength = 0;
     while (true) {
-        if (check(TokenKind::LeftBracket) || check(TokenKind::LeftParen)) {
+        if (check(TokenKind::LeftBracket) || check(TokenKind::LeftParen) || check(TokenKind::PlusPlus) ||
+            check(TokenKind::MinusMinus)) {
             checkChainLength(++chainLength);
         }
-        if (check(TokenKind::LeftBracket)) {
+        if (check(TokenKind::PlusPlus) || check(TokenKind::MinusMinus)) {
+            const Token& opToken = advance();
+            if (!isAssignable(*expression)) {
+                reportError(opToken, "'" + opToken.lexeme + "' can only be applied to a variable or an array element");
+            }
+            PostfixOp op = opToken.is(TokenKind::PlusPlus) ? PostfixOp::Increment : PostfixOp::Decrement;
+            expression = std::make_unique<PostfixExpr>(start, opToken.location, op, std::move(expression));
+        } else if (check(TokenKind::LeftBracket)) {
             const Token& bracket = advance();
             ExprPtr index = parseExpression();
             expect(TokenKind::RightBracket, "to close the array index");
