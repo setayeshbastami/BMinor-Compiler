@@ -47,16 +47,17 @@ statement          ⇐ local_declaration
 expression_list    ⇐ expression { ',' expression }
 
 expression         ⇐ assignment
-assignment         ⇐ logical [ '=' assignment ]
-logical            ⇐ comparison { ( '&&' | '||' ) comparison }
-comparison         ⇐ additive { ( '<' | '<=' | '>' | '>=' | '==' | '!=' ) additive }
+assignment         ⇐ logical_or [ '=' assignment ]
+logical_or         ⇐ logical_and { '||' logical_and }
+logical_and        ⇐ equality { '&&' equality }
+equality           ⇐ relational { ( '==' | '!=' ) relational }
+relational         ⇐ additive { ( '<' | '<=' | '>' | '>=' ) additive }
 additive           ⇐ term { ( '+' | '-' ) term }
 term               ⇐ power { ( '*' | '/' | '%' ) power }
 power              ⇐ unary [ '^' power ]
 unary              ⇐ ( '-' | '!' ) unary
-                   | increment
-increment          ⇐ postfix { '++' | '--' }
-postfix            ⇐ primary { '[' expression ']' | '(' [ expression_list ] ')' }
+                   | postfix
+postfix            ⇐ primary { '[' expression ']' | '(' [ expression_list ] ')' | '++' | '--' }
 primary            ⇐ IDENT
                    | INTEGER_LITERAL
                    | CHAR_LITERAL
@@ -70,23 +71,24 @@ primary            ⇐ IDENT
 
 ### Precedence and associativity
 
-Every row of the precedence table in the project spec has its own rule. The table is written from the strongest binding to the weakest one and a rule calls the rule of the next stronger level for its operands. So the deeper a rule sits in the chain of calls the tighter its operator binds.
+Every precedence level has its own rule. The table is written from the strongest binding to the weakest one and a rule calls the rule of the next stronger level for its operands. So the deeper a rule sits in the chain of calls the tighter its operator binds.
 
 | level | operators | rule | associativity |
 |---|---|---|---|
-| 1 | `[ ]` and `( )` for calls | `postfix` | left |
-| 2 | postfix `++` and `--` | `increment` | left |
-| 3 | unary `-` and `!` | `unary` | right |
-| 4 | `^` | `power` | right |
-| 5 | `*` `/` `%` | `term` | left |
-| 6 | `+` `-` | `additive` | left |
-| 7 | `<` `<=` `>` `>=` `==` `!=` | `comparison` | left |
-| 8 | `&&` `\|\|` | `logical` | left |
-| 9 | `=` | `assignment` | right |
+| 1 | `[ ]` and `( )` for calls and postfix `++` and `--` | `postfix` | left |
+| 2 | unary `-` and `!` | `unary` | right |
+| 3 | `^` | `power` | right |
+| 4 | `*` `/` `%` | `term` | left |
+| 5 | `+` `-` | `additive` | left |
+| 6 | `<` `<=` `>` `>=` | `relational` | left |
+| 7 | `==` `!=` | `equality` | left |
+| 8 | `&&` | `logical_and` | left |
+| 9 | `\|\|` | `logical_or` | left |
+| 10 | `=` | `assignment` | right |
 
-As the spec table says the six comparison operators share one level and the two logical operators also share one level. This means `a || b && c` is read as `(a || b) && c` from left to right.
+Appendix B of the course book and the B-Minor slides say that the operators of B-Minor have the same meaning and the same level of precedence as in C. Their table puts all six comparisons on one row and both logical operators on one row. In phase 1 I read every row as one level. In phase 2 we fixed this so every operator that C also has gets exactly its C level. So `a || b && c` is read as `a || (b && c)` and `a == b < c` is read as `a == (b < c)`. Postfix `++` and `--` are on the same level as calls and indexing as in C so `a++[i]` is read as `(a++)[i]`.
 
-Unary minus is stronger than `^` in this table so `-2 ^ 2` is read as `(-2) ^ 2`. I kept that order because it is what the spec says.
+C has no `^` operator so it keeps the place it had in phase 1. It is right associative and unary minus is stronger than it so `-2 ^ 2` is read as `(-2) ^ 2`.
 
 ### Removing left recursion
 
@@ -96,7 +98,7 @@ The right associative levels `power` and `assignment` use right recursion with a
 
 ### Common prefixes
 
-Variable declarations and function declarations both start with `IDENT ':'`. The grammar writes this prefix once and the choice is made after the colon. If the next token is `function` the rule continues with a function header and otherwise it continues with a variable type. In the same way `assignment` reads a full `logical` expression first and only then looks for `=` so there is no common prefix to factor out.
+Variable declarations and function declarations both start with `IDENT ':'`. The grammar writes this prefix once and the choice is made after the colon. If the next token is `function` the rule continues with a function header and otherwise it continues with a variable type. In the same way `assignment` reads a full `logical_or` expression first and only then looks for `=` so there is no common prefix to factor out.
 
 ### Declarations at the top level and inside blocks
 
@@ -117,7 +119,7 @@ Three rules accept more than the language allows because an LL(1) parser cannot 
 | construct | what is checked |
 |---|---|
 | `assignment` | the left side of `=` must be a name or an array element |
-| `increment` | the operand of `++` or `--` must be a name or an array element |
+| `postfix` | the operand of `++` or `--` must be a name or an array element |
 | `postfix` | only a function name can be called |
 
 Everything about types such as matching operand types and return types and declared names belongs to the semantic phase.
@@ -142,17 +144,18 @@ To compute the sets every option and every repetition is rewritten as a helper r
 | `expression_list` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `) ;` |
 | `expression` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `) , ; ] }` |
 | `assignment` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `) , ; ] }` |
-| `logical` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `) , ; = ] }` |
-| `comparison` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `&& ) , ; = ] \|\| }` |
+| `logical_or` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `) , ; = ] }` |
+| `logical_and` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `) , ; = ] \|\| }` |
+| `equality` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `&& ) , ; = ] \|\| }` |
+| `relational` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= && ) , ; = == ] \|\| }` |
 | `additive` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= && ) , ; < <= = == > >= ] \|\| }` |
 | `term` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= && ) + , - ; < <= = == > >= ] \|\| }` |
 | `power` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= % && ) * + , - / ; < <= = == > >= ] \|\| }` |
 | `unary` | `! ( - false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= % && ) * + , - / ; < <= = == > >= ] ^ \|\| }` |
-| `increment` | `( false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= % && ) * + , - / ; < <= = == > >= ] ^ \|\| }` |
-| `postfix` | `( false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= % && ) * + ++ , - -- / ; < <= = == > >= ] ^ \|\| }` |
+| `postfix` | `( false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= % && ) * + , - / ; < <= = == > >= ] ^ \|\| }` |
 | `primary` | `( false true CHAR_LITERAL IDENT INTEGER_LITERAL STRING_LITERAL` | `!= % && ( ) * + ++ , - -- / ; < <= = == > >= [ ] ^ \|\| }` |
 
-A few entries are worth reading closely. `else` is in FOLLOW of `statement` because an if statement can be the then branch of another if statement. `}` is in FOLLOW of `expression` because of brace initializers like `{1, 2}`. `=` is in FOLLOW of `logical` but not in FOLLOW of `assignment` and this is exactly why the optional `= assignment` tail can be decided with one token.
+A few entries are worth reading closely. `else` is in FOLLOW of `statement` because an if statement can be the then branch of another if statement. `}` is in FOLLOW of `expression` because of brace initializers like `{1, 2}`. `=` is in FOLLOW of `logical_or` but not in FOLLOW of `assignment` and this is exactly why the optional `= assignment` tail can be decided with one token.
 
 ## Lookahead at each decision
 
@@ -175,7 +178,7 @@ The parser decides every choice by looking at the current token. For an alternat
 | `statement` | `for` step | FIRST of `expression` | `)` |
 | `assignment` | `[ '=' assignment ]` | `=` | `) , ; ] }` |
 | `power` | `[ '^' power ]` | `^` | FOLLOW of `power` |
-| `postfix` | another index or call | `[` or `(` | FOLLOW of `postfix` |
+| `postfix` | another index or call or increment | `[` `(` `++` or `--` | FOLLOW of `postfix` |
 | `postfix` | `[ expression_list ]` in a call | FIRST of `expression` | `)` |
 
 The statement alternatives are chosen by their first token. `{` starts a block and `if` `for` `print` `return` start their own statements. `IDENT` can start a declaration or an expression and this is one of the two conflicts below.

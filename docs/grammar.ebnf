@@ -26,16 +26,17 @@ statement          ⇐ local_declaration
 expression_list    ⇐ expression { ',' expression }
 
 expression         ⇐ assignment
-assignment         ⇐ logical [ '=' assignment ]
-logical            ⇐ comparison { ( '&&' | '||' ) comparison }
-comparison         ⇐ additive { ( '<' | '<=' | '>' | '>=' | '==' | '!=' ) additive }
+assignment         ⇐ logical_or [ '=' assignment ]
+logical_or         ⇐ logical_and { '||' logical_and }
+logical_and        ⇐ equality { '&&' equality }
+equality           ⇐ relational { ( '==' | '!=' ) relational }
+relational         ⇐ additive { ( '<' | '<=' | '>' | '>=' ) additive }
 additive           ⇐ term { ( '+' | '-' ) term }
 term               ⇐ power { ( '*' | '/' | '%' ) power }
 power              ⇐ unary [ '^' power ]
 unary              ⇐ ( '-' | '!' ) unary
-                   | increment
-increment          ⇐ postfix { '++' | '--' }
-postfix            ⇐ primary { '[' expression ']' | '(' [ expression_list ] ')' }
+                   | postfix
+postfix            ⇐ primary { '[' expression ']' | '(' [ expression_list ] ')' | '++' | '--' }
 primary            ⇐ IDENT
                    | INTEGER_LITERAL
                    | CHAR_LITERAL

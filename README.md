@@ -107,6 +107,23 @@ cat examples/output/valid/scopes.ansi
 
 The grammar of the parser is written in EBNF in [docs/grammar.ebnf](docs/grammar.ebnf). The file [docs/grammar.md](docs/grammar.md) explains how I designed it and lists the FIRST and FOLLOW sets and the two places where one token of lookahead is not enough. It also describes the synchronizing sets that the parser uses to recover from syntax errors.
 
+The operators have the same precedence and associativity as in C. The table goes from the strongest binding to the weakest one. C has no `^` operator so it keeps its own place right below the unary operators.
+
+| level | operators | associativity |
+|---|---|---|
+| 1 | `a[i]` and `f(x)` and postfix `++` and `--` | left |
+| 2 | unary `-` and `!` | right |
+| 3 | `^` | right |
+| 4 | `*` `/` `%` | left |
+| 5 | `+` `-` | left |
+| 6 | `<` `<=` `>` `>=` | left |
+| 7 | `==` `!=` | left |
+| 8 | `&&` | left |
+| 9 | `\|\|` | left |
+| 10 | `=` | right |
+
+In phase 1 all six comparisons shared one level and the two logical operators also shared one level. This was fixed at the start of phase 2 so for example `a || b && c` is now read as `a || (b && c)`.
+
 ## Documentation
 
 | file | contents |
