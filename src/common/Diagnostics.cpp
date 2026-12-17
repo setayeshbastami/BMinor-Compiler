@@ -11,13 +11,71 @@ std::string_view diagnosticKindLabel(DiagnosticKind kind) {
         return "lexical error";
     case DiagnosticKind::SyntaxError:
         return "syntax error";
+    case DiagnosticKind::SemanticError:
+        return "semantic error";
+    case DiagnosticKind::SemanticWarning:
+        return "semantic warning";
+    case DiagnosticKind::SemanticInfo:
+        return "semantic info";
     }
     return "error";
 }
 
-void DiagnosticEngine::report(DiagnosticKind kind, const SourceLocation& location, std::size_t length,
-                              std::string message) {
-    diagnostics_.push_back(Diagnostic{kind, location, length, std::move(message)});
+Severity severityOf(DiagnosticKind kind) {
+    switch (kind) {
+    case DiagnosticKind::SemanticWarning:
+        return Severity::Warning;
+    case DiagnosticKind::SemanticInfo:
+        return Severity::Info;
+    case DiagnosticKind::LexicalError:
+    case DiagnosticKind::SyntaxError:
+    case DiagnosticKind::SemanticError:
+        break;
+    }
+    return Severity::Error;
+}
+
+Phase phaseOf(DiagnosticKind kind) {
+    switch (kind) {
+    case DiagnosticKind::LexicalError:
+        return Phase::Lexical;
+    case DiagnosticKind::SyntaxError:
+        return Phase::Syntax;
+    case DiagnosticKind::SemanticError:
+    case DiagnosticKind::SemanticWarning:
+    case DiagnosticKind::SemanticInfo:
+        break;
+    }
+    return Phase::Semantic;
+}
+
+std::string_view severityName(Severity severity) {
+    switch (severity) {
+    case Severity::Warning:
+        return "warning";
+    case Severity::Info:
+        return "info";
+    case Severity::Error:
+        break;
+    }
+    return "error";
+}
+
+std::string_view phaseName(Phase phase) {
+    switch (phase) {
+    case Phase::Lexical:
+        return "lexical";
+    case Phase::Syntax:
+        return "syntax";
+    case Phase::Semantic:
+        break;
+    }
+    return "semantic";
+}
+
+void DiagnosticEngine::report(DiagnosticKind kind, std::string code, const SourceLocation& location,
+                              std::size_t length, std::string message) {
+    diagnostics_.push_back(Diagnostic{kind, std::move(code), location, length, std::move(message)});
 }
 
 std::vector<Diagnostic> DiagnosticEngine::sortedByPosition() const {
@@ -31,6 +89,12 @@ std::vector<Diagnostic> DiagnosticEngine::sortedByPosition() const {
 std::size_t DiagnosticEngine::count(DiagnosticKind kind) const {
     return static_cast<std::size_t>(std::count_if(diagnostics_.begin(), diagnostics_.end(),
                                                   [kind](const Diagnostic& d) { return d.kind == kind; }));
+}
+
+std::size_t DiagnosticEngine::count(Severity severity) const {
+    return static_cast<std::size_t>(std::count_if(diagnostics_.begin(), diagnostics_.end(), [severity](const Diagnostic& d) {
+        return d.severity() == severity;
+    }));
 }
 
 DiagnosticPrinter::DiagnosticPrinter(const SourceFile& source, bool showSourceLine)

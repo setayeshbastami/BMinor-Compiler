@@ -111,8 +111,8 @@ SourceLocation Lexer::currentLocation() const {
     return SourceLocation{source_->sharedName(), line_, column_, position_};
 }
 
-void Lexer::report(const SourceLocation& location, std::size_t length, std::string message) {
-    diagnostics_.report(DiagnosticKind::LexicalError, location, length, std::move(message));
+void Lexer::report(std::string code, const SourceLocation& location, std::size_t length, std::string message) {
+    diagnostics_.report(DiagnosticKind::LexicalError, std::move(code), location, length, std::move(message));
 }
 
 Token Lexer::makeToken(TokenKind kind, std::size_t start, const SourceLocation& location) const {
@@ -174,7 +174,7 @@ Token Lexer::scanIdentifierOrKeyword(std::size_t start, const SourceLocation& lo
     Token token = makeToken(keyword ? *keyword : TokenKind::Identifier, start, location);
     if (!keyword && word.size() > maxIdentifierLength) {
         token.malformed = true;
-        report(location, word.size(),
+        report("identifier-too-long", location, word.size(),
                "identifier is longer than the maximum of " + std::to_string(maxIdentifierLength) + " characters");
     }
     return token;
@@ -197,7 +197,8 @@ Token Lexer::scanIntegerLiteral(std::size_t start, const SourceLocation& locatio
     if (overflow) {
         token.malformed = true;
         token.integerValue = std::numeric_limits<std::int64_t>::max();
-        report(location, token.length(), "integer literal " + token.lexeme + " does not fit in a 64-bit signed integer");
+        report("integer-out-of-range", location, token.length(),
+               "integer literal " + token.lexeme + " does not fit in a 64-bit signed integer");
     } else {
         token.integerValue = static_cast<std::int64_t>(value);
     }
@@ -221,7 +222,7 @@ Token Lexer::scanCharLiteral(std::size_t start, const SourceLocation& location) 
     auto unterminated = [&]() {
         Token token = makeToken(TokenKind::CharLiteral, start, location);
         token.malformed = true;
-        report(location, token.length(), "unterminated character literal");
+        report("unterminated-char", location, token.length(), "unterminated character literal");
         return token;
     };
 
@@ -232,7 +233,7 @@ Token Lexer::scanCharLiteral(std::size_t start, const SourceLocation& location) 
         advance();
         Token token = makeToken(TokenKind::CharLiteral, start, location);
         token.malformed = true;
-        report(location, token.length(), "empty character literal");
+        report("empty-char", location, token.length(), "empty character literal");
         return token;
     }
 
@@ -257,7 +258,7 @@ Token Lexer::scanCharLiteral(std::size_t start, const SourceLocation& location) 
         token.decodedText = decoded;
         if (nonAscii) {
             token.malformed = true;
-            report(location, token.length(), "character literal must hold a single ASCII character");
+            report("non-ascii-char", location, token.length(), "character literal must hold a single ASCII character");
         }
         return token;
     }
@@ -273,7 +274,7 @@ Token Lexer::scanCharLiteral(std::size_t start, const SourceLocation& location) 
         Token token = makeToken(TokenKind::CharLiteral, start, location);
         token.malformed = true;
         token.decodedText = decoded;
-        report(location, token.length(), "character literal must contain exactly one character");
+        report("multi-char-literal", location, token.length(), "character literal must contain exactly one character");
         return token;
     }
     return unterminated();
@@ -305,10 +306,10 @@ Token Lexer::scanStringLiteral(std::size_t start, const SourceLocation& location
     token.decodedText = decoded;
     if (!terminated) {
         token.malformed = true;
-        report(location, token.length(), "unterminated string literal");
+        report("unterminated-string", location, token.length(), "unterminated string literal");
     } else if (decoded.size() > maxStringLength) {
         token.malformed = true;
-        report(location, token.length(),
+        report("string-too-long", location, token.length(),
                "string literal is longer than the maximum of " + std::to_string(maxStringLength) + " characters");
     }
     return token;
@@ -334,7 +335,7 @@ Token Lexer::scanBlockComment(std::size_t start, const SourceLocation& location)
     }
     Token token = makeToken(TokenKind::BlockComment, start, location);
     token.malformed = true;
-    report(location, 2, "unterminated block comment");
+    report("unterminated-comment", location, 2, "unterminated block comment");
     return token;
 }
 
@@ -352,7 +353,7 @@ Token Lexer::scanInvalidCharacter(std::size_t start, const SourceLocation& locat
     } else if (first == '|') {
         message += ", did you mean '||'";
     }
-    report(location, 1, message);
+    report("unrecognized-character", location, 1, message);
     return token;
 }
 

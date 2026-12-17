@@ -41,7 +41,7 @@ private:
     Token scanInvalidCharacter(std::size_t start, const SourceLocation& location, char first);
     Token scanOperatorOrDelimiter(std::size_t start, const SourceLocation& location, char first);
     char readEscapeSequence();
-    void report(const SourceLocation& location, std::size_t length, std::string message);
+    void report(std::string code, const SourceLocation& location, std::size_t length, std::string message);
 
     std::shared_ptr<const SourceFile> source_;
     const std::string& text_;
