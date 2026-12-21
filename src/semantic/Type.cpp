@@ -1,0 +1,104 @@
+#include "semantic/Type.hpp"
+
+namespace bminor {
+
+namespace {
+
+TypeRef makeSimple(TypeKind kind) {
+    auto type = std::make_shared<Type>();
+    type->kind = kind;
+    return type;
+}
+
+TypeRef orError(TypeRef type) {
+    return type ? type : errorType();
+}
+
+}
+
+bool Type::isAtomic() const {
+    return kind == TypeKind::Integer || kind == TypeKind::Boolean || kind == TypeKind::Char ||
+           kind == TypeKind::String;
+}
+
+TypeRef integerType() {
+    static const TypeRef type = makeSimple(TypeKind::Integer);
+    return type;
+}
+
+TypeRef booleanType() {
+    static const TypeRef type = makeSimple(TypeKind::Boolean);
+    return type;
+}
+
+TypeRef charType() {
+    static const TypeRef type = makeSimple(TypeKind::Char);
+    return type;
+}
+
+TypeRef stringType() {
+    static const TypeRef type = makeSimple(TypeKind::String);
+    return type;
+}
+
+TypeRef voidType() {
+    static const TypeRef type = makeSimple(TypeKind::Void);
+    return type;
+}
+
+TypeRef errorType() {
+    static const TypeRef type = makeSimple(TypeKind::Error);
+    return type;
+}
+
+TypeRef arrayType(TypeRef element, std::optional<std::int64_t> size) {
+    auto type = std::make_shared<Type>();
+    type->kind = TypeKind::Array;
+    type->elementType = orError(std::move(element));
+    type->arraySize = size;
+    return type;
+}
+
+TypeRef functionType(TypeRef result, std::vector<TypeRef> params) {
+    auto type = std::make_shared<Type>();
+    type->kind = TypeKind::Function;
+    type->returnType = orError(std::move(result));
+    for (TypeRef& param : params) {
+        type->paramTypes.push_back(orError(std::move(param)));
+    }
+    return type;
+}
+
+std::string typeName(const Type& type) {
+    switch (type.kind) {
+    case TypeKind::Integer:
+        return "integer";
+    case TypeKind::Boolean:
+        return "boolean";
+    case TypeKind::Char:
+        return "char";
+    case TypeKind::String:
+        return "string";
+    case TypeKind::Void:
+        return "void";
+    case TypeKind::Array: {
+        std::string text = "array [";
+        if (type.arraySize) {
+            text += std::to_string(*type.arraySize);
+        }
+        return text + "] " + typeName(*type.elementType);
+    }
+    case TypeKind::Function: {
+        std::string text = "(";
+        for (std::size_t i = 0; i < type.paramTypes.size(); ++i) {
+            text += (i == 0 ? "" : ", ") + typeName(*type.paramTypes[i]);
+        }
+        return text + ") -> " + typeName(*type.returnType);
+    }
+    case TypeKind::Error:
+        break;
+    }
+    return "<error>";
+}
+
+}
