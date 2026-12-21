@@ -76,4 +76,32 @@ TEST_CASE("command line", "usage text lists the options") {
     CHECK_CONTAINS(usage, "usage: bminor [options] <file.bminor>");
     CHECK_CONTAINS(usage, "--tokens");
     CHECK_CONTAINS(usage, "--help");
+    CHECK_CONTAINS(usage, "--check");
+    CHECK_CONTAINS(usage, "--json");
+}
+
+TEST_CASE("command line", "check and json options") {
+    auto check = parseCommandLine({"--check", "prog.bminor"});
+    CHECK(check.ok);
+    CHECK(check.options.check);
+    CHECK_FALSE(check.options.json);
+
+    auto both = parseCommandLine({"prog.bminor", "--json", "--check"});
+    CHECK(both.ok);
+    CHECK(both.options.check);
+    CHECK(both.options.json);
+
+    auto jsonOnly = parseCommandLine({"--json", "prog.bminor"});
+    CHECK(jsonOnly.ok);
+    CHECK(jsonOnly.options.json);
+}
+
+TEST_CASE("command line", "json output cannot share standard output with text") {
+    const std::string message = "option '--json' cannot be combined with an option that prints text to standard output";
+    CHECK_EQ(parseCommandLine({"--json", "--tokens", "prog.bminor"}).error, message);
+    CHECK_EQ(parseCommandLine({"--json", "--ast", "prog.bminor"}).error, message);
+    CHECK_EQ(parseCommandLine({"--ansi", "--json", "prog.bminor"}).error, message);
+    CHECK_EQ(parseCommandLine({"--json", "--html", "-", "prog.bminor"}).error, message);
+    CHECK(parseCommandLine({"--json", "--html", "out.html", "prog.bminor"}).ok);
+    CHECK(parseCommandLine({"--check", "--ast", "prog.bminor"}).ok);
 }

@@ -24,7 +24,7 @@ The executable is placed in the build folder.
 
 ## Usage
 
-The program reads one B-Minor source file and the options choose what it prints. Error messages always go to standard error so they never mix with the output.
+The program reads one B-Minor source file and the options choose what it prints. Error messages go to standard error so they never mix with the output. The only exception is `--check` and `--json` because there the diagnostics are the output itself.
 
 | option | output |
 |---|---|
@@ -32,12 +32,16 @@ The program reads one B-Minor source file and the options choose what it prints.
 | `--ast` | the abstract syntax tree |
 | `--ansi` | the source with colors for the terminal |
 | `--html <file>` | the source as a highlighted HTML page |
+| `--check` | every diagnostic on standard output and a summary line at the end |
+| `--json` | every diagnostic and the summary as JSON on standard output |
 | `-h` or `--help` | the list of options |
+
+The `--json` option cannot be used together with `--tokens` or `--ast` or `--ansi` or `--html -` because those also print to standard output and the result would not be valid JSON.
 
 | exit status | meaning |
 |---|---|
-| 0 | the file has no errors |
-| 1 | the file has at least one lexical or syntax error |
+| 0 | the file has no errors even if it has warnings or infos |
+| 1 | the file has at least one error |
 | 2 | the command line is wrong or a file cannot be read or written |
 
 To see the token stream that the lexer produces for a source file run this command.
@@ -61,6 +65,85 @@ The parser does not stop at the first syntax error. It uses panic mode recovery 
 ```bash
 ./build/bminor examples/invalid/syntax_recovery.bminor
 ```
+
+## Diagnostics
+
+Every message of the compiler is a diagnostic with a severity and a phase and a stable code and the file and line and column and length of the code it points at. The severity is error or warning or info and only errors change the exit status. The phase is lexical or syntax or semantic. The code is a short name that never changes even if the wording of the message changes so tools and tests can rely on it.
+
+| label | severity | phase |
+|---|---|---|
+| lexical error | error | lexical |
+| syntax error | error | syntax |
+| semantic error | error | semantic |
+| semantic warning | warning | semantic |
+| semantic info | info | semantic |
+
+| code | phase | when it is reported |
+|---|---|---|
+| `unrecognized-character` | lexical | a character that is not part of B-Minor |
+| `unterminated-string` | lexical | a string literal that reaches the end of the line |
+| `unterminated-char` | lexical | a character literal that reaches the end of the line |
+| `empty-char` | lexical | a character literal with nothing inside |
+| `multi-char-literal` | lexical | a character literal with more than one character |
+| `non-ascii-char` | lexical | a character literal that holds a character outside ASCII |
+| `unterminated-comment` | lexical | a block comment that is never closed |
+| `integer-out-of-range` | lexical | an integer literal that does not fit in 64 bits |
+| `identifier-too-long` | lexical | a name longer than 256 characters |
+| `string-too-long` | lexical | a string literal longer than 256 characters |
+| `missing-delimiter` | syntax | a missing `)` or `]` or `}` or `;` |
+| `unexpected-token` | syntax | any other token that does not fit the grammar |
+| `invalid-assignment-target` | syntax | the left side of `=` is not a variable or an array element |
+| `invalid-increment-target` | syntax | `++` or `--` on something that is not a variable or an array element |
+| `invalid-call-target` | syntax | a call on something that is not a function name |
+| `nested-function` | syntax | a function definition inside a block |
+| `else-without-if` | syntax | an `else` that has no `if` before it |
+| `unsupported-while` | syntax | a while loop which B-Minor does not have |
+| `nesting-too-deep` | syntax | blocks or parentheses nested deeper than 500 levels |
+| `expression-too-long` | syntax | an operator chain longer than 500 operators |
+
+With `--check` the diagnostics are printed in source order with the source line and a caret under the code and the last line counts them.
+
+```bash
+./build/bminor --check examples/invalid/missing_tokens.bminor
+```
+
+```
+examples/invalid/missing_tokens.bminor:3:13: syntax error: expected ']' to close the array size but found keyword 'integer'
+ 3 | z: array [3 integer;
+   |             ^~~~~~~
+summary: 7 errors, 0 warnings, 0 infos
+```
+
+With `--json` the same diagnostics are written as one JSON object. Each diagnostic has the fields `severity` and `phase` and `code` and `message` and `file` and `line` and `column` and `length`. Lines and columns start at 1 and the length counts the characters that the caret line underlines.
+
+```bash
+./build/bminor --json examples/invalid/missing_tokens.bminor
+```
+
+```json
+{
+  "file": "examples/invalid/missing_tokens.bminor",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ']' to close the array size but found keyword 'integer'",
+      "file": "examples/invalid/missing_tokens.bminor",
+      "line": 3,
+      "column": 13,
+      "length": 7
+    }
+  ],
+  "summary": {
+    "errors": 7,
+    "warnings": 0,
+    "infos": 0
+  }
+}
+```
+
+Both examples above are cut down to one diagnostic. The full outputs are in examples/output.
 
 ## Syntax highlighting
 
@@ -97,7 +180,7 @@ The examples folder has two groups of sample programs. The files in examples/val
 | invalid/statements.bminor | wrong statements like while and nested functions |
 | invalid/syntax_recovery.bminor | several independent syntax errors in one file |
 
-The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file. The highlighted source is in an ansi file and in an html file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
+The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
 
 ```bash
 cat examples/output/valid/scopes.ansi
@@ -138,7 +221,7 @@ The Persian document explains the requirements of the project and my own assumpt
 
 | path | contents |
 |---|---|
-| src/common | source files and locations and the diagnostic engine |
+| src/common | source files and locations and the diagnostic engine and the JSON writer |
 | src/lexer | tokens and the lexer and the token stream printer |
 | src/parser | the recursive descent parser and its error recovery |
 | src/ast | the tree nodes and the visitors and the tree printer |

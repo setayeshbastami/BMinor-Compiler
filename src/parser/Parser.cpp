@@ -13,6 +13,11 @@ std::string expectedText(TokenKind kind) {
     return "'" + std::string(tokenSpelling(kind)) + "'";
 }
 
+bool isClosingDelimiter(TokenKind kind) {
+    return kind == TokenKind::RightParen || kind == TokenKind::RightBracket || kind == TokenKind::RightBrace ||
+           kind == TokenKind::Semicolon;
+}
+
 std::optional<PrimitiveKind> primitiveFor(TokenKind kind) {
     switch (kind) {
     case TokenKind::KwInteger: return PrimitiveKind::Integer;
@@ -71,7 +76,7 @@ const Token& Parser::peekToken(std::size_t ahead) const {
 
 Parser::NestingGuard::NestingGuard(Parser& parser) : parser_(parser) {
     if (parser_.depth_ >= maxNesting) {
-        parser_.fail(parser_.current(), "the program is nested too deeply, the limit is " +
+        parser_.fail(parser_.current(), "nesting-too-deep", "the program is nested too deeply, the limit is " +
                                             std::to_string(maxNesting) + " levels");
     }
     ++parser_.depth_;
@@ -83,7 +88,7 @@ Parser::NestingGuard::~NestingGuard() {
 
 void Parser::checkChainLength(std::size_t length) {
     if (depth_ + length > maxNesting) {
-        fail(current(), "the expression is too long, the limit is " + std::to_string(maxNesting) +
+        fail(current(), "expression-too-long", "the expression is too long, the limit is " + std::to_string(maxNesting) +
                             " operators in one chain");
     }
 }
@@ -212,27 +217,28 @@ const Token& Parser::expect(TokenKind kind, std::string_view context) {
         message += context;
     }
     message += " but found " + describeToken(current());
+    std::string code = isClosingDelimiter(kind) ? "missing-delimiter" : "unexpected-token";
     if (kind == TokenKind::Semicolon && position_ > 0 &&
         tokens_[position_ - 1].location.line < current().location.line) {
-        reportError(current(), message);
+        reportError(current(), code, message);
         panicking_ = true;
         return tokens_[position_ - 1];
     }
-    fail(current(), message);
+    fail(current(), code, message);
 }
 
-void Parser::reportError(const Token& at, const std::string& message) {
+void Parser::reportError(const Token& at, const std::string& code, const std::string& message) {
     if (panicking_ || followsLexicalError(at)) {
         return;
     }
-    diagnostics_.report(DiagnosticKind::SyntaxError, at.location, at.length(), message);
+    diagnostics_.report(DiagnosticKind::SyntaxError, code, at.location, at.length(), message);
     if (!at.is(TokenKind::EndOfFile)) {
         errorTokenOffsets_.push_back(at.location.offset);
     }
 }
 
-void Parser::fail(const Token& at, const std::string& message) {
-    reportError(at, message);
+void Parser::fail(const Token& at, const std::string& code, const std::string& message) {
+    reportError(at, code, message);
     panicking_ = true;
     throw ParseFailure{};
 }
@@ -255,7 +261,7 @@ std::unique_ptr<Program> Parser::parseProgram() {
 
 DeclPtr Parser::parseDeclaration(bool topLevel) {
     if (!check(TokenKind::Identifier)) {
-        fail(current(), "expected a declaration but found " + describeToken(current()));
+        fail(current(), "unexpected-token", "expected a declaration but found " + describeToken(current()));
     }
     const Token& nameToken = advance();
     expect(TokenKind::Colon, "after the name in a declaration");
@@ -285,14 +291,14 @@ std::unique_ptr<FuncDecl> Parser::parseFunctionRest(const Token& nameToken, bool
     if (check(TokenKind::Assign)) {
         const Token& equals = advance();
         if (!topLevel) {
-            reportError(equals, "function definitions cannot be nested inside a block");
+            reportError(equals, "nested-function", "function definitions cannot be nested inside a block");
         }
         function->body = parseBlock();
     } else if (check(TokenKind::LeftBrace)) {
-        reportError(current(), "expected '=' before the body of function '" + function->name + "'");
+        reportError(current(), "unexpected-token", "expected '=' before the body of function '" + function->name + "'");
         function->body = parseBlock();
     } else if (!accept(TokenKind::Semicolon)) {
-        fail(current(), "expected '=' or ';' after the function header but found " + describeToken(current()));
+        fail(current(), "unexpected-token", "expected '=' or ';' after the function header but found " + describeToken(current()));
     }
     return function;
 }
@@ -332,7 +338,7 @@ TypePtr Parser::parseType() {
         array->elementType = parseType();
         return array;
     }
-    fail(current(), "expected a type but found " + describeToken(current()));
+    fail(current(), "unexpected-token", "expected a type but found " + describeToken(current()));
 }
 
 ExprPtr Parser::parseInitializer() {
@@ -382,7 +388,7 @@ StmtPtr Parser::parseStatement() {
         bool recovering = panicking_;
         const Token& keyword = advance();
         if (!recovering) {
-            reportError(keyword, "'else' without a matching 'if'");
+            reportError(keyword, "else-without-if", "'else' without a matching 'if'");
         }
         return parseStatement();
     }
@@ -407,7 +413,7 @@ StmtPtr Parser::parseIf() {
         recoverInsideHeader(0);
     }
     if (check(TokenKind::KwElse)) {
-        fail(current(), "expected a statement before 'else'");
+        fail(current(), "unexpected-token", "expected a statement before 'else'");
     }
     statement->thenBranch = parseStatement();
     if (accept(TokenKind::KwElse)) {
@@ -465,7 +471,7 @@ StmtPtr Parser::parseReturn() {
 
 StmtPtr Parser::parseWhile() {
     const Token& keyword = advance();
-    reportError(keyword, "B-Minor has no while loop, write it as for (; condition ;) instead");
+    reportError(keyword, "unsupported-while", "B-Minor has no while loop, write it as for (; condition ;) instead");
     auto statement = std::make_unique<ForStmt>(keyword.location);
     expect(TokenKind::LeftParen, "after 'while'");
     try {
@@ -487,7 +493,7 @@ std::unique_ptr<BlockStmt> Parser::parseBlock() {
         }
     }
     if (!accept(TokenKind::RightBrace)) {
-        reportError(current(), "expected '}' to close the block that starts at " + brace.location.lineColumn() +
+        reportError(current(), "missing-delimiter", "expected '}' to close the block that starts at " + brace.location.lineColumn() +
                                    " but found end of file");
     }
     return block;
@@ -513,7 +519,7 @@ ExprPtr Parser::parseAssignment() {
     }
     const Token& equals = advance();
     if (!isAssignable(*target)) {
-        reportError(equals, "the left side of '=' must be a variable or an array element");
+        reportError(equals, "invalid-assignment-target", "the left side of '=' must be a variable or an array element");
     }
     NestingGuard guard(*this);
     ExprPtr value = parseAssignment();
@@ -611,7 +617,7 @@ ExprPtr Parser::parsePostfix() {
         if (check(TokenKind::PlusPlus) || check(TokenKind::MinusMinus)) {
             const Token& opToken = advance();
             if (!isAssignable(*expression)) {
-                reportError(opToken, "'" + opToken.lexeme + "' can only be applied to a variable or an array element");
+                reportError(opToken, "invalid-increment-target", "'" + opToken.lexeme + "' can only be applied to a variable or an array element");
             }
             PostfixOp op = opToken.is(TokenKind::PlusPlus) ? PostfixOp::Increment : PostfixOp::Decrement;
             expression = std::make_unique<PostfixExpr>(start, opToken.location, op, std::move(expression));
@@ -630,7 +636,7 @@ ExprPtr Parser::parsePostfix() {
             expect(TokenKind::RightParen, "to close the argument list");
             auto* callee = dynamic_cast<Identifier*>(expression.get());
             if (callee == nullptr) {
-                reportError(paren, "only a function name can be called");
+                reportError(paren, "invalid-call-target", "only a function name can be called");
                 continue;
             }
             std::unique_ptr<Identifier> name(static_cast<Identifier*>(expression.release()));
@@ -669,7 +675,7 @@ ExprPtr Parser::parsePrimary() {
         return inner;
     }
     default:
-        fail(token, "expected an expression but found " + describeToken(token));
+        fail(token, "unexpected-token", "expected an expression but found " + describeToken(token));
     }
 }
 

@@ -1,0 +1,31 @@
+examples/invalid/statements.bminor:1:1: syntax error: expected a declaration but found keyword 'print'
+ 1 | print "top level";
+   | ^~~~~
+examples/invalid/statements.bminor:3:24: syntax error: expected '=' before the body of function 'main'
+ 3 | main: function void () {
+   |                        ^
+examples/invalid/statements.bminor:5:5: syntax error: B-Minor has no while loop, write it as for (; condition ;) instead
+ 5 |     while (i < 3) i++;
+   |     ^~~~~
+examples/invalid/statements.bminor:6:5: syntax error: 'else' without a matching 'if'
+ 6 |     else i = 0;
+   |     ^~~~
+examples/invalid/statements.bminor:7:29: syntax error: function definitions cannot be nested inside a block
+ 7 |     inner: function void () = {
+   |                             ^
+examples/invalid/statements.bminor:10:16: syntax error: expected a statement before 'else'
+ 10 |     if (i > 1) else i--;
+    |                ^~~~
+examples/invalid/statements.bminor:11:7: syntax error: the left side of '=' must be a variable or an array element
+ 11 |     1 = i;
+    |       ^
+examples/invalid/statements.bminor:12:9: syntax error: '++' can only be applied to a variable or an array element
+ 12 |     f(i)++;
+    |         ^~
+examples/invalid/statements.bminor:13:9: syntax error: only a function name can be called
+ 13 |     i[0](1);
+    |         ^
+examples/invalid/statements.bminor:14:15: syntax error: expected ';' after the loop initializer but found ','
+ 14 |     for (i = 0, i < 3; i++) print i;
+    |               ^
+summary: 10 errors, 0 warnings, 0 infos

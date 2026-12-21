@@ -19,6 +19,10 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
             result.options.showAst = true;
         } else if (argument == "--ansi") {
             result.options.showAnsi = true;
+        } else if (argument == "--check") {
+            result.options.check = true;
+        } else if (argument == "--json") {
+            result.options.json = true;
         } else if (argument == "--html") {
             if (i + 1 >= arguments.size()) {
                 return failWith("option '--html' needs an output file name");
@@ -35,6 +39,10 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
     if (!result.options.showHelp && result.options.inputPath.empty()) {
         return failWith("no input file");
     }
+    const Options& options = result.options;
+    if (options.json && (options.showTokens || options.showAst || options.showAnsi || options.htmlPath == "-")) {
+        return failWith("option '--json' cannot be combined with an option that prints text to standard output");
+    }
     return result;
 }
 
@@ -47,6 +55,8 @@ std::string usageText(const std::string& programName) {
            "  --ansi            print the source with syntax highlighting for the terminal\n"
            "  --html <file>     write the highlighted source as a standalone HTML page\n"
            "                    use - as the file name to write the page to standard output\n"
+           "  --check           check the program and print every diagnostic and a summary line\n"
+           "  --json            print the diagnostics as JSON on standard output\n"
            "  -h, --help        show this help message\n";
 }
 

@@ -48,8 +48,8 @@ private:
     void skipToken();
     bool accept(TokenKind kind);
     const Token& expect(TokenKind kind, std::string_view context);
-    void reportError(const Token& at, const std::string& message);
-    [[noreturn]] void fail(const Token& at, const std::string& message);
+    void reportError(const Token& at, const std::string& code, const std::string& message);
+    [[noreturn]] void fail(const Token& at, const std::string& code, const std::string& message);
     void synchronizeStatement();
     void synchronizeDeclaration();
     void recoverInsideHeader(std::size_t semicolonsAllowed);

@@ -1,0 +1,100 @@
+{
+  "file": "examples/invalid/lexical_errors.bminor",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "unrecognized-character",
+      "message": "invalid character '$'",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 1,
+      "column": 20,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "unrecognized-character",
+      "message": "invalid character '&', did you mean '&&'",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 2,
+      "column": 19,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "unrecognized-character",
+      "message": "invalid character '|', did you mean '||'",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 2,
+      "column": 23,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "integer-out-of-range",
+      "message": "integer literal 99999999999999999999 does not fit in a 64-bit signed integer",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 3,
+      "column": 16,
+      "length": 20
+    },
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "empty-char",
+      "message": "empty character literal",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 4,
+      "column": 15,
+      "length": 2
+    },
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "multi-char-literal",
+      "message": "character literal must contain exactly one character",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 5,
+      "column": 14,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "non-ascii-char",
+      "message": "character literal must hold a single ASCII character",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 6,
+      "column": 16,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "unterminated-string",
+      "message": "unterminated string literal",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 7,
+      "column": 16,
+      "length": 14
+    },
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "unterminated-comment",
+      "message": "unterminated block comment",
+      "file": "examples/invalid/lexical_errors.bminor",
+      "line": 9,
+      "column": 1,
+      "length": 2
+    }
+  ],
+  "summary": {
+    "errors": 9,
+    "warnings": 0,
+    "infos": 0
+  }
+}

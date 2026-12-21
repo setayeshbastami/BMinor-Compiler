@@ -1,0 +1,20 @@
+{
+  "file": "examples/invalid/lexer_recovery.bminor",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "phase": "lexical",
+      "code": "unrecognized-character",
+      "message": "invalid character '@'",
+      "file": "examples/invalid/lexer_recovery.bminor",
+      "line": 1,
+      "column": 15,
+      "length": 1
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "infos": 0
+  }
+}
