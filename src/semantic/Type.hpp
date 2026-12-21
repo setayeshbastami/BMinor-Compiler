@@ -8,6 +8,9 @@
 
 namespace bminor {
 
+class TypeNode;
+class FuncDecl;
+
 enum class TypeKind { Integer, Boolean, Char, String, Void, Array, Function, Error };
 
 struct Type;
@@ -40,5 +43,8 @@ bool sameType(const Type& left, const Type& right);
 bool compatible(const Type& left, const Type& right);
 
 std::string typeName(const Type& type);
+
+TypeRef typeFromNode(const TypeNode& node);
+TypeRef functionTypeOf(const FuncDecl& function);
 
 }

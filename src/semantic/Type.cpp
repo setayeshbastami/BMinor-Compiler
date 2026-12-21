@@ -1,5 +1,7 @@
 #include "semantic/Type.hpp"
 
+#include "ast/Ast.hpp"
+
 namespace bminor {
 
 namespace {
@@ -124,6 +126,48 @@ bool sameType(const Type& left, const Type& right) {
 
 bool compatible(const Type& left, const Type& right) {
     return left.isError() || right.isError() || sameType(left, right);
+}
+
+TypeRef typeFromNode(const TypeNode& node) {
+    if (const auto* primitive = dynamic_cast<const PrimitiveType*>(&node)) {
+        switch (primitive->kind) {
+        case PrimitiveKind::Integer:
+            return integerType();
+        case PrimitiveKind::Boolean:
+            return booleanType();
+        case PrimitiveKind::Char:
+            return charType();
+        case PrimitiveKind::String:
+            return stringType();
+        case PrimitiveKind::Void:
+            return voidType();
+        }
+        return errorType();
+    }
+    if (const auto* array = dynamic_cast<const ArrayType*>(&node)) {
+        if (array->elementType == nullptr) {
+            return errorType();
+        }
+        TypeRef element = typeFromNode(*array->elementType);
+        if (element->isError()) {
+            return errorType();
+        }
+        std::optional<std::int64_t> size;
+        if (const auto* literal = dynamic_cast<const IntegerLiteral*>(array->size.get())) {
+            size = literal->value;
+        }
+        return arrayType(element, size);
+    }
+    return errorType();
+}
+
+TypeRef functionTypeOf(const FuncDecl& function) {
+    TypeRef result = function.returnType ? typeFromNode(*function.returnType) : errorType();
+    std::vector<TypeRef> params;
+    for (const auto& param : function.params) {
+        params.push_back(param && param->declaredType ? typeFromNode(*param->declaredType) : errorType());
+    }
+    return functionType(result, params);
 }
 
 }

@@ -1,7 +1,37 @@
+#include "ast/Ast.hpp"
 #include "framework/TestFramework.hpp"
 #include "semantic/Type.hpp"
+#include "support/ParseHelpers.hpp"
 
 using namespace bminor;
+
+namespace {
+
+std::string declaredTypeOf(const std::string& source) {
+    auto result = bmtest::parseText(source);
+    if (result.diagnostics.hasErrors() || result.program->declarations.empty()) {
+        return "parse failed";
+    }
+    auto* variable = dynamic_cast<VarDecl*>(result.program->declarations[0].get());
+    if (variable == nullptr || variable->declaredType == nullptr) {
+        return "not a variable";
+    }
+    return typeName(*typeFromNode(*variable->declaredType));
+}
+
+std::string functionTypeText(const std::string& source) {
+    auto result = bmtest::parseText(source);
+    if (result.diagnostics.hasErrors() || result.program->declarations.empty()) {
+        return "parse failed";
+    }
+    auto* function = dynamic_cast<FuncDecl*>(result.program->declarations[0].get());
+    if (function == nullptr) {
+        return "not a function";
+    }
+    return typeName(*functionTypeOf(*function));
+}
+
+}
 
 TEST_CASE("types", "atomic and void types print their names") {
     CHECK_EQ(typeName(*integerType()), "integer");
@@ -95,4 +125,40 @@ TEST_CASE("types", "the error type is compatible with every type") {
     CHECK(compatible(*integerType(), *integerType()));
     CHECK_FALSE(compatible(*integerType(), *booleanType()));
     CHECK_FALSE(compatible(*arrayType(integerType(), 2), *arrayType(booleanType(), 2)));
+}
+
+TEST_CASE("types", "type nodes of declarations become semantic types") {
+    CHECK_EQ(declaredTypeOf("x: integer;"), "integer");
+    CHECK_EQ(declaredTypeOf("b: boolean = true;"), "boolean");
+    CHECK_EQ(declaredTypeOf("c: char;"), "char");
+    CHECK_EQ(declaredTypeOf("s: string;"), "string");
+    CHECK_EQ(declaredTypeOf("x: array [4] integer;"), "array [4] integer");
+    CHECK_EQ(declaredTypeOf("m: array [2] array [3] char;"), "array [2] array [3] char");
+}
+
+TEST_CASE("types", "function declarations become function types") {
+    CHECK_EQ(functionTypeText("f: function boolean (a: integer, b: array [] char);"),
+             "(integer, array [] char) -> boolean");
+    CHECK_EQ(functionTypeText("main: function integer () = { return 0; }"), "() -> integer");
+    CHECK_EQ(functionTypeText("p: function void (s: string);"), "(string) -> void");
+}
+
+TEST_CASE("types", "an array node without an element type becomes the error type") {
+    ArrayType broken{SourceLocation{}};
+    CHECK(typeFromNode(broken)->isError());
+    broken.elementType = std::make_unique<ArrayType>(SourceLocation{});
+    CHECK(typeFromNode(broken)->isError());
+}
+
+TEST_CASE("types", "a size that is not a literal leaves the size empty") {
+    ArrayType sized{SourceLocation{}};
+    sized.elementType = std::make_unique<PrimitiveType>(SourceLocation{}, PrimitiveKind::Integer);
+    sized.size = std::make_unique<Identifier>(SourceLocation{}, "n");
+    CHECK_EQ(typeName(*typeFromNode(sized)), "array [] integer");
+}
+
+TEST_CASE("types", "a function node with missing parts keeps the other parts") {
+    FuncDecl function{SourceLocation{}, "f"};
+    function.params.push_back(std::make_unique<Param>(SourceLocation{}, "a"));
+    CHECK_EQ(typeName(*functionTypeOf(function)), "(<error>) -> <error>");
 }
