@@ -1,0 +1,110 @@
+{
+  "file": "examples/invalid/statements.bminor",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "unexpected-token",
+      "message": "expected a declaration but found keyword 'print'",
+      "file": "examples/invalid/statements.bminor",
+      "line": 1,
+      "column": 1,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "unexpected-token",
+      "message": "expected '=' before the body of function 'main'",
+      "file": "examples/invalid/statements.bminor",
+      "line": 3,
+      "column": 24,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "unsupported-while",
+      "message": "B-Minor has no while loop, write it as for (; condition ;) instead",
+      "file": "examples/invalid/statements.bminor",
+      "line": 5,
+      "column": 5,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "else-without-if",
+      "message": "'else' without a matching 'if'",
+      "file": "examples/invalid/statements.bminor",
+      "line": 6,
+      "column": 5,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "nested-function",
+      "message": "function definitions cannot be nested inside a block",
+      "file": "examples/invalid/statements.bminor",
+      "line": 7,
+      "column": 29,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "unexpected-token",
+      "message": "expected a statement before 'else'",
+      "file": "examples/invalid/statements.bminor",
+      "line": 10,
+      "column": 16,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "invalid-assignment-target",
+      "message": "the left side of '=' must be a variable or an array element",
+      "file": "examples/invalid/statements.bminor",
+      "line": 11,
+      "column": 7,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "invalid-increment-target",
+      "message": "'++' can only be applied to a variable or an array element",
+      "file": "examples/invalid/statements.bminor",
+      "line": 12,
+      "column": 9,
+      "length": 2
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "invalid-call-target",
+      "message": "only a function name can be called",
+      "file": "examples/invalid/statements.bminor",
+      "line": 13,
+      "column": 9,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ';' after the loop initializer but found ','",
+      "file": "examples/invalid/statements.bminor",
+      "line": 14,
+      "column": 15,
+      "length": 1
+    }
+  ],
+  "summary": {
+    "errors": 10,
+    "warnings": 0,
+    "infos": 0
+  }
+}

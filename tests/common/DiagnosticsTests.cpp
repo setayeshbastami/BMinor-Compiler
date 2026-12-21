@@ -141,6 +141,17 @@ TEST_CASE("diagnostics", "only errors count as errors") {
     CHECK_EQ(engine.count(Severity::Error), std::size_t{1});
 }
 
+TEST_CASE("diagnostics", "summary line counts each severity") {
+    bminor::DiagnosticEngine engine;
+    CHECK_EQ(bminor::summaryLine(engine), "summary: 0 errors, 0 warnings, 0 infos");
+    bminor::SourceLocation where;
+    engine.report(DiagnosticKind::SyntaxError, "unexpected-token", where, 1, "e");
+    engine.report(DiagnosticKind::SemanticWarning, "shadowed-symbol", where, 1, "w");
+    engine.report(DiagnosticKind::SemanticWarning, "shadowed-symbol", where, 1, "w");
+    engine.report(DiagnosticKind::SemanticInfo, "unused-variable", where, 1, "i");
+    CHECK_EQ(bminor::summaryLine(engine), "summary: 1 error, 2 warnings, 1 info");
+}
+
 TEST_CASE("diagnostics", "warnings and infos use their own label") {
     auto result = bmtest::lexText("x: integer = 5;");
     bminor::DiagnosticEngine engine;

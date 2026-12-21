@@ -11,6 +11,8 @@ struct Options {
     bool showTokens = false;
     bool showAst = false;
     bool showAnsi = false;
+    bool check = false;
+    bool json = false;
     std::string htmlPath;
 };
 

@@ -97,6 +97,19 @@ std::size_t DiagnosticEngine::count(Severity severity) const {
     }));
 }
 
+namespace {
+
+std::string counted(std::size_t count, const std::string& word) {
+    return std::to_string(count) + " " + word + (count == 1 ? "" : "s");
+}
+
+}
+
+std::string summaryLine(const DiagnosticEngine& engine) {
+    return "summary: " + counted(engine.count(Severity::Error), "error") + ", " +
+           counted(engine.count(Severity::Warning), "warning") + ", " + counted(engine.count(Severity::Info), "info");
+}
+
 DiagnosticPrinter::DiagnosticPrinter(const SourceFile& source, bool showSourceLine)
     : source_(source), showSourceLine_(showSourceLine) {}
 

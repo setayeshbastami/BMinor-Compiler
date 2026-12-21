@@ -1,0 +1,9 @@
+{
+  "file": "examples/valid/scopes.bminor",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  }
+}

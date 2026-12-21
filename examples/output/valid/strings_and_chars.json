@@ -1,0 +1,9 @@
+{
+  "file": "examples/valid/strings_and_chars.bminor",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  }
+}

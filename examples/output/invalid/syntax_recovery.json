@@ -1,0 +1,60 @@
+{
+  "file": "examples/invalid/syntax_recovery.bminor",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "unexpected-token",
+      "message": "expected an expression but found ';'",
+      "file": "examples/invalid/syntax_recovery.bminor",
+      "line": 2,
+      "column": 18,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ';' after the variable declaration but found keyword 'for'",
+      "file": "examples/invalid/syntax_recovery.bminor",
+      "line": 6,
+      "column": 5,
+      "length": 3
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ';' after the loop initializer but found ','",
+      "file": "examples/invalid/syntax_recovery.bminor",
+      "line": 6,
+      "column": 15,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "unsupported-while",
+      "message": "B-Minor has no while loop, write it as for (; condition ;) instead",
+      "file": "examples/invalid/syntax_recovery.bminor",
+      "line": 9,
+      "column": 5,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ')' after the if condition but found keyword 'return'",
+      "file": "examples/invalid/syntax_recovery.bminor",
+      "line": 10,
+      "column": 20,
+      "length": 6
+    }
+  ],
+  "summary": {
+    "errors": 5,
+    "warnings": 0,
+    "infos": 0
+  }
+}

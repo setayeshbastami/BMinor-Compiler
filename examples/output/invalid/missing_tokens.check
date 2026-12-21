@@ -1,0 +1,22 @@
+examples/invalid/missing_tokens.bminor:1:3: syntax error: expected ':' after the name in a declaration but found keyword 'integer'
+ 1 | x integer = 1;
+   |   ^~~~~~~
+examples/invalid/missing_tokens.bminor:3:1: syntax error: expected ';' after the variable declaration but found identifier 'z'
+ 3 | z: array [3 integer;
+   | ^
+examples/invalid/missing_tokens.bminor:3:13: syntax error: expected ']' to close the array size but found keyword 'integer'
+ 3 | z: array [3 integer;
+   |             ^~~~~~~
+examples/invalid/missing_tokens.bminor:5:48: syntax error: expected ')' to close the parameter list but found identifier 'n'
+ 5 | average: function integer (a: array [] integer n: integer) = {
+   |                                                ^
+examples/invalid/missing_tokens.bminor:7:23: syntax error: expected ']' to close the array index but found ';'
+ 7 |     total = a[0] + a[1;
+   |                       ^
+examples/invalid/missing_tokens.bminor:8:21: syntax error: expected ')' to close the parenthesis but found ';'
+ 8 |     print total / (n;
+   |                     ^
+examples/invalid/missing_tokens.bminor:10:1: syntax error: expected ';' after the return statement but found '}'
+ 10 | }
+    | ^
+summary: 7 errors, 0 warnings, 0 infos

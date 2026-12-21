@@ -64,6 +64,8 @@ private:
     std::vector<Diagnostic> diagnostics_;
 };
 
+std::string summaryLine(const DiagnosticEngine& engine);
+
 class DiagnosticPrinter {
 public:
     explicit DiagnosticPrinter(const SourceFile& source, bool showSourceLine = true);

@@ -3,7 +3,7 @@ set -u
 mode="${1:-check}"
 binary="${BMINOR:-./build/bminor}"
 output_dir="examples/output"
-kinds="tokens errors ast ansi html"
+kinds="tokens errors ast ansi html check json"
 
 if [ "$mode" != "check" ] && [ "$mode" != "update" ]; then
     echo "usage: bash tests/golden.sh [check|update]" >&2
@@ -28,6 +28,8 @@ generate() {
     "$binary" --ast "$source" > "$work_dir/$base.ast" 2> /dev/null
     "$binary" --ansi "$source" > "$work_dir/$base.ansi" 2> /dev/null
     "$binary" --html "$work_dir/$base.html" "$source" 2> /dev/null
+    "$binary" --check "$source" > "$work_dir/$base.check" 2> /dev/null
+    "$binary" --json "$source" > "$work_dir/$base.json" 2> /dev/null
 }
 
 if [ "$mode" = "update" ]; then

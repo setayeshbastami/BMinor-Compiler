@@ -1,4 +1,5 @@
 #include "ast/AstPrinter.hpp"
+#include "common/DiagnosticJson.hpp"
 #include "common/Diagnostics.hpp"
 #include "common/SourceFile.hpp"
 #include "driver/CommandLine.hpp"
@@ -66,7 +67,14 @@ int main(int argc, char** argv) {
         std::cout << renderAnsi(source->text(), spans);
     }
 
-    DiagnosticPrinter(*source).printAll(std::cerr, diagnostics);
+    if (commandLine.options.json) {
+        std::cout << diagnosticsReportJson(source->name(), diagnostics);
+    } else if (commandLine.options.check) {
+        DiagnosticPrinter(*source).printAll(std::cout, diagnostics);
+        std::cout << summaryLine(diagnostics) << '\n';
+    } else {
+        DiagnosticPrinter(*source).printAll(std::cerr, diagnostics);
+    }
 
     const std::string& htmlPath = commandLine.options.htmlPath;
     if (!htmlPath.empty()) {

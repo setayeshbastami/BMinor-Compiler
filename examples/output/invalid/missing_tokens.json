@@ -1,0 +1,80 @@
+{
+  "file": "examples/invalid/missing_tokens.bminor",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "unexpected-token",
+      "message": "expected ':' after the name in a declaration but found keyword 'integer'",
+      "file": "examples/invalid/missing_tokens.bminor",
+      "line": 1,
+      "column": 3,
+      "length": 7
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ';' after the variable declaration but found identifier 'z'",
+      "file": "examples/invalid/missing_tokens.bminor",
+      "line": 3,
+      "column": 1,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ']' to close the array size but found keyword 'integer'",
+      "file": "examples/invalid/missing_tokens.bminor",
+      "line": 3,
+      "column": 13,
+      "length": 7
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ')' to close the parameter list but found identifier 'n'",
+      "file": "examples/invalid/missing_tokens.bminor",
+      "line": 5,
+      "column": 48,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ']' to close the array index but found ';'",
+      "file": "examples/invalid/missing_tokens.bminor",
+      "line": 7,
+      "column": 23,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ')' to close the parenthesis but found ';'",
+      "file": "examples/invalid/missing_tokens.bminor",
+      "line": 8,
+      "column": 21,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "syntax",
+      "code": "missing-delimiter",
+      "message": "expected ';' after the return statement but found '}'",
+      "file": "examples/invalid/missing_tokens.bminor",
+      "line": 10,
+      "column": 1,
+      "length": 1
+    }
+  ],
+  "summary": {
+    "errors": 7,
+    "warnings": 0,
+    "infos": 0
+  }
+}
