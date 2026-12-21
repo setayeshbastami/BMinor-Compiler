@@ -1,0 +1,50 @@
+{
+  "file": "examples/invalid/duplicate_declarations.bminor",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "duplicate-declaration",
+      "message": "'limit' is already declared as a variable at 3:1",
+      "file": "examples/invalid/duplicate_declarations.bminor",
+      "line": 4,
+      "column": 1,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "duplicate-declaration",
+      "message": "function 'square' is already defined at 7:1",
+      "file": "examples/invalid/duplicate_declarations.bminor",
+      "line": 10,
+      "column": 1,
+      "length": 6
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "conflicting-declaration",
+      "message": "function 'cube' is declared here as (integer) -> boolean but as (integer) -> integer at 14:1",
+      "file": "examples/invalid/duplicate_declarations.bminor",
+      "line": 15,
+      "column": 1,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "duplicate-declaration",
+      "message": "'total' is already declared as a function at 19:1",
+      "file": "examples/invalid/duplicate_declarations.bminor",
+      "line": 20,
+      "column": 1,
+      "length": 5
+    }
+  ],
+  "summary": {
+    "errors": 4,
+    "warnings": 0,
+    "infos": 0
+  }
+}

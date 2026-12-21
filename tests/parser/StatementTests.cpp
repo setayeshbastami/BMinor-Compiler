@@ -157,6 +157,22 @@ TEST_CASE("statements", "statement locations are the first token") {
     CHECK_EQ(locations, (std::vector<std::string>{"2:3", "3:3", "4:3", "5:3", "6:3"}));
 }
 
+TEST_CASE("statements", "blocks remember where they end") {
+    auto result = parseText(inFunction("  { x: integer; }"));
+    auto& body = bodyOf(result);
+    CHECK_EQ(body.endLocation.lineColumn(), "3:1");
+    auto* inner = dynamic_cast<bminor::BlockStmt*>(body.statements.at(0).get());
+    REQUIRE(inner != nullptr);
+    CHECK_EQ(inner->location.lineColumn(), "2:3");
+    CHECK_EQ(inner->endLocation.lineColumn(), "2:17");
+
+    auto open = parseText("f: function void () = {\n  x: integer;\n");
+    auto* function = dynamic_cast<bminor::FuncDecl*>(open.program->declarations.at(0).get());
+    REQUIRE(function != nullptr);
+    REQUIRE(function->body != nullptr);
+    CHECK_EQ(function->body->endLocation.offset, std::string("f: function void () = {\n  x: integer;\n").size());
+}
+
 TEST_CASE("statements", "errors in statement headers") {
     CHECK_EQ(errorsOf(inFunction("if x > 1) return;")),
              std::vector<std::string>{"2:4 expected '(' after 'if' but found identifier 'x'"});

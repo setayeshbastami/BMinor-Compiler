@@ -4,6 +4,8 @@ This repository holds my course project for the Principles of Compiler Design co
 
 Phase 1 is complete. It has a hand written lexer and a recursive descent parser with panic mode error recovery and an abstract syntax tree where every node has a location and a type field. On top of the tree there is a syntax highlighter that tells function names apart from variables and writes colored output for the terminal and as a standalone HTML page.
 
+Phase 2 adds semantic analysis and IntelliSense and is in progress. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The symbol table and the first pass of the analysis are done.
+
 ## Requirements
 
 The project needs GNU make and bash and a C++17 compiler such as g++ or clang++. It uses only the standard library. The sanitizer build needs a compiler with AddressSanitizer and UndefinedBehaviorSanitizer which both g++ and clang++ have on Linux. On Windows the project builds inside WSL.
@@ -100,6 +102,8 @@ Every message of the compiler is a diagnostic with a severity and a phase and a 
 | `unsupported-while` | syntax | a while loop which B-Minor does not have |
 | `nesting-too-deep` | syntax | blocks or parentheses nested deeper than 500 levels |
 | `expression-too-long` | syntax | an operator chain longer than 500 operators |
+| `duplicate-declaration` | semantic | a name declared twice in the same scope or a function defined twice |
+| `conflicting-declaration` | semantic | a function whose definition or prototype does not match an earlier one |
 
 With `--check` the diagnostics are printed in source order with the source line and a caret under the code and the last line counts them.
 
@@ -145,6 +149,34 @@ With `--json` the same diagnostics are written as one JSON object. Each diagnost
 
 Both examples above are cut down to one diagnostic. The full outputs are in examples/output.
 
+## Symbol table
+
+The symbol table is built from the tree after parsing. It follows the design in chapter 7 of the course book where the table is a stack of hash tables and every scope is one hash table. The table keeps the whole tree of scopes after the analysis so later steps like completion and hover can ask which names are visible at a position in the file.
+
+| scope kind | what opens it |
+|---|---|
+| Global Scope | the whole program |
+| Function Scope | the body of a function and its parameters live here |
+| Block Scope | a block inside a function and the branches of if and the body of for |
+
+Each symbol keeps its name and kind and type and the scope it belongs to and the place where it is declared. A function also keeps the place of its prototype and whether it has a body. The type of a function is its signature such as `(integer, integer) -> integer`. The list of references and the flags for initialized and used are also part of every symbol and are filled by the later passes.
+
+The analysis runs in two passes as the project spec suggests. The first pass is the declaration scan. It walks only the top level of the program and puts every global variable and every prototype and every function definition in the global scope before any body is visited. This is what lets a function call another function that is defined further down in the file. The scan also finds the errors that only need the global names.
+
+| case | result |
+|---|---|
+| a prototype and later a definition with the same type | one symbol that remembers both places |
+| more prototypes of the same function | allowed |
+| two definitions of one function | `duplicate-declaration` |
+| two globals with the same name | `duplicate-declaration` |
+| a definition that does not match its prototype | `conflicting-declaration` |
+
+```bash
+./build/bminor --check examples/invalid/duplicate_declarations.bminor
+```
+
+The analysis runs for every command so semantic errors are printed together with lexical and syntax errors and they also show up in the highlighted outputs. It still runs when the file has syntax errors because completion has to work on code that is not finished yet. Parts of the tree that the parser could not build get the error type so they do not cause more errors.
+
 ## Syntax highlighting
 
 The highlighter colors the source by the role of each token. Keywords and type names and literals and operators and comments get their color from the lexer. Identifiers get their color from the AST so a function name is yellow where it is declared and where it is used while a variable keeps the default color of the terminal. Names are looked up through the scopes of the program so a parameter or a local variable that has the same name as a function is still shown as a variable. Tokens with a lexical or syntax error are red and underlined. This command prints the highlighted source in the terminal.
@@ -165,7 +197,7 @@ The page is written to the build folder here so it stays out of version control.
 
 ## Sample programs and outputs
 
-The examples folder has two groups of sample programs. The files in examples/valid are correct B-Minor programs that together use every part of the language. The files in examples/invalid have lexical and syntax errors on purpose so they show the error messages and the recovery of the lexer and the parser.
+The examples folder has two groups of sample programs. The files in examples/valid are correct B-Minor programs that together use every part of the language. The files in examples/invalid have lexical and syntax and semantic errors on purpose so they show the error messages and the recovery of the lexer and the parser and the checks of the analysis.
 
 | file | what it shows |
 |---|---|
@@ -179,6 +211,7 @@ The examples folder has two groups of sample programs. The files in examples/val
 | invalid/missing_tokens.bminor | missing separators and brackets |
 | invalid/statements.bminor | wrong statements like while and nested functions |
 | invalid/syntax_recovery.bminor | several independent syntax errors in one file |
+| invalid/duplicate_declarations.bminor | global names declared twice and a definition that does not match its prototype |
 
 The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
 
@@ -207,6 +240,16 @@ The operators have the same precedence and associativity as in C. The table goes
 
 In phase 1 all six comparisons shared one level and the two logical operators also shared one level. This was fixed at the start of phase 2 so for example `a || b && c` is now read as `a || (b && c)`.
 
+## Assumptions of phase 2
+
+The spec and the book do not settle every detail. Where they are silent we followed C or the book and wrote the choice down here.
+
+| topic | our choice |
+|---|---|
+| forward calls | a function can be called before its definition even without a prototype as in figure 2 of the spec |
+| prototypes | a function can have any number of prototypes but every prototype and the definition must have the same type |
+| array types | two array types are the same when their element types are the same so an `array []` parameter accepts an array of any size |
+
 ## Documentation
 
 | file | contents |
@@ -225,6 +268,7 @@ The Persian document explains the requirements of the project and my own assumpt
 | src/lexer | tokens and the lexer and the token stream printer |
 | src/parser | the recursive descent parser and its error recovery |
 | src/ast | the tree nodes and the visitors and the tree printer |
+| src/semantic | the types and the symbol table and the passes of the analysis |
 | src/highlight | token roles and the ANSI and HTML renderers |
 | src/driver | the command line and the main function |
 | tests | the test framework and the unit tests and the golden script |

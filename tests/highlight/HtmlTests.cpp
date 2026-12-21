@@ -112,6 +112,39 @@ TEST_CASE("html", "summary wording") {
     CHECK_CONTAINS(render("@ #").page, "2 lexical errors</div>");
 }
 
+TEST_CASE("html", "summary counts semantic errors and warnings") {
+    auto source = SourceFile::fromString("test.bminor", "x: integer;\n");
+    DiagnosticEngine diagnostics;
+    SourceLocation where{source->sharedName(), 1, 1, 0};
+    diagnostics.report(DiagnosticKind::SemanticError, "duplicate-declaration", where, 1, "first");
+    diagnostics.report(DiagnosticKind::SemanticWarning, "shadowed-symbol", where, 1, "second");
+    std::string page = renderHtmlPage(*source, {}, diagnostics);
+    CHECK_CONTAINS(page, "1 semantic error and 1 warning</div>");
+    CHECK_CONTAINS(page, "<h2>Errors</h2>");
+
+    DiagnosticEngine warningsOnly;
+    warningsOnly.report(DiagnosticKind::SemanticWarning, "shadowed-symbol", where, 1, "only");
+    warningsOnly.report(DiagnosticKind::SemanticInfo, "unused-variable", where, 1, "note");
+    std::string quiet = renderHtmlPage(*source, {}, warningsOnly);
+    CHECK_CONTAINS(quiet, "<div class=\"summary\">1 warning and 1 info</div>");
+    CHECK_CONTAINS(quiet, "<h2>Warnings</h2>");
+    CHECK_CONTAINS(quiet, "semantic warning: only");
+}
+
+TEST_CASE("html", "warnings get a tooltip but are not marked as errors") {
+    auto parsed = bmtest::parseText("x: integer;\n");
+    DiagnosticEngine diagnostics;
+    diagnostics.report(DiagnosticKind::SemanticWarning, "shadowed-symbol", parsed.tokens[0].location, 1, "hidden");
+    auto spans = highlightTokens(parsed.tokens, parsed.program.get(), diagnostics);
+    REQUIRE(!spans.empty());
+    CHECK_FALSE(spans[0].error);
+    REQUIRE_EQ(spans[0].messages.size(), std::size_t{1});
+    CHECK_EQ(spans[0].messages[0], "semantic warning: hidden");
+
+    diagnostics.report(DiagnosticKind::SemanticError, "duplicate-declaration", parsed.tokens[0].location, 1, "again");
+    CHECK(highlightTokens(parsed.tokens, parsed.program.get(), diagnostics)[0].error);
+}
+
 TEST_CASE("html", "line numbers match the visible lines") {
     CHECK_EQ(countOf(render("a: integer;\nb: integer;\n").page, "<span id=\"L"), std::size_t{2});
     CHECK_EQ(countOf(render("a: integer;\nb: integer;").page, "<span id=\"L"), std::size_t{2});

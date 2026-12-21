@@ -1,0 +1,28 @@
+[2;3;38;5;245m/* every global name is collected before the bodies[0m
+[2;3;38;5;245m   so the errors below are found before any function is checked */[0m
+limit: [36minteger[0m [38;5;250m=[0m [38;5;208m10[0m;
+[4;31mlimit[0m: [36mboolean[0m [38;5;250m=[0m [38;5;208mtrue[0m;
+
+[33msquare[0m: [34;1mfunction[0m [36minteger[0m (n: [36minteger[0m);
+[33msquare[0m: [34;1mfunction[0m [36minteger[0m (n: [36minteger[0m) [38;5;250m=[0m {
+    [34;1mreturn[0m n [38;5;250m*[0m n;
+}
+[4;31msquare[0m: [34;1mfunction[0m [36minteger[0m (n: [36minteger[0m) [38;5;250m=[0m {
+    [34;1mreturn[0m n [38;5;250m^[0m [38;5;208m2[0m;
+}
+
+[33mcube[0m: [34;1mfunction[0m [36minteger[0m (n: [36minteger[0m);
+[4;31mcube[0m: [34;1mfunction[0m [36mboolean[0m (n: [36minteger[0m) [38;5;250m=[0m {
+    [34;1mreturn[0m n [38;5;250m>[0m [38;5;208m0[0m;
+}
+
+[33mtotal[0m: [34;1mfunction[0m [36minteger[0m ();
+[4;31mtotal[0m: [36minteger[0m [38;5;250m=[0m [38;5;208m0[0m;
+
+[33mmain[0m: [34;1mfunction[0m [36minteger[0m () [38;5;250m=[0m {
+    [34;1mreturn[0m [33msquare[0m(limit) [38;5;250m+[0m [33msum[0m([38;5;208m1[0m, [38;5;208m2[0m);
+}
+
+[33msum[0m: [34;1mfunction[0m [36minteger[0m (a: [36minteger[0m, b: [36minteger[0m) [38;5;250m=[0m {
+    [34;1mreturn[0m a [38;5;250m+[0m b;
+}

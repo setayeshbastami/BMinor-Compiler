@@ -9,6 +9,7 @@
 #include "lexer/Lexer.hpp"
 #include "lexer/TokenPrinter.hpp"
 #include "parser/Parser.hpp"
+#include "semantic/Analyzer.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -52,6 +53,7 @@ int main(int argc, char** argv) {
 
     Parser parser(tokens, diagnostics);
     std::unique_ptr<Program> program = parser.parseProgram();
+    std::unique_ptr<SymbolTable> symbols = analyzeProgram(*program, diagnostics);
 
     if (commandLine.options.showTokens) {
         printTokenStream(std::cout, tokens);
