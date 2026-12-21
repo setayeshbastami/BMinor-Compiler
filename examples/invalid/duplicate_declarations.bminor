@@ -1,0 +1,28 @@
+/* every global name is collected before the bodies
+   so the errors below are found before any function is checked */
+limit: integer = 10;
+limit: boolean = true;
+
+square: function integer (n: integer);
+square: function integer (n: integer) = {
+    return n * n;
+}
+square: function integer (n: integer) = {
+    return n ^ 2;
+}
+
+cube: function integer (n: integer);
+cube: function boolean (n: integer) = {
+    return n > 0;
+}
+
+total: function integer ();
+total: integer = 0;
+
+main: function integer () = {
+    return square(limit) + sum(1, 2);
+}
+
+sum: function integer (a: integer, b: integer) = {
+    return a + b;
+}

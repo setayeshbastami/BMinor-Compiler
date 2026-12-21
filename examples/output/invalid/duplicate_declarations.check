@@ -1,0 +1,13 @@
+examples/invalid/duplicate_declarations.bminor:4:1: semantic error: 'limit' is already declared as a variable at 3:1
+ 4 | limit: boolean = true;
+   | ^~~~~
+examples/invalid/duplicate_declarations.bminor:10:1: semantic error: function 'square' is already defined at 7:1
+ 10 | square: function integer (n: integer) = {
+    | ^~~~~~
+examples/invalid/duplicate_declarations.bminor:15:1: semantic error: function 'cube' is declared here as (integer) -> boolean but as (integer) -> integer at 14:1
+ 15 | cube: function boolean (n: integer) = {
+    | ^~~~
+examples/invalid/duplicate_declarations.bminor:20:1: semantic error: 'total' is already declared as a function at 19:1
+ 20 | total: integer = 0;
+    | ^~~~~
+summary: 4 errors, 0 warnings, 0 infos

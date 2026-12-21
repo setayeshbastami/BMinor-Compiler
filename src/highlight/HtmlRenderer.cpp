@@ -158,18 +158,18 @@ std::string plural(std::size_t count, const char* word) {
 }
 
 std::string summaryText(const DiagnosticEngine& diagnostics) {
-    std::size_t lexical = diagnostics.count(DiagnosticKind::LexicalError);
-    std::size_t syntax = diagnostics.count(DiagnosticKind::SyntaxError);
-    if (lexical == 0 && syntax == 0) {
-        return "no errors";
+    const std::pair<DiagnosticKind, const char*> parts[] = {
+        {DiagnosticKind::LexicalError, "lexical error"},     {DiagnosticKind::SyntaxError, "syntax error"},
+        {DiagnosticKind::SemanticError, "semantic error"},   {DiagnosticKind::SemanticWarning, "warning"},
+        {DiagnosticKind::SemanticInfo, "info"}};
+    std::string text;
+    for (const auto& [kind, word] : parts) {
+        std::size_t count = diagnostics.count(kind);
+        if (count > 0) {
+            text += (text.empty() ? "" : " and ") + plural(count, word);
+        }
     }
-    if (lexical == 0) {
-        return plural(syntax, "syntax error");
-    }
-    if (syntax == 0) {
-        return plural(lexical, "lexical error");
-    }
-    return plural(lexical, "lexical error") + " and " + plural(syntax, "syntax error");
+    return text.empty() ? "no errors" : text;
 }
 
 std::size_t visibleLineCount(const SourceFile& source) {
@@ -282,8 +282,9 @@ std::string renderHtmlPage(const SourceFile& source, const std::vector<Highlight
     out += renderHtmlCode(source.text(), spans);
     out += "</code></pre>\n</div>\n";
 
-    if (diagnostics.hasErrors()) {
-        out += "<section class=\"diagnostics\">\n<h2>Errors</h2>\n<ol>\n";
+    if (diagnostics.count() > 0) {
+        out += std::string("<section class=\"diagnostics\">\n<h2>") +
+               (diagnostics.hasErrors() ? "Errors" : "Warnings") + "</h2>\n<ol>\n";
         for (const Diagnostic& diagnostic : diagnostics.sortedByPosition()) {
             out += "<li><a href=\"#L" + std::to_string(diagnostic.location.line) + "\">" +
                    diagnostic.location.lineColumn() + "</a> " + std::string(diagnosticKindLabel(diagnostic.kind)) +

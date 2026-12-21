@@ -3,6 +3,7 @@
 #include "ast/AstVisitor.hpp"
 
 #include <unordered_map>
+#include <unordered_set>
 
 namespace bminor {
 
@@ -142,9 +143,13 @@ std::vector<HighlightSpan> highlightTokens(const std::vector<Token>& tokens, Pro
     }
 
     std::unordered_map<std::size_t, std::vector<std::string>> messagesAt;
+    std::unordered_set<std::size_t> errorsAt;
     for (const Diagnostic& diagnostic : diagnostics.sortedByPosition()) {
         messagesAt[diagnostic.location.offset].push_back(std::string(diagnosticKindLabel(diagnostic.kind)) + ": " +
                                                          diagnostic.message);
+        if (diagnostic.severity() == Severity::Error) {
+            errorsAt.insert(diagnostic.location.offset);
+        }
     }
 
     std::vector<HighlightSpan> spans;
@@ -165,7 +170,7 @@ std::vector<HighlightSpan> highlightTokens(const std::vector<Token>& tokens, Pro
         if (messages != messagesAt.end()) {
             span.messages = messages->second;
         }
-        span.error = token.malformed || !span.messages.empty();
+        span.error = token.malformed || errorsAt.count(token.location.offset) > 0;
         spans.push_back(std::move(span));
     }
     return spans;
