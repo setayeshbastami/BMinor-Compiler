@@ -54,3 +54,45 @@ TEST_CASE("types", "simple types are shared") {
     CHECK(integerType() == integerType());
     CHECK(errorType() == errorType());
 }
+
+TEST_CASE("types", "same type for equal types") {
+    CHECK(sameType(*integerType(), *integerType()));
+    CHECK(sameType(*stringType(), *stringType()));
+    CHECK(sameType(*arrayType(integerType(), 5), *arrayType(integerType(), 5)));
+    CHECK(sameType(*functionType(integerType(), {integerType(), charType()}),
+                   *functionType(integerType(), {integerType(), charType()})));
+}
+
+TEST_CASE("types", "array size does not matter for the type") {
+    CHECK(sameType(*arrayType(integerType(), 5), *arrayType(integerType(), std::nullopt)));
+    CHECK(sameType(*arrayType(integerType(), 5), *arrayType(integerType(), 10)));
+    CHECK(sameType(*arrayType(arrayType(charType(), 2), 3), *arrayType(arrayType(charType(), 7), 1)));
+}
+
+TEST_CASE("types", "different types are not the same") {
+    CHECK_FALSE(sameType(*integerType(), *booleanType()));
+    CHECK_FALSE(sameType(*charType(), *stringType()));
+    CHECK_FALSE(sameType(*integerType(), *arrayType(integerType(), 1)));
+    CHECK_FALSE(sameType(*arrayType(integerType(), 5), *arrayType(charType(), 5)));
+    CHECK_FALSE(sameType(*arrayType(arrayType(charType(), 2), 3), *arrayType(charType(), 3)));
+    CHECK_FALSE(sameType(*functionType(integerType(), {integerType()}), *functionType(integerType(), {})));
+    CHECK_FALSE(sameType(*functionType(integerType(), {integerType()}), *functionType(voidType(), {integerType()})));
+    CHECK_FALSE(sameType(*functionType(voidType(), {charType()}), *functionType(voidType(), {stringType()})));
+    CHECK_FALSE(sameType(*functionType(integerType(), {}), *integerType()));
+}
+
+TEST_CASE("types", "the error type is only the same as itself") {
+    CHECK(sameType(*errorType(), *errorType()));
+    CHECK_FALSE(sameType(*errorType(), *integerType()));
+    CHECK_FALSE(sameType(*integerType(), *errorType()));
+}
+
+TEST_CASE("types", "the error type is compatible with every type") {
+    CHECK(compatible(*errorType(), *integerType()));
+    CHECK(compatible(*integerType(), *errorType()));
+    CHECK(compatible(*errorType(), *arrayType(charType(), 2)));
+    CHECK(compatible(*errorType(), *errorType()));
+    CHECK(compatible(*integerType(), *integerType()));
+    CHECK_FALSE(compatible(*integerType(), *booleanType()));
+    CHECK_FALSE(compatible(*arrayType(integerType(), 2), *arrayType(booleanType(), 2)));
+}

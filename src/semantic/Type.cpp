@@ -101,4 +101,29 @@ std::string typeName(const Type& type) {
     return "<error>";
 }
 
+bool sameType(const Type& left, const Type& right) {
+    if (left.kind != right.kind) {
+        return false;
+    }
+    if (left.kind == TypeKind::Array) {
+        return sameType(*left.elementType, *right.elementType);
+    }
+    if (left.kind == TypeKind::Function) {
+        if (left.paramTypes.size() != right.paramTypes.size()) {
+            return false;
+        }
+        for (std::size_t i = 0; i < left.paramTypes.size(); ++i) {
+            if (!sameType(*left.paramTypes[i], *right.paramTypes[i])) {
+                return false;
+            }
+        }
+        return sameType(*left.returnType, *right.returnType);
+    }
+    return true;
+}
+
+bool compatible(const Type& left, const Type& right) {
+    return left.isError() || right.isError() || sameType(left, right);
+}
+
 }

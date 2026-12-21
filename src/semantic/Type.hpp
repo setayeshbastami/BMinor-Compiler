@@ -36,6 +36,9 @@ TypeRef errorType();
 TypeRef arrayType(TypeRef element, std::optional<std::int64_t> size);
 TypeRef functionType(TypeRef result, std::vector<TypeRef> params);
 
+bool sameType(const Type& left, const Type& right);
+bool compatible(const Type& left, const Type& right);
+
 std::string typeName(const Type& type);
 
 }
