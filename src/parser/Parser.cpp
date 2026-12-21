@@ -492,9 +492,11 @@ std::unique_ptr<BlockStmt> Parser::parseBlock() {
             block->statements.push_back(std::move(statement));
         }
     }
+    block->endLocation = current().location;
     if (!accept(TokenKind::RightBrace)) {
-        reportError(current(), "missing-delimiter", "expected '}' to close the block that starts at " + brace.location.lineColumn() +
-                                   " but found end of file");
+        reportError(current(), "missing-delimiter",
+                    "expected '}' to close the block that starts at " + brace.location.lineColumn() +
+                        " but found end of file");
     }
     return block;
 }

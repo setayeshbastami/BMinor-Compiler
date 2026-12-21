@@ -236,6 +236,7 @@ public:
     std::string_view nodeName() const override { return "Block"; }
 
     std::vector<StmtPtr> statements;
+    SourceLocation endLocation;
 };
 
 class DeclStmt final : public Stmt {
