@@ -43,4 +43,6 @@ private:
     std::unordered_map<std::string, Symbol*> byName_;
 };
 
+std::string scopeTitle(const Scope& scope);
+
 }

@@ -1,0 +1,11 @@
+Global Scope
+  [function]  'factorial' : (integer) -> integer  defined at 1:1
+  Function Scope [factorial]
+    [param]     'n' : integer  defined at 1:31  initialized, used
+    -- References resolved in Pass 2 --
+    use  'n'         at 2:9   -> resolves to [param] defined at 1:31
+    use  'n'         at 3:12  -> resolves to [param] defined at 1:31
+    call 'factorial' at 3:16  -> resolves to [function] defined at 1:1
+    use  'n'         at 3:26  -> resolves to [param] defined at 1:31
+    Block Scope [if-true branch]
+      (no new declarations)

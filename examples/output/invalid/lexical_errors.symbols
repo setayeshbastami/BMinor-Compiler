@@ -1,0 +1,8 @@
+Global Scope
+  [var]       'price'  : integer  defined at 1:1  initialized, unused
+  [var]       'big'    : integer  defined at 3:1  initialized, unused
+  [var]       'empty'  : char     defined at 4:1  initialized, unused
+  [var]       'pair'   : char     defined at 5:1  initialized, unused
+  [var]       'accent' : char     defined at 6:1  initialized, unused
+  [var]       'open'   : string   defined at 7:1  initialized, unused
+  [var]       'after'  : integer  defined at 8:1  initialized, unused

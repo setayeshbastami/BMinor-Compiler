@@ -1,0 +1,55 @@
+Global Scope
+  [var]       'primes'    : array [5] integer                       defined at 1:1   initialized, used
+  [var]       'grid'      : array [2] array [3] boolean             defined at 2:1   initialized, used
+  [function]  'sum'       : (array [] integer, integer) -> integer  defined at 4:1
+  [function]  'countTrue' : (array [] boolean, integer) -> integer  defined at 13:1
+  [function]  'main'      : () -> void                              defined at 22:1
+  Function Scope [sum]
+    [param]     'values' : array [] integer  defined at 4:24  initialized, used
+    [param]     'count'  : integer           defined at 4:50  initialized, used
+    [var]       'total'  : integer           defined at 5:5   initialized, used
+    [var]       'i'      : integer           defined at 6:5   initialized, used
+    -- References resolved in Pass 2 --
+    use  'i'     at 7:10   -> resolves to [var] defined at 6:5
+    use  'i'     at 7:17   -> resolves to [var] defined at 6:5
+    use  'count' at 7:21   -> resolves to [param] defined at 4:50
+    use  'i'     at 7:28   -> resolves to [var] defined at 6:5
+    use  'total' at 10:12  -> resolves to [var] defined at 5:5
+    Block Scope [for body]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'total'  at 8:9   -> resolves to [var] defined at 5:5
+      use  'total'  at 8:17  -> resolves to [var] defined at 5:5
+      use  'values' at 8:25  -> resolves to [param] defined at 4:24
+      use  'i'      at 8:32  -> resolves to [var] defined at 6:5
+  Function Scope [countTrue]
+    [param]     'row'   : array [] boolean  defined at 13:30  initialized, used
+    [param]     'width' : integer           defined at 13:53  initialized, used
+    [var]       'found' : integer           defined at 14:5   initialized, used
+    [var]       'i'     : integer           defined at 15:5   initialized, used
+    -- References resolved in Pass 2 --
+    use  'i'     at 16:10  -> resolves to [var] defined at 15:5
+    use  'i'     at 16:17  -> resolves to [var] defined at 15:5
+    use  'width' at 16:21  -> resolves to [param] defined at 13:53
+    use  'i'     at 16:28  -> resolves to [var] defined at 15:5
+    use  'found' at 19:12  -> resolves to [var] defined at 14:5
+    Block Scope [for body]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'row' at 17:13  -> resolves to [param] defined at 13:30
+      use  'i'   at 17:17  -> resolves to [var] defined at 15:5
+      Block Scope [if-true branch]
+        (no new declarations)
+        -- References resolved in Pass 2 --
+        use  'found' at 17:21  -> resolves to [var] defined at 14:5
+  Function Scope [main]
+    (no new declarations)
+    -- References resolved in Pass 2 --
+    call 'sum'       at 23:32  -> resolves to [function] defined at 4:1
+    use  'primes'    at 23:36  -> resolves to [var] defined at 1:1
+    call 'countTrue' at 24:29  -> resolves to [function] defined at 13:1
+    use  'grid'      at 24:39  -> resolves to [var] defined at 2:1
+    use  'primes'    at 25:5   -> resolves to [var] defined at 1:1
+    use  'primes'    at 25:17  -> resolves to [var] defined at 1:1
+    use  'grid'      at 26:5   -> resolves to [var] defined at 2:1
+    use  'grid'      at 26:19  -> resolves to [var] defined at 2:1

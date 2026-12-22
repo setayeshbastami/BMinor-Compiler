@@ -1,0 +1,27 @@
+Global Scope
+  [var]       'count' : integer                                 defined at 1:1   initialized, unused
+  [function]  'sum'   : (array [] integer, integer) -> integer  defined at 4:1
+  [var]       'flag'  : boolean                                 defined at 14:1  initialized, unused
+  Function Scope [sum]
+    [param]     'values' : array [] integer  defined at 4:24  initialized, used
+    [param]     'n'      : integer           defined at 4:50  initialized, unused
+    [var]       'total'  : integer           defined at 5:5   initialized, used
+    -- References resolved in Pass 2 --
+    use  'total' at 9:12   -> resolves to [var] defined at 5:5
+    use  'total' at 10:9   -> resolves to [var] defined at 5:5
+    use  'total' at 11:12  -> resolves to [var] defined at 5:5
+    Block Scope [for body]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'total'  at 7:9   -> resolves to [var] defined at 5:5
+      use  'total'  at 7:17  -> resolves to [var] defined at 5:5
+      use  'values' at 7:25  -> resolves to [param] defined at 4:24
+    Block Scope [for body]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'total' at 9:25  -> resolves to [var] defined at 5:5
+      use  'total' at 9:33  -> resolves to [var] defined at 5:5
+    Block Scope [if-true branch]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'total' at 10:27  -> resolves to [var] defined at 5:5

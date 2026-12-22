@@ -42,8 +42,7 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
         return failWith("no input file");
     }
     const Options& options = result.options;
-    if (options.json && (options.showTokens || options.showAst || options.showSymbols || options.showAnsi ||
-                         options.htmlPath == "-")) {
+    if (options.json && (options.showTokens || options.showAst || options.showAnsi || options.htmlPath == "-")) {
         return failWith("option '--json' cannot be combined with an option that prints text to standard output");
     }
     return result;
@@ -61,6 +60,7 @@ std::string usageText(const std::string& programName) {
            "                    use - as the file name to write the page to standard output\n"
            "  --check           check the program and print every diagnostic and a summary line\n"
            "  --json            print the diagnostics as JSON on standard output\n"
+           "                    with --symbols the JSON also holds the symbol table\n"
            "  -h, --help        show this help message\n";
 }
 

@@ -1,0 +1,32 @@
+Global Scope
+  [var]       'debug'   : boolean                                 defined at 3:1   initialized, unused
+  [function]  'average' : (array [] integer, integer) -> integer  defined at 5:1
+  [function]  'main'    : () -> integer                           defined at 14:1
+  Function Scope [average]
+    [param]     'values' : array [] integer  defined at 5:28  initialized, used
+    [param]     'count'  : integer           defined at 5:54  initialized, used
+    [var]       'sum'    : integer           defined at 6:5   initialized, used
+    [var]       'i'      : integer           defined at 7:5   initialized, used
+    -- References resolved in Pass 2 --
+    use  'i'     at 8:10   -> resolves to [var] defined at 7:5
+    use  'i'     at 8:17   -> resolves to [var] defined at 7:5
+    use  'count' at 8:21   -> resolves to [param] defined at 5:54
+    use  'i'     at 8:28   -> resolves to [var] defined at 7:5
+    use  'sum'   at 11:12  -> resolves to [var] defined at 6:5
+    use  'count' at 11:18  -> resolves to [param] defined at 5:54
+    Block Scope [for body]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'sum'    at 9:9   -> resolves to [var] defined at 6:5
+      use  'sum'    at 9:15  -> resolves to [var] defined at 6:5
+      use  'values' at 9:21  -> resolves to [param] defined at 5:28
+      use  'i'      at 9:28  -> resolves to [var] defined at 7:5
+  Function Scope [main]
+    [var]       'data'   : array [4] integer  defined at 15:5  initialized, used
+    [var]       'result' : integer            defined at 16:5  initialized, used
+    [var]       'unused' : string             defined at 17:5  initialized, unused
+    -- References resolved in Pass 2 --
+    use  'result'  at 18:5   -> resolves to [var] defined at 16:5
+    call 'average' at 18:14  -> resolves to [function] defined at 5:1
+    use  'data'    at 18:22  -> resolves to [var] defined at 15:5
+    use  'result'  at 19:26  -> resolves to [var] defined at 16:5

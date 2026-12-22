@@ -1,0 +1,70 @@
+Global Scope
+  [function]  'power' : (integer, integer) -> integer  defined at 3:1
+  [function]  'main'  : () -> void                     defined at 7:1
+  Function Scope [power]
+    [param]     'base'     : integer  defined at 3:26  initialized, used
+    [param]     'exponent' : integer  defined at 3:41  initialized, used
+    -- References resolved in Pass 2 --
+    use  'base'     at 4:12  -> resolves to [param] defined at 3:26
+    use  'exponent' at 4:19  -> resolves to [param] defined at 3:41
+  Function Scope [main]
+    [var]       'a'      : integer            defined at 8:5   initialized, used
+    [var]       'b'      : integer            defined at 9:5   initialized, used
+    [var]       'c'      : integer            defined at 10:5  initialized, used
+    [var]       'ok'     : boolean            defined at 11:5  initialized, used
+    [var]       'big'    : boolean            defined at 12:5  initialized, used
+    [var]       'either' : boolean            defined at 13:5  initialized, used
+    [var]       'same'   : boolean            defined at 14:5  initialized, used
+    [var]       'nums'   : array [3] integer  defined at 15:5  initialized, used
+    -- References resolved in Pass 2 --
+    use  'a'      at 10:19  -> resolves to [var] defined at 8:5
+    use  'b'      at 10:27  -> resolves to [var] defined at 9:5
+    use  'a'      at 11:19  -> resolves to [var] defined at 8:5
+    use  'b'      at 11:23  -> resolves to [var] defined at 9:5
+    use  'b'      at 11:28  -> resolves to [var] defined at 9:5
+    use  'c'      at 11:33  -> resolves to [var] defined at 10:5
+    use  'a'      at 11:40  -> resolves to [var] defined at 8:5
+    use  'c'      at 11:45  -> resolves to [var] defined at 10:5
+    use  'c'      at 11:51  -> resolves to [var] defined at 10:5
+    use  'a'      at 12:20  -> resolves to [var] defined at 8:5
+    use  'b'      at 12:25  -> resolves to [var] defined at 9:5
+    use  'b'      at 12:30  -> resolves to [var] defined at 9:5
+    use  'c'      at 12:34  -> resolves to [var] defined at 10:5
+    use  'a'      at 13:23  -> resolves to [var] defined at 8:5
+    use  'b'      at 13:28  -> resolves to [var] defined at 9:5
+    use  'b'      at 13:33  -> resolves to [var] defined at 9:5
+    use  'c'      at 13:38  -> resolves to [var] defined at 10:5
+    use  'ok'     at 13:43  -> resolves to [var] defined at 11:5
+    use  'a'      at 14:21  -> resolves to [var] defined at 8:5
+    use  'b'      at 14:25  -> resolves to [var] defined at 9:5
+    use  'b'      at 14:30  -> resolves to [var] defined at 9:5
+    use  'c'      at 14:34  -> resolves to [var] defined at 10:5
+    use  'a'      at 16:5   -> resolves to [var] defined at 8:5
+    use  'b'      at 16:9   -> resolves to [var] defined at 9:5
+    use  'c'      at 16:13  -> resolves to [var] defined at 10:5
+    use  'a'      at 17:5   -> resolves to [var] defined at 8:5
+    use  'b'      at 18:5   -> resolves to [var] defined at 9:5
+    use  'nums'   at 19:5   -> resolves to [var] defined at 15:5
+    use  'a'      at 19:10  -> resolves to [var] defined at 8:5
+    use  'either' at 20:9   -> resolves to [var] defined at 13:5
+    use  'same'   at 20:19  -> resolves to [var] defined at 14:5
+    use  'c'      at 21:5   -> resolves to [var] defined at 10:5
+    use  'a'      at 21:11  -> resolves to [var] defined at 8:5
+    use  'b'      at 21:15  -> resolves to [var] defined at 9:5
+    call 'power'  at 21:20  -> resolves to [function] defined at 3:1
+    use  'a'      at 21:26  -> resolves to [var] defined at 8:5
+    use  'ok'     at 22:9   -> resolves to [var] defined at 11:5
+    Block Scope [if-true branch]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'nums' at 20:31  -> resolves to [var] defined at 15:5
+    Block Scope [if-true branch]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'big' at 22:17  -> resolves to [var] defined at 12:5
+      Block Scope [if-true branch]
+        (no new declarations)
+      Block Scope [else branch]
+        (no new declarations)
+    Block Scope [for body]
+      (no new declarations)

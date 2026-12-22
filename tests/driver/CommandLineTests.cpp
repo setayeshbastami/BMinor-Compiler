@@ -108,9 +108,9 @@ TEST_CASE("command line", "json output cannot share standard output with text") 
     const std::string message = "option '--json' cannot be combined with an option that prints text to standard output";
     CHECK_EQ(parseCommandLine({"--json", "--tokens", "prog.bminor"}).error, message);
     CHECK_EQ(parseCommandLine({"--json", "--ast", "prog.bminor"}).error, message);
-    CHECK_EQ(parseCommandLine({"--json", "--symbols", "prog.bminor"}).error, message);
     CHECK_EQ(parseCommandLine({"--ansi", "--json", "prog.bminor"}).error, message);
     CHECK_EQ(parseCommandLine({"--json", "--html", "-", "prog.bminor"}).error, message);
     CHECK(parseCommandLine({"--json", "--html", "out.html", "prog.bminor"}).ok);
     CHECK(parseCommandLine({"--check", "--ast", "prog.bminor"}).ok);
+    CHECK(parseCommandLine({"--json", "--symbols", "prog.bminor"}).ok);
 }

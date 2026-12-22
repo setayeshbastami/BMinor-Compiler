@@ -1,0 +1,37 @@
+Global Scope
+  [var]       'greeting'   : string                  defined at 1:1   initialized, used
+  [var]       'quote'      : string                  defined at 2:1   initialized, used
+  [var]       'path'       : string                  defined at 3:1   initialized, used
+  [var]       'empty'      : string                  defined at 4:1   initialized, used
+  [var]       'newline'    : char                    defined at 5:1   initialized, used
+  [var]       'backslash'  : char                    defined at 6:1   initialized, used
+  [var]       'apostrophe' : char                    defined at 7:1   initialized, used
+  [var]       'zero'       : char                    defined at 8:1   initialized, unused
+  [var]       'letter'     : char                    defined at 9:1   initialized, used
+  [function]  'show'       : (string, char) -> void  defined at 11:1
+  [function]  'main'       : () -> void              defined at 15:1
+  Function Scope [show]
+    [param]     's' : string  defined at 11:22  initialized, used
+    [param]     'c' : char    defined at 11:33  initialized, used
+    -- References resolved in Pass 2 --
+    use  's'       at 12:11  -> resolves to [param] defined at 11:22
+    use  'c'       at 12:14  -> resolves to [param] defined at 11:33
+    use  'newline' at 12:17  -> resolves to [var] defined at 5:1
+  Function Scope [main]
+    (no new declarations)
+    -- References resolved in Pass 2 --
+    call 'show'       at 16:5   -> resolves to [function] defined at 11:1
+    use  'greeting'   at 16:10  -> resolves to [var] defined at 1:1
+    use  'letter'     at 16:20  -> resolves to [var] defined at 9:1
+    call 'show'       at 17:5   -> resolves to [function] defined at 11:1
+    use  'quote'      at 17:10  -> resolves to [var] defined at 2:1
+    use  'apostrophe' at 17:17  -> resolves to [var] defined at 7:1
+    call 'show'       at 18:5   -> resolves to [function] defined at 11:1
+    use  'path'       at 18:10  -> resolves to [var] defined at 3:1
+    use  'backslash'  at 18:16  -> resolves to [var] defined at 6:1
+    use  'letter'     at 19:9   -> resolves to [var] defined at 9:1
+    use  'empty'      at 19:26  -> resolves to [var] defined at 4:1
+    Block Scope [if-true branch]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'newline' at 19:62  -> resolves to [var] defined at 5:1

@@ -85,11 +85,7 @@ void printUses(std::ostream& out, const Scope& scope, const std::string& indent)
 
 void printScope(std::ostream& out, const Scope& scope) {
     std::string indent(static_cast<std::size_t>(scope.level) * 2, ' ');
-    out << indent << scopeKindName(scope.kind);
-    if (!scope.label.empty()) {
-        out << " [" << scope.label << ']';
-    }
-    out << '\n';
+    out << indent << scopeTitle(scope) << '\n';
     printSymbols(out, scope, indent + "  ");
     printUses(out, scope, indent + "  ");
     for (const auto& child : scope.children) {
