@@ -10,6 +10,8 @@
 #include "lexer/TokenPrinter.hpp"
 #include "parser/Parser.hpp"
 #include "semantic/Analyzer.hpp"
+#include "semantic/SymbolJson.hpp"
+#include "semantic/SymbolPrinter.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -61,6 +63,9 @@ int main(int argc, char** argv) {
     if (commandLine.options.showAst) {
         printAst(std::cout, *program);
     }
+    if (commandLine.options.showSymbols && !commandLine.options.json) {
+        printSymbolTable(std::cout, *symbols);
+    }
     std::vector<HighlightSpan> spans;
     if (commandLine.options.showAnsi || !commandLine.options.htmlPath.empty()) {
         spans = highlightTokens(tokens, program.get(), diagnostics);
@@ -70,7 +75,9 @@ int main(int argc, char** argv) {
     }
 
     if (commandLine.options.json) {
-        std::cout << diagnosticsReportJson(source->name(), diagnostics);
+        std::cout << (commandLine.options.showSymbols
+                          ? symbolsReportJson(source->name(), *symbols, diagnostics)
+                          : diagnosticsReportJson(source->name(), diagnostics));
     } else if (commandLine.options.check) {
         DiagnosticPrinter(*source).printAll(std::cout, diagnostics);
         std::cout << summaryLine(diagnostics) << '\n';

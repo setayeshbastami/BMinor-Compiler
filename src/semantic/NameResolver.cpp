@@ -79,6 +79,7 @@ void NameResolver::resolveUse(Identifier& use, bool isCall) {
         return;
     }
     symbol->references.push_back(use.location);
+    table_.current().uses.push_back({use.location, symbol, isCall});
     table_.link(use, *symbol);
 }
 

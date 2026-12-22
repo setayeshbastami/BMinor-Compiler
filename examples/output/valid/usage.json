@@ -1,0 +1,40 @@
+{
+  "file": "examples/valid/usage.bminor",
+  "diagnostics": [
+    {
+      "severity": "info",
+      "phase": "semantic",
+      "code": "unused-variable",
+      "message": "'debug' is declared but never read",
+      "file": "examples/valid/usage.bminor",
+      "line": 3,
+      "column": 1,
+      "length": 5
+    },
+    {
+      "severity": "warning",
+      "phase": "semantic",
+      "code": "uninitialized-variable",
+      "message": "'sum' is read before it is given a value",
+      "file": "examples/valid/usage.bminor",
+      "line": 9,
+      "column": 15,
+      "length": 3
+    },
+    {
+      "severity": "info",
+      "phase": "semantic",
+      "code": "unused-variable",
+      "message": "'unused' is declared but never read",
+      "file": "examples/valid/usage.bminor",
+      "line": 17,
+      "column": 5,
+      "length": 6
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "infos": 2
+  }
+}

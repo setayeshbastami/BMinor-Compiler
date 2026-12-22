@@ -17,6 +17,8 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
             result.options.showTokens = true;
         } else if (argument == "--ast") {
             result.options.showAst = true;
+        } else if (argument == "--symbols") {
+            result.options.showSymbols = true;
         } else if (argument == "--ansi") {
             result.options.showAnsi = true;
         } else if (argument == "--check") {
@@ -52,11 +54,13 @@ std::string usageText(const std::string& programName) {
            "options:\n"
            "  --tokens          print the token stream produced by the lexer\n"
            "  --ast             print the abstract syntax tree built by the parser\n"
+           "  --symbols         print the symbol table with every scope and the resolved names\n"
            "  --ansi            print the source with syntax highlighting for the terminal\n"
            "  --html <file>     write the highlighted source as a standalone HTML page\n"
            "                    use - as the file name to write the page to standard output\n"
            "  --check           check the program and print every diagnostic and a summary line\n"
            "  --json            print the diagnostics as JSON on standard output\n"
+           "                    with --symbols the JSON also holds the symbol table\n"
            "  -h, --help        show this help message\n";
 }
 

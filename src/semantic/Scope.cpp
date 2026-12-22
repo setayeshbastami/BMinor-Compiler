@@ -30,4 +30,9 @@ Symbol& Scope::add(Symbol symbol) {
     return added;
 }
 
+std::string scopeTitle(const Scope& scope) {
+    std::string title(scopeKindName(scope.kind));
+    return scope.label.empty() ? title : title + " [" + scope.label + "]";
+}
+
 }

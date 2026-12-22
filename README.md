@@ -4,7 +4,7 @@ This repository holds my course project for the Principles of Compiler Design co
 
 Phase 1 is complete. It has a hand written lexer and a recursive descent parser with panic mode error recovery and an abstract syntax tree where every node has a location and a type field. On top of the tree there is a syntax highlighter that tells function names apart from variables and writes colored output for the terminal and as a standalone HTML page.
 
-Phase 2 adds semantic analysis and IntelliSense and is in progress. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The symbol table and both passes of name resolution are done.
+Phase 2 adds semantic analysis and IntelliSense and is in progress. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The symbol table and both passes of name resolution and the usage checks are done.
 
 ## Requirements
 
@@ -32,13 +32,14 @@ The program reads one B-Minor source file and the options choose what it prints.
 |---|---|
 | `--tokens` | the token stream with the location of every token |
 | `--ast` | the abstract syntax tree |
+| `--symbols` | the symbol table with every scope and the names that were resolved in it |
 | `--ansi` | the source with colors for the terminal |
 | `--html <file>` | the source as a highlighted HTML page |
 | `--check` | every diagnostic on standard output and a summary line at the end |
 | `--json` | every diagnostic and the summary as JSON on standard output |
 | `-h` or `--help` | the list of options |
 
-The `--json` option cannot be used together with `--tokens` or `--ast` or `--ansi` or `--html -` because those also print to standard output and the result would not be valid JSON.
+The `--json` option cannot be used together with `--tokens` or `--ast` or `--ansi` or `--html -` because those also print to standard output and the result would not be valid JSON. Together with `--symbols` it writes the symbol table and the diagnostics in one JSON object.
 
 | exit status | meaning |
 |---|---|
@@ -105,7 +106,9 @@ Every message of the compiler is a diagnostic with a severity and a phase and a 
 | `duplicate-declaration` | semantic | a name declared twice in the same scope or a function defined twice |
 | `conflicting-declaration` | semantic | a function whose definition or prototype does not match an earlier one |
 | `undefined-symbol` | semantic | a name that is not declared or a global variable used above its declaration |
-| `shadowed-symbol` | warning | a local name that hides a parameter or a global or a name of an outer block |
+| `shadowed-symbol` | semantic | a warning for a local name that hides a parameter or a global or a name of an outer block |
+| `uninitialized-variable` | semantic | a warning for a local variable that is read before it is given a value |
+| `unused-variable` | semantic | an info for a local or global variable that is never read |
 
 With `--check` the diagnostics are printed in source order with the source line and a caret under the code and the last line counts them.
 
@@ -198,6 +201,34 @@ A name that is not declared is reported only once in each function like gcc does
 ./build/bminor --check examples/valid/scopes.bminor
 ```
 
+After the names are resolved the usage checker walks the bodies once more in source order. Reading a variable marks it as used and assigning to it marks it as initialized. A local variable that is read before it is given a value gets the `uninitialized-variable` warning and a variable that is never read gets the `unused-variable` info. Both messages are left out when the file has lexical or syntax errors because the parser may have dropped the statements that use the variable.
+
+The option `--symbols` prints the whole table. The scopes are indented like the first sample of the spec and the labels and the list of resolved names follow the second sample.
+
+```bash
+./build/bminor --symbols examples/valid/factorial.bminor
+```
+
+```
+Global Scope
+  [function]  'factorial' : (integer) -> integer  defined at 1:1
+  Function Scope [factorial]
+    [param]     'n' : integer  defined at 1:31  initialized, used
+    -- References resolved in Pass 2 --
+    use  'n'         at 2:9   -> resolves to [param] defined at 1:31
+    use  'n'         at 3:12  -> resolves to [param] defined at 1:31
+    call 'factorial' at 3:16  -> resolves to [function] defined at 1:1
+    use  'n'         at 3:26  -> resolves to [param] defined at 1:31
+    Block Scope [if-true branch]
+      (no new declarations)
+```
+
+With `--symbols --json` the same table is written as JSON. Each scope has its title and level and symbols and children and each symbol has the fields that the spec asks for. These are `name` and `kind` and `type` and `scope` and `definition_loc` and `references` and `signature` and `is_initialized` and `is_used`. We added `prototype_loc` for the place of the prototype. A field that does not apply is null.
+
+```bash
+./build/bminor --symbols --json examples/valid/factorial.bminor
+```
+
 The analysis runs for every command so semantic errors are printed together with lexical and syntax errors and they also show up in the highlighted outputs. It still runs when the file has syntax errors because completion has to work on code that is not finished yet. Parts of the tree that the parser could not build get the error type so they do not cause more errors.
 
 ## Syntax highlighting
@@ -228,6 +259,7 @@ The examples folder has two groups of sample programs. The files in examples/val
 | valid/arrays.bminor | arrays and nested initializers and loops and indexing |
 | valid/strings_and_chars.bminor | string and character literals with every escape |
 | valid/scopes.bminor | function names and variables with the same name in different scopes |
+| valid/usage.bminor | a correct program with a variable that is read too early and variables that are never read |
 | valid/operators.bminor | every operator and the precedence levels and comments |
 | invalid/lexer_recovery.bminor | the lexer example from the project spec |
 | invalid/lexical_errors.bminor | every kind of lexical error |
@@ -237,7 +269,7 @@ The examples folder has two groups of sample programs. The files in examples/val
 | invalid/duplicate_declarations.bminor | global names declared twice and a definition that does not match its prototype |
 | invalid/undefined_names.bminor | names that are not declared and a global used above its declaration and a local used outside its block |
 
-The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
+The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file and the symbol table in a symbols file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
 
 ```bash
 cat examples/output/valid/scopes.ansi
@@ -275,7 +307,15 @@ The spec and the book do not settle every detail. Where they are silent we follo
 | array types | two array types are the same when their element types are the same so an `array []` parameter accepts an array of any size |
 | scopes | parameters live in the function scope as in C and every branch of if and every body of for gets its own block scope even without braces |
 | use before declaration | a global variable can be used only below its declaration while functions can be used anywhere |
+| use before initialization | only local variables of a simple type are checked because globals start at zero and arrays are filled one element at a time |
+| unused variables | locals and globals are reported while parameters and functions are not and a variable that is only assigned counts as never read |
 | shadowing | hiding a name is allowed and gives a warning. A local prototype inside a body is declared in that block like any other name |
+
+## Known limitations of phase 2
+
+| topic | limitation |
+|---|---|
+| use before initialization | the check follows the order of the source and not the paths of the program so a value that is given in only one branch of an if is accepted |
 
 ## Documentation
 

@@ -1,0 +1,9 @@
+Global Scope
+  [var]       'y'       : integer                        defined at 2:1   initialized, unused
+  [function]  'average' : (array [] integer) -> integer  defined at 5:1
+  [var]       'ok'      : integer                        defined at 12:1  initialized, unused
+  Function Scope [average]
+    [param]     'a'     : array [] integer  defined at 5:28  initialized, unused
+    [var]       'total' : integer           defined at 6:5   initialized, used
+    -- References resolved in Pass 2 --
+    use  'total' at 9:12  -> resolves to [var] defined at 6:5

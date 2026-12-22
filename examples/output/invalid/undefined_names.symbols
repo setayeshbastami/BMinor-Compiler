@@ -1,0 +1,30 @@
+Global Scope
+  [function]  'early'  : () -> integer         defined at 2:1
+  [var]       'limit'  : integer               defined at 6:1   initialized, used
+  [function]  'main'   : () -> integer         defined at 8:1
+  [function]  'helper' : (integer) -> integer  defined at 20:1
+  Function Scope [early]
+    (no new declarations)
+  Function Scope [main]
+    [var]       'count' : integer  defined at 9:5  initialized, used
+    -- References resolved in Pass 2 --
+    use  'count'  at 10:10  -> resolves to [var] defined at 9:5
+    use  'count'  at 10:21  -> resolves to [var] defined at 9:5
+    use  'limit'  at 10:29  -> resolves to [var] defined at 6:1
+    use  'count'  at 10:36  -> resolves to [var] defined at 9:5
+    use  'count'  at 14:5   -> resolves to [var] defined at 9:5
+    use  'count'  at 14:13  -> resolves to [var] defined at 9:5
+    use  'count'  at 16:18  -> resolves to [var] defined at 9:5
+    call 'helper' at 17:12  -> resolves to [function] defined at 20:1
+    use  'count'  at 17:19  -> resolves to [var] defined at 9:5
+    Block Scope [for body]
+      [var]       'step' : integer  defined at 11:9  initialized, used
+      -- References resolved in Pass 2 --
+      use  'count' at 12:9   -> resolves to [var] defined at 9:5
+      use  'count' at 12:17  -> resolves to [var] defined at 9:5
+      use  'step'  at 12:25  -> resolves to [var] defined at 11:9
+  Function Scope [helper]
+    [param]     'n' : integer  defined at 20:27  initialized, used
+    -- References resolved in Pass 2 --
+    use  'n'     at 21:12  -> resolves to [param] defined at 20:27
+    use  'limit' at 21:16  -> resolves to [var] defined at 6:1

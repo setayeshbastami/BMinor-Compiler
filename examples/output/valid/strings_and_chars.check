@@ -1,1 +1,4 @@
-summary: 0 errors, 0 warnings, 0 infos
+examples/valid/strings_and_chars.bminor:8:1: semantic info: 'zero' is declared but never read
+ 8 | zero: char = '\0';
+   | ^~~~
+summary: 0 errors, 0 warnings, 1 info

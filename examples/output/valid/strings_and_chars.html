@@ -129,7 +129,7 @@ h2 {
 <body>
 <header>
 <h1>examples/valid/strings_and_chars.bminor</h1>
-<div class="summary">no errors</div>
+<div class="summary">1 info</div>
 </header>
 <div class="listing">
 <pre class="lines" aria-hidden="true"><code><span id="L1">1</span><span id="L2">2</span><span id="L3">3</span><span id="L4">4</span><span id="L5">5</span><span id="L6">6</span><span id="L7">7</span><span id="L8">8</span><span id="L9">9</span><span id="L10">10</span><span id="L11">11</span><span id="L12">12</span><span id="L13">13</span><span id="L14">14</span><span id="L15">15</span><span id="L16">16</span><span id="L17">17</span><span id="L18">18</span><span id="L19">19</span><span id="L20">20</span></code></pre>
@@ -140,7 +140,7 @@ h2 {
 <span class="var">newline</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr">&#39;\n&#39;</span><span class="punc">;</span>
 <span class="var">backslash</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr">&#39;\\&#39;</span><span class="punc">;</span>
 <span class="var">apostrophe</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr">&#39;\&#39;&#39;</span><span class="punc">;</span>
-<span class="var">zero</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr">&#39;\0&#39;</span><span class="punc">;</span>
+<span class="var" title="semantic info: &#39;zero&#39; is declared but never read">zero</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr">&#39;\0&#39;</span><span class="punc">;</span>
 <span class="var">letter</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr">&#39;b&#39;</span><span class="punc">;</span>
 
 <span class="fn">show</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">void</span> <span class="punc">(</span><span class="var">s</span><span class="punc">:</span> <span class="type">string</span><span class="punc">,</span> <span class="var">c</span><span class="punc">:</span> <span class="type">char</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
@@ -155,6 +155,12 @@ h2 {
 <span class="punc">}</span>
 </code></pre>
 </div>
+<section class="diagnostics">
+<h2>Warnings</h2>
+<ol>
+<li><a href="#L8">8:1</a> semantic info: &#39;zero&#39; is declared but never read</li>
+</ol>
+</section>
 <section class="legend">
 <h2>Legend</h2>
 <div><span class="kw">keyword</span><span class="type">type</span><span class="fn">function</span><span class="var">variable</span><span class="lit int">integer</span><span class="lit str">string</span><span class="lit chr">char</span><span class="lit bool">boolean</span><span class="op">operator</span><span class="cmt">comment</span><span class="err">error</span></div>

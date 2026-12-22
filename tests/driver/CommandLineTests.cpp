@@ -19,6 +19,14 @@ TEST_CASE("command line", "ast option") {
     CHECK(bminor::usageText("bminor").find("--ast") != std::string::npos);
 }
 
+TEST_CASE("command line", "symbols option") {
+    auto result = parseCommandLine({"--symbols", "prog.bminor"});
+    CHECK(result.ok);
+    CHECK(result.options.showSymbols);
+    CHECK_FALSE(parseCommandLine({"prog.bminor"}).options.showSymbols);
+    CHECK_CONTAINS(bminor::usageText("bminor"), "--symbols");
+}
+
 TEST_CASE("command line", "ansi option") {
     auto result = parseCommandLine({"--ansi", "prog.bminor"});
     CHECK(result.ok);
@@ -104,4 +112,5 @@ TEST_CASE("command line", "json output cannot share standard output with text") 
     CHECK_EQ(parseCommandLine({"--json", "--html", "-", "prog.bminor"}).error, message);
     CHECK(parseCommandLine({"--json", "--html", "out.html", "prog.bminor"}).ok);
     CHECK(parseCommandLine({"--check", "--ast", "prog.bminor"}).ok);
+    CHECK(parseCommandLine({"--json", "--symbols", "prog.bminor"}).ok);
 }

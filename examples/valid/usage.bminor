@@ -1,0 +1,21 @@
+/* a correct program that still gets warnings and infos
+   about values that are read too early or never read */
+debug: boolean = false;
+
+average: function integer (values: array [] integer, count: integer) = {
+    sum: integer;
+    i: integer;
+    for (i = 0; i < count; i++) {
+        sum = sum + values[i];
+    }
+    return sum / count;
+}
+
+main: function integer () = {
+    data: array [4] integer = {3, 5, 7, 9};
+    result: integer;
+    unused: string = "never printed";
+    result = average(data, 4);
+    print "average is ", result, "\n";
+    return 0;
+}
