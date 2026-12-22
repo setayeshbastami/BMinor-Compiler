@@ -129,7 +129,7 @@ h2 {
 <body>
 <header>
 <h1>examples/invalid/syntax_recovery.bminor</h1>
-<div class="summary bad">5 syntax errors</div>
+<div class="summary bad">5 syntax errors and 1 semantic error</div>
 </header>
 <div class="listing">
 <pre class="lines" aria-hidden="true"><code><span id="L1">1</span><span id="L2">2</span><span id="L3">3</span><span id="L4">4</span><span id="L5">5</span><span id="L6">6</span><span id="L7">7</span><span id="L8">8</span><span id="L9">9</span><span id="L10">10</span><span id="L11">11</span><span id="L12">12</span><span id="L13">13</span><span id="L14">14</span></code></pre>
@@ -138,7 +138,7 @@ h2 {
 
 <span class="fn">sum</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">integer</span> <span class="punc">(</span><span class="var">values</span><span class="punc">:</span> <span class="type">array</span> <span class="punc">[</span><span class="punc">]</span> <span class="type">integer</span><span class="punc">,</span> <span class="var">n</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
     <span class="var">total</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int">0</span>
-    <span class="kw err" title="syntax error: expected &#39;;&#39; after the variable declaration but found keyword &#39;for&#39;">for</span> <span class="punc">(</span><span class="var">i</span> <span class="op">=</span> <span class="lit int">0</span><span class="punc err" title="syntax error: expected &#39;;&#39; after the loop initializer but found &#39;,&#39;">,</span> <span class="var">i</span> <span class="op">&lt;</span> <span class="var">n</span><span class="punc">;</span> <span class="var">i</span><span class="op">++</span><span class="punc">)</span> <span class="punc">{</span>
+    <span class="kw err" title="syntax error: expected &#39;;&#39; after the variable declaration but found keyword &#39;for&#39;">for</span> <span class="punc">(</span><span class="var err" title="semantic error: &#39;i&#39; is not declared">i</span> <span class="op">=</span> <span class="lit int">0</span><span class="punc err" title="syntax error: expected &#39;;&#39; after the loop initializer but found &#39;,&#39;">,</span> <span class="var">i</span> <span class="op">&lt;</span> <span class="var">n</span><span class="punc">;</span> <span class="var">i</span><span class="op">++</span><span class="punc">)</span> <span class="punc">{</span>
         <span class="var">total</span> <span class="op">=</span> <span class="var">total</span> <span class="op">+</span> <span class="var">values</span><span class="punc">[</span><span class="var">i</span><span class="punc">]</span><span class="punc">;</span>
     <span class="punc">}</span>
     <span class="kw err" title="syntax error: B-Minor has no while loop, write it as for (; condition ;) instead">while</span> <span class="punc">(</span><span class="var">total</span> <span class="op">&gt;</span> <span class="lit int">100</span><span class="punc">)</span> <span class="var">total</span> <span class="op">=</span> <span class="var">total</span> <span class="op">/</span> <span class="lit int">2</span><span class="punc">;</span>
@@ -154,6 +154,7 @@ h2 {
 <ol>
 <li><a href="#L2">2:18</a> syntax error: expected an expression but found &#39;;&#39;</li>
 <li><a href="#L6">6:5</a> syntax error: expected &#39;;&#39; after the variable declaration but found keyword &#39;for&#39;</li>
+<li><a href="#L6">6:10</a> semantic error: &#39;i&#39; is not declared</li>
 <li><a href="#L6">6:15</a> syntax error: expected &#39;;&#39; after the loop initializer but found &#39;,&#39;</li>
 <li><a href="#L9">9:5</a> syntax error: B-Minor has no while loop, write it as for (; condition ;) instead</li>
 <li><a href="#L10">10:20</a> syntax error: expected &#39;)&#39; after the if condition but found keyword &#39;return&#39;</li>

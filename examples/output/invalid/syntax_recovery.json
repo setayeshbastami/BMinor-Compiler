@@ -23,6 +23,16 @@
     },
     {
       "severity": "error",
+      "phase": "semantic",
+      "code": "undefined-symbol",
+      "message": "'i' is not declared",
+      "file": "examples/invalid/syntax_recovery.bminor",
+      "line": 6,
+      "column": 10,
+      "length": 1
+    },
+    {
+      "severity": "error",
       "phase": "syntax",
       "code": "missing-delimiter",
       "message": "expected ';' after the loop initializer but found ','",
@@ -53,7 +63,7 @@
     }
   ],
   "summary": {
-    "errors": 5,
+    "errors": 6,
     "warnings": 0,
     "infos": 0
   }

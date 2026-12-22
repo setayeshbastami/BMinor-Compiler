@@ -4,6 +4,9 @@ examples/invalid/syntax_recovery.bminor:2:18: syntax error: expected an expressi
 examples/invalid/syntax_recovery.bminor:6:5: syntax error: expected ';' after the variable declaration but found keyword 'for'
  6 |     for (i = 0, i < n; i++) {
    |     ^~~
+examples/invalid/syntax_recovery.bminor:6:10: semantic error: 'i' is not declared
+ 6 |     for (i = 0, i < n; i++) {
+   |          ^
 examples/invalid/syntax_recovery.bminor:6:15: syntax error: expected ';' after the loop initializer but found ','
  6 |     for (i = 0, i < n; i++) {
    |               ^
@@ -13,4 +16,4 @@ examples/invalid/syntax_recovery.bminor:9:5: syntax error: B-Minor has no while 
 examples/invalid/syntax_recovery.bminor:10:20: syntax error: expected ')' after the if condition but found keyword 'return'
  10 |     if (total > 50 return total;
     |                    ^~~~~~
-summary: 5 errors, 0 warnings, 0 infos
+summary: 6 errors, 0 warnings, 0 infos

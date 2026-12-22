@@ -1,9 +1,40 @@
 {
   "file": "examples/valid/scopes.bminor",
-  "diagnostics": [],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "phase": "semantic",
+      "code": "shadowed-symbol",
+      "message": "'square' hides the function declared at 5:1",
+      "file": "examples/valid/scopes.bminor",
+      "line": 11,
+      "column": 5,
+      "length": 6
+    },
+    {
+      "severity": "warning",
+      "phase": "semantic",
+      "code": "shadowed-symbol",
+      "message": "'limit' hides the global variable declared at 1:1",
+      "file": "examples/valid/scopes.bminor",
+      "line": 14,
+      "column": 9,
+      "length": 5
+    },
+    {
+      "severity": "warning",
+      "phase": "semantic",
+      "code": "shadowed-symbol",
+      "message": "'helper' hides the function declared at 25:1",
+      "file": "examples/valid/scopes.bminor",
+      "line": 17,
+      "column": 5,
+      "length": 6
+    }
+  ],
   "summary": {
     "errors": 0,
-    "warnings": 0,
+    "warnings": 3,
     "infos": 0
   }
 }

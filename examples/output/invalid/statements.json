@@ -73,6 +73,16 @@
     },
     {
       "severity": "error",
+      "phase": "semantic",
+      "code": "undefined-symbol",
+      "message": "function 'f' is not declared",
+      "file": "examples/invalid/statements.bminor",
+      "line": 12,
+      "column": 5,
+      "length": 1
+    },
+    {
+      "severity": "error",
       "phase": "syntax",
       "code": "invalid-increment-target",
       "message": "'++' can only be applied to a variable or an array element",
@@ -103,7 +113,7 @@
     }
   ],
   "summary": {
-    "errors": 10,
+    "errors": 11,
     "warnings": 0,
     "infos": 0
   }
