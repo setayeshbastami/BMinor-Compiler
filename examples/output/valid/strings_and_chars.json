@@ -1,9 +1,20 @@
 {
   "file": "examples/valid/strings_and_chars.bminor",
-  "diagnostics": [],
+  "diagnostics": [
+    {
+      "severity": "info",
+      "phase": "semantic",
+      "code": "unused-variable",
+      "message": "'zero' is declared but never read",
+      "file": "examples/valid/strings_and_chars.bminor",
+      "line": 8,
+      "column": 1,
+      "length": 4
+    }
+  ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 0
+    "infos": 1
   }
 }
