@@ -49,6 +49,25 @@ std::vector<std::string> scopeTree(const Resolved& resolved) {
     return lines;
 }
 
+std::vector<std::string> referencesOf(const Symbol& symbol) {
+    std::vector<std::string> places;
+    for (const SourceLocation& reference : symbol.references) {
+        places.push_back(reference.lineColumn());
+    }
+    return places;
+}
+
+struct IdentifierCollector : RecursiveAstVisitor {
+    std::vector<Identifier*> found;
+    void visitIdentifier(Identifier& node) override { found.push_back(&node); }
+};
+
+std::vector<Identifier*> identifiersIn(Resolved& resolved) {
+    IdentifierCollector collector;
+    resolved.parsed.program->accept(collector);
+    return collector.found;
+}
+
 }
 
 TEST_CASE("name resolution", "the scopes of figure 1 in the spec") {
@@ -190,4 +209,148 @@ TEST_CASE("name resolution", "a tree with syntax errors does not crash the resol
                             "    { z: \n");
     CHECK(resolved.parsed.diagnostics.hasErrors());
     CHECK_FALSE(resolved.table->global().children.empty());
+}
+
+TEST_CASE("name resolution", "a function can be called before its definition as in figure 2") {
+    auto resolved = resolve("main: function integer () = {\n"
+                            "    return sum(1, 2);\n"
+                            "}\n"
+                            "sum: function integer (a: integer, b: integer) = {\n"
+                            "    return a + b;\n"
+                            "}\n");
+    CHECK(resolved.semantic.count() == 0);
+    const Symbol* sum = resolved.table->global().find("sum");
+    REQUIRE(sum != nullptr);
+    CHECK_EQ(referencesOf(*sum), std::vector<std::string>{"2:12"});
+}
+
+TEST_CASE("name resolution", "every use is linked to its symbol") {
+    auto resolved = resolve("g: integer = 1;\n"
+                            "f: function integer (n: integer) = {\n"
+                            "    x: integer = n + g;\n"
+                            "    return f(x);\n"
+                            "}\n");
+    CHECK(resolved.semantic.count() == 0);
+    std::vector<std::string> links;
+    for (Identifier* use : identifiersIn(resolved)) {
+        const Symbol* symbol = resolved.table->symbolFor(*use);
+        REQUIRE(symbol != nullptr);
+        links.push_back(use->name + " " + use->location.lineColumn() + " -> " +
+                        std::string(symbolKindName(symbol->kind)) + " at " + symbol->location.lineColumn());
+    }
+    CHECK_EQ(links, (std::vector<std::string>{"n 3:18 -> parameter at 2:22", "g 3:22 -> variable at 1:1",
+                                              "f 4:12 -> function at 2:1", "x 4:14 -> variable at 3:5"}));
+    CHECK_EQ(referencesOf(*resolved.table->global().find("g")), std::vector<std::string>{"3:22"});
+}
+
+TEST_CASE("name resolution", "an undeclared name is an error") {
+    auto resolved = resolve("main: function void () = {\n"
+                            "    total = 3;\n"
+                            "    print missing(total);\n"
+                            "}\n");
+    CHECK_EQ(resolved.messages(), (std::vector<std::string>{"2:5 undefined-symbol 'total' is not declared",
+                                                            "3:11 undefined-symbol function 'missing' is not declared"}));
+    REQUIRE_EQ(resolved.semantic.count(), std::size_t{2});
+    CHECK(resolved.semantic.diagnostics()[0].kind == DiagnosticKind::SemanticError);
+    CHECK_EQ(resolved.semantic.diagnostics()[0].length, std::size_t{5});
+}
+
+TEST_CASE("name resolution", "each undeclared name is reported once per function") {
+    auto resolved = resolve("f: function void () = {\n"
+                            "    y = 1;\n"
+                            "    y = y + 1;\n"
+                            "}\n"
+                            "g: function void () = {\n"
+                            "    y = 2;\n"
+                            "}\n");
+    CHECK_EQ(resolved.messages(), (std::vector<std::string>{"2:5 undefined-symbol 'y' is not declared",
+                                                            "6:5 undefined-symbol 'y' is not declared"}));
+}
+
+TEST_CASE("name resolution", "a global variable cannot be used before its declaration") {
+    auto resolved = resolve("main: function integer () = {\n"
+                            "    return limit;\n"
+                            "}\n"
+                            "limit: integer = 10;\n"
+                            "after: function integer () = {\n"
+                            "    return limit;\n"
+                            "}\n");
+    CHECK_EQ(resolved.messages(), std::vector<std::string>{
+                                      "2:12 undefined-symbol 'limit' is used before its declaration at 4:1"});
+    CHECK_EQ(referencesOf(*resolved.table->global().find("limit")), std::vector<std::string>{"6:12"});
+}
+
+TEST_CASE("name resolution", "global initializers follow the same order") {
+    auto resolved = resolve("a: integer = b;\nb: integer = 2;\nc: integer = b;\n");
+    CHECK_EQ(resolved.messages(),
+             std::vector<std::string>{"1:14 undefined-symbol 'b' is used before its declaration at 2:1"});
+}
+
+TEST_CASE("name resolution", "a local is not visible before its declaration or after its block") {
+    auto resolved = resolve("main: function void () = {\n"
+                            "    early = 1;\n"
+                            "    early: integer;\n"
+                            "    { inner: integer = 1; }\n"
+                            "    inner = 2;\n"
+                            "}\n");
+    CHECK_EQ(resolved.messages(), (std::vector<std::string>{"2:5 undefined-symbol 'early' is not declared",
+                                                            "5:5 undefined-symbol 'inner' is not declared"}));
+}
+
+TEST_CASE("name resolution", "an initializer is resolved before its variable is declared") {
+    auto alone = resolve("main: function void () = { x: integer = x + 1; }\n");
+    CHECK_EQ(alone.messages(), std::vector<std::string>{"1:41 undefined-symbol 'x' is not declared"});
+
+    auto outer = resolve("x: integer = 5;\nmain: function void () = { x: integer = x + 1; }\n");
+    const Symbol* global = outer.table->global().find("x");
+    CHECK_EQ(referencesOf(*global), std::vector<std::string>{"2:41"});
+}
+
+TEST_CASE("name resolution", "shadowing gives a warning that names the hidden symbol") {
+    auto resolved = resolve("count: integer = 0;\n"
+                            "helper: function void () = { }\n"
+                            "main: function void (count: integer) = {\n"
+                            "    helper: integer = 1;\n"
+                            "    if (true) {\n"
+                            "        helper: char = 'a';\n"
+                            "    }\n"
+                            "}\n");
+    CHECK_EQ(resolved.messages(),
+             (std::vector<std::string>{"3:22 shadowed-symbol 'count' hides the global variable declared at 1:1",
+                                       "4:5 shadowed-symbol 'helper' hides the function declared at 2:1",
+                                       "6:9 shadowed-symbol 'helper' hides the variable declared at 4:5"}));
+    for (const Diagnostic& diagnostic : resolved.semantic.diagnostics()) {
+        CHECK(diagnostic.kind == DiagnosticKind::SemanticWarning);
+    }
+    CHECK_FALSE(resolved.semantic.hasErrors());
+}
+
+TEST_CASE("name resolution", "the inner symbol wins while it is in scope") {
+    auto resolved = resolve("x: integer = 1;\n"
+                            "main: function void () = {\n"
+                            "    { x: boolean = true; print x; }\n"
+                            "    print x;\n"
+                            "}\n");
+    const Symbol* global = resolved.table->global().find("x");
+    const Scope& inner = *resolved.table->global().children[0]->children[0];
+    CHECK_EQ(referencesOf(*inner.find("x")), std::vector<std::string>{"3:32"});
+    CHECK_EQ(referencesOf(*global), std::vector<std::string>{"4:11"});
+}
+
+TEST_CASE("name resolution", "a global declared later is not shadowed") {
+    auto resolved = resolve("main: function void () = { late: integer; }\nlate: integer;\n");
+    CHECK(resolved.semantic.count() == 0);
+}
+
+TEST_CASE("name resolution", "names inside array sizes and branches and loops are resolved") {
+    auto resolved = resolve("main: function void () = {\n"
+                            "    a: array [n] integer;\n"
+                            "    for (i = 0; i < 3; i++) print j;\n"
+                            "    if (k) print 1; else print m;\n"
+                            "}\n");
+    CHECK_EQ(resolved.messages(), (std::vector<std::string>{"2:15 undefined-symbol 'n' is not declared",
+                                                            "3:10 undefined-symbol 'i' is not declared",
+                                                            "3:35 undefined-symbol 'j' is not declared",
+                                                            "4:9 undefined-symbol 'k' is not declared",
+                                                            "4:32 undefined-symbol 'm' is not declared"}));
 }

@@ -32,9 +32,54 @@ Symbol* NameResolver::declare(Symbol symbol, const Node& declaration) {
                                 existing->location.lineColumn());
         return nullptr;
     }
+    warnIfShadowing(symbol);
     Symbol& bound = table_.bind(std::move(symbol));
     table_.link(declaration, bound);
     return &bound;
+}
+
+std::string NameResolver::describe(const Symbol& symbol) {
+    if (symbol.kind == SymbolKind::Variable && symbol.isGlobal()) {
+        return "global variable";
+    }
+    return std::string(symbolKindName(symbol.kind));
+}
+
+void NameResolver::warnIfShadowing(const Symbol& symbol) {
+    const Symbol* outer = table_.lookup(symbol.name);
+    if (outer == nullptr) {
+        return;
+    }
+    bool visible = outer->kind == SymbolKind::Function || outer->location.offset < symbol.location.offset;
+    if (!visible) {
+        return;
+    }
+    diagnostics_.report(DiagnosticKind::SemanticWarning, "shadowed-symbol", symbol.location, symbol.name.size(),
+                        "'" + symbol.name + "' hides the " + describe(*outer) + " declared at " +
+                            outer->location.lineColumn());
+}
+
+void NameResolver::reportOnce(const Identifier& use, const std::string& message) {
+    if (!reportedNames_.insert(use.name).second) {
+        return;
+    }
+    diagnostics_.report(DiagnosticKind::SemanticError, "undefined-symbol", use.location, use.name.size(), message);
+}
+
+void NameResolver::resolveUse(Identifier& use, bool isCall) {
+    Symbol* symbol = table_.lookup(use.name);
+    if (symbol == nullptr) {
+        reportOnce(use, (isCall ? "function '" : "'") + use.name + "' is not declared");
+        return;
+    }
+    bool declaredLater = symbol->kind == SymbolKind::Variable && symbol->isGlobal() &&
+                         symbol->location.offset > use.location.offset;
+    if (declaredLater) {
+        reportOnce(use, "'" + use.name + "' is used before its declaration at " + symbol->location.lineColumn());
+        return;
+    }
+    symbol->references.push_back(use.location);
+    table_.link(use, *symbol);
 }
 
 void NameResolver::resolveStatements(BlockStmt& block) {
@@ -60,6 +105,7 @@ void NameResolver::resolveBranch(Stmt* branch, const std::string& label) {
 
 void NameResolver::visitProgram(Program& node) {
     for (auto& declaration : node.declarations) {
+        reportedNames_.clear();
         walk(declaration.get());
     }
 }
@@ -176,7 +222,14 @@ void NameResolver::visitAssign(AssignExpr& node) {
     walk(node.value.get());
 }
 
+void NameResolver::visitIdentifier(Identifier& node) {
+    resolveUse(node, false);
+}
+
 void NameResolver::visitCall(CallExpr& node) {
+    if (node.callee) {
+        resolveUse(*node.callee, true);
+    }
     for (auto& argument : node.arguments) {
         walk(argument.get());
     }

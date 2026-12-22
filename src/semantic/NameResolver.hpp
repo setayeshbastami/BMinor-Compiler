@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <string>
+#include <unordered_set>
 
 namespace bminor {
 
@@ -27,6 +28,7 @@ public:
     void visitFor(ForStmt& node) override;
     void visitPrint(PrintStmt& node) override;
     void visitReturn(ReturnStmt& node) override;
+    void visitIdentifier(Identifier& node) override;
     void visitBinary(BinaryExpr& node) override;
     void visitUnary(UnaryExpr& node) override;
     void visitPostfix(PostfixExpr& node) override;
@@ -41,10 +43,15 @@ private:
     void resolveBranch(Stmt* branch, const std::string& label);
     bool atGlobalLevel() const;
     Symbol* declare(Symbol symbol, const Node& declaration);
+    void warnIfShadowing(const Symbol& symbol);
+    void resolveUse(Identifier& use, bool isCall);
+    void reportOnce(const Identifier& use, const std::string& message);
     static std::size_t endOf(const BlockStmt& block);
+    static std::string describe(const Symbol& symbol);
 
     SymbolTable& table_;
     DiagnosticEngine& diagnostics_;
+    std::unordered_set<std::string> reportedNames_;
 };
 
 }
