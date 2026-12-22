@@ -10,6 +10,7 @@
 #include "lexer/TokenPrinter.hpp"
 #include "parser/Parser.hpp"
 #include "semantic/Analyzer.hpp"
+#include "semantic/SymbolPrinter.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -60,6 +61,9 @@ int main(int argc, char** argv) {
     }
     if (commandLine.options.showAst) {
         printAst(std::cout, *program);
+    }
+    if (commandLine.options.showSymbols) {
+        printSymbolTable(std::cout, *symbols);
     }
     std::vector<HighlightSpan> spans;
     if (commandLine.options.showAnsi || !commandLine.options.htmlPath.empty()) {

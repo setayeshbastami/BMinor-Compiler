@@ -17,6 +17,8 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
             result.options.showTokens = true;
         } else if (argument == "--ast") {
             result.options.showAst = true;
+        } else if (argument == "--symbols") {
+            result.options.showSymbols = true;
         } else if (argument == "--ansi") {
             result.options.showAnsi = true;
         } else if (argument == "--check") {
@@ -40,7 +42,8 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
         return failWith("no input file");
     }
     const Options& options = result.options;
-    if (options.json && (options.showTokens || options.showAst || options.showAnsi || options.htmlPath == "-")) {
+    if (options.json && (options.showTokens || options.showAst || options.showSymbols || options.showAnsi ||
+                         options.htmlPath == "-")) {
         return failWith("option '--json' cannot be combined with an option that prints text to standard output");
     }
     return result;
@@ -52,6 +55,7 @@ std::string usageText(const std::string& programName) {
            "options:\n"
            "  --tokens          print the token stream produced by the lexer\n"
            "  --ast             print the abstract syntax tree built by the parser\n"
+           "  --symbols         print the symbol table with every scope and the resolved names\n"
            "  --ansi            print the source with syntax highlighting for the terminal\n"
            "  --html <file>     write the highlighted source as a standalone HTML page\n"
            "                    use - as the file name to write the page to standard output\n"
