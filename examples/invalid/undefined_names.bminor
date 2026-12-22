@@ -1,0 +1,22 @@
+/* names that cannot be resolved in the second pass */
+early: function integer () = {
+    return limit;
+}
+
+limit: integer = 10;
+
+main: function integer () = {
+    count: integer = 0;
+    for (count = 0; count < limit; count++) {
+        step: integer = 2;
+        count = count + step;
+    }
+    count = count + step;
+    total = total + 1;
+    print report(count);
+    return helper(count);
+}
+
+helper: function integer (n: integer) = {
+    return n * limit;
+}

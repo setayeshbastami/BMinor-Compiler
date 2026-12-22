@@ -129,7 +129,7 @@ h2 {
 <body>
 <header>
 <h1>examples/invalid/statements.bminor</h1>
-<div class="summary bad">10 syntax errors</div>
+<div class="summary bad">10 syntax errors and 1 semantic error</div>
 </header>
 <div class="listing">
 <pre class="lines" aria-hidden="true"><code><span id="L1">1</span><span id="L2">2</span><span id="L3">3</span><span id="L4">4</span><span id="L5">5</span><span id="L6">6</span><span id="L7">7</span><span id="L8">8</span><span id="L9">9</span><span id="L10">10</span><span id="L11">11</span><span id="L12">12</span><span id="L13">13</span><span id="L14">14</span><span id="L15">15</span><span id="L16">16</span><span id="L17">17</span></code></pre>
@@ -144,7 +144,7 @@ h2 {
     <span class="punc">}</span>
     <span class="kw">if</span> <span class="punc">(</span><span class="var">i</span> <span class="op">&gt;</span> <span class="lit int">1</span><span class="punc">)</span> <span class="kw err" title="syntax error: expected a statement before &#39;else&#39;">else</span> <span class="var">i</span><span class="op">--</span><span class="punc">;</span>
     <span class="lit int">1</span> <span class="op err" title="syntax error: the left side of &#39;=&#39; must be a variable or an array element">=</span> <span class="var">i</span><span class="punc">;</span>
-    <span class="fn">f</span><span class="punc">(</span><span class="var">i</span><span class="punc">)</span><span class="op err" title="syntax error: &#39;++&#39; can only be applied to a variable or an array element">++</span><span class="punc">;</span>
+    <span class="fn err" title="semantic error: function &#39;f&#39; is not declared">f</span><span class="punc">(</span><span class="var">i</span><span class="punc">)</span><span class="op err" title="syntax error: &#39;++&#39; can only be applied to a variable or an array element">++</span><span class="punc">;</span>
     <span class="var">i</span><span class="punc">[</span><span class="lit int">0</span><span class="punc">]</span><span class="punc err" title="syntax error: only a function name can be called">(</span><span class="lit int">1</span><span class="punc">)</span><span class="punc">;</span>
     <span class="kw">for</span> <span class="punc">(</span><span class="var">i</span> <span class="op">=</span> <span class="lit int">0</span><span class="punc err" title="syntax error: expected &#39;;&#39; after the loop initializer but found &#39;,&#39;">,</span> <span class="var">i</span> <span class="op">&lt;</span> <span class="lit int">3</span><span class="punc">;</span> <span class="var">i</span><span class="op">++</span><span class="punc">)</span> <span class="kw">print</span> <span class="var">i</span><span class="punc">;</span>
 <span class="punc">}</span>
@@ -162,6 +162,7 @@ h2 {
 <li><a href="#L7">7:29</a> syntax error: function definitions cannot be nested inside a block</li>
 <li><a href="#L10">10:16</a> syntax error: expected a statement before &#39;else&#39;</li>
 <li><a href="#L11">11:7</a> syntax error: the left side of &#39;=&#39; must be a variable or an array element</li>
+<li><a href="#L12">12:5</a> semantic error: function &#39;f&#39; is not declared</li>
 <li><a href="#L12">12:9</a> syntax error: &#39;++&#39; can only be applied to a variable or an array element</li>
 <li><a href="#L13">13:9</a> syntax error: only a function name can be called</li>
 <li><a href="#L14">14:15</a> syntax error: expected &#39;;&#39; after the loop initializer but found &#39;,&#39;</li>

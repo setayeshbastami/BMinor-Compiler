@@ -19,6 +19,9 @@ examples/invalid/statements.bminor:10:16: syntax error: expected a statement bef
 examples/invalid/statements.bminor:11:7: syntax error: the left side of '=' must be a variable or an array element
  11 |     1 = i;
     |       ^
+examples/invalid/statements.bminor:12:5: semantic error: function 'f' is not declared
+ 12 |     f(i)++;
+    |     ^
 examples/invalid/statements.bminor:12:9: syntax error: '++' can only be applied to a variable or an array element
  12 |     f(i)++;
     |         ^~
@@ -28,4 +31,4 @@ examples/invalid/statements.bminor:13:9: syntax error: only a function name can 
 examples/invalid/statements.bminor:14:15: syntax error: expected ';' after the loop initializer but found ','
  14 |     for (i = 0, i < 3; i++) print i;
     |               ^
-summary: 10 errors, 0 warnings, 0 infos
+summary: 11 errors, 0 warnings, 0 infos

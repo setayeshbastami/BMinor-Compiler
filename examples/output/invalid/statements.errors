@@ -19,6 +19,9 @@ examples/invalid/statements.bminor:10:16: syntax error: expected a statement bef
 examples/invalid/statements.bminor:11:7: syntax error: the left side of '=' must be a variable or an array element
  11 |     1 = i;
     |       ^
+examples/invalid/statements.bminor:12:5: semantic error: function 'f' is not declared
+ 12 |     f(i)++;
+    |     ^
 examples/invalid/statements.bminor:12:9: syntax error: '++' can only be applied to a variable or an array element
  12 |     f(i)++;
     |         ^~

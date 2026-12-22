@@ -8,6 +8,6 @@
 
 namespace bminor {
 
-std::unique_ptr<SymbolTable> analyzeProgram(const Program& program, DiagnosticEngine& diagnostics);
+std::unique_ptr<SymbolTable> analyzeProgram(Program& program, DiagnosticEngine& diagnostics);
 
 }

@@ -1,0 +1,50 @@
+{
+  "file": "examples/invalid/undefined_names.bminor",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "undefined-symbol",
+      "message": "'limit' is used before its declaration at 6:1",
+      "file": "examples/invalid/undefined_names.bminor",
+      "line": 3,
+      "column": 12,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "undefined-symbol",
+      "message": "'step' is not declared",
+      "file": "examples/invalid/undefined_names.bminor",
+      "line": 14,
+      "column": 21,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "undefined-symbol",
+      "message": "'total' is not declared",
+      "file": "examples/invalid/undefined_names.bminor",
+      "line": 15,
+      "column": 5,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "undefined-symbol",
+      "message": "function 'report' is not declared",
+      "file": "examples/invalid/undefined_names.bminor",
+      "line": 16,
+      "column": 11,
+      "length": 6
+    }
+  ],
+  "summary": {
+    "errors": 4,
+    "warnings": 0,
+    "infos": 0
+  }
+}

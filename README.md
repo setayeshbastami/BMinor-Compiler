@@ -4,7 +4,7 @@ This repository holds my course project for the Principles of Compiler Design co
 
 Phase 1 is complete. It has a hand written lexer and a recursive descent parser with panic mode error recovery and an abstract syntax tree where every node has a location and a type field. On top of the tree there is a syntax highlighter that tells function names apart from variables and writes colored output for the terminal and as a standalone HTML page.
 
-Phase 2 adds semantic analysis and IntelliSense and is in progress. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The symbol table and the first pass of the analysis are done.
+Phase 2 adds semantic analysis and IntelliSense and is in progress. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The symbol table and both passes of name resolution are done.
 
 ## Requirements
 
@@ -104,6 +104,8 @@ Every message of the compiler is a diagnostic with a severity and a phase and a 
 | `expression-too-long` | syntax | an operator chain longer than 500 operators |
 | `duplicate-declaration` | semantic | a name declared twice in the same scope or a function defined twice |
 | `conflicting-declaration` | semantic | a function whose definition or prototype does not match an earlier one |
+| `undefined-symbol` | semantic | a name that is not declared or a global variable used above its declaration |
+| `shadowed-symbol` | warning | a local name that hides a parameter or a global or a name of an outer block |
 
 With `--check` the diagnostics are printed in source order with the source line and a caret under the code and the last line counts them.
 
@@ -175,6 +177,27 @@ The analysis runs in two passes as the project spec suggests. The first pass is 
 ./build/bminor --check examples/invalid/duplicate_declarations.bminor
 ```
 
+The second pass is the resolution pass. It walks the body of every function in source order the same way as the resolve functions in the book. A function body opens a function scope named after the function and its parameters are bound there first. The branches of if and the body of for and every inner block open a block scope. A local variable is bound after its initializer is resolved so in `x: integer = x + 1;` the `x` on the right side means an outer `x`. Every scope remembers where it starts and ends in the file and a body that is not closed reaches the end of the file.
+
+Every name that is used is looked up from the innermost scope outwards. When it is found the tree node is linked to the symbol and the place is added to the references of the symbol.
+
+| case | result |
+|---|---|
+| a name that is not declared anywhere | `undefined-symbol` |
+| a global variable used in a line above its declaration | `undefined-symbol` |
+| a call to a function that is defined further down | allowed |
+| a local or parameter declared twice in one scope | `duplicate-declaration` |
+| a local with the same name as a parameter | `duplicate-declaration` because both live in the function scope |
+| a local that hides a parameter or a global or a name of an outer block | `shadowed-symbol` warning |
+| the same name in two blocks next to each other | allowed |
+
+A name that is not declared is reported only once in each function like gcc does so one mistake does not print a long list of errors.
+
+```bash
+./build/bminor --check examples/invalid/undefined_names.bminor
+./build/bminor --check examples/valid/scopes.bminor
+```
+
 The analysis runs for every command so semantic errors are printed together with lexical and syntax errors and they also show up in the highlighted outputs. It still runs when the file has syntax errors because completion has to work on code that is not finished yet. Parts of the tree that the parser could not build get the error type so they do not cause more errors.
 
 ## Syntax highlighting
@@ -212,6 +235,7 @@ The examples folder has two groups of sample programs. The files in examples/val
 | invalid/statements.bminor | wrong statements like while and nested functions |
 | invalid/syntax_recovery.bminor | several independent syntax errors in one file |
 | invalid/duplicate_declarations.bminor | global names declared twice and a definition that does not match its prototype |
+| invalid/undefined_names.bminor | names that are not declared and a global used above its declaration and a local used outside its block |
 
 The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
 
@@ -249,6 +273,9 @@ The spec and the book do not settle every detail. Where they are silent we follo
 | forward calls | a function can be called before its definition even without a prototype as in figure 2 of the spec |
 | prototypes | a function can have any number of prototypes but every prototype and the definition must have the same type |
 | array types | two array types are the same when their element types are the same so an `array []` parameter accepts an array of any size |
+| scopes | parameters live in the function scope as in C and every branch of if and every body of for gets its own block scope even without braces |
+| use before declaration | a global variable can be used only below its declaration while functions can be used anywhere |
+| shadowing | hiding a name is allowed and gives a warning. A local prototype inside a body is declared in that block like any other name |
 
 ## Documentation
 

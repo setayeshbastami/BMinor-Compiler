@@ -1,0 +1,13 @@
+examples/invalid/undefined_names.bminor:3:12: semantic error: 'limit' is used before its declaration at 6:1
+ 3 |     return limit;
+   |            ^~~~~
+examples/invalid/undefined_names.bminor:14:21: semantic error: 'step' is not declared
+ 14 |     count = count + step;
+    |                     ^~~~
+examples/invalid/undefined_names.bminor:15:5: semantic error: 'total' is not declared
+ 15 |     total = total + 1;
+    |     ^~~~~
+examples/invalid/undefined_names.bminor:16:11: semantic error: function 'report' is not declared
+ 16 |     print report(count);
+    |           ^~~~~~
+exit status 1
