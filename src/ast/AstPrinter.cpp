@@ -146,6 +146,9 @@ public:
 
     void visitCall(CallExpr& node) override {
         header(node, "callee='" + (node.callee ? node.callee->name : std::string()) + "'");
+        if (showTypes_) {
+            child("callee", node.callee.get());
+        }
         for (std::size_t i = 0; i < node.arguments.size(); ++i) {
             child(indexed("args", i), node.arguments[i].get());
         }
@@ -178,8 +181,13 @@ private:
         if (!attributes.empty()) {
             out_ << attributes << ", ";
         }
-        out_ << "loc=" << node.location.lineColumn() << ", type=";
-        out_ << (showTypes_ && node.type ? typeName(*node.type) : std::string("null")) << ")\n";
+        out_ << "loc=" << node.location.lineColumn();
+        if (!showTypes_) {
+            out_ << ", type=null";
+        } else if (node.type) {
+            out_ << ", type=" << typeName(*node.type);
+        }
+        out_ << ")\n";
     }
 
     void child(std::string label, Node* node) {

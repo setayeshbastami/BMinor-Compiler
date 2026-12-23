@@ -32,6 +32,7 @@ The program reads one B-Minor source file and the options choose what it prints.
 |---|---|
 | `--tokens` | the token stream with the location of every token |
 | `--ast` | the abstract syntax tree |
+| `--typed-ast` | the same tree with the type of every expression |
 | `--symbols` | the symbol table with every scope and the names that were resolved in it |
 | `--ansi` | the source with colors for the terminal |
 | `--html <file>` | the source as a highlighted HTML page |
@@ -39,7 +40,7 @@ The program reads one B-Minor source file and the options choose what it prints.
 | `--json` | every diagnostic and the summary as JSON on standard output |
 | `-h` or `--help` | the list of options |
 
-The `--json` option cannot be used together with `--tokens` or `--ast` or `--ansi` or `--html -` because those also print to standard output and the result would not be valid JSON. Together with `--symbols` it writes the symbol table and the diagnostics in one JSON object.
+The `--json` option cannot be used together with `--tokens` or `--ast` or `--typed-ast` or `--ansi` or `--html -` because those also print to standard output and the result would not be valid JSON. Together with `--symbols` it writes the symbol table and the diagnostics in one JSON object.
 
 | exit status | meaning |
 |---|---|
@@ -61,7 +62,7 @@ To see the abstract syntax tree that the parser builds run this command.
 ./build/bminor --ast examples/valid/factorial.bminor
 ```
 
-Each node is printed with its fields and its line and column. Every node also has a type field. The type checker of phase 2 fills it but `--ast` still prints null there because it shows the tree as the parser built it. Syntax errors are printed to standard error in the same format as lexical errors. The program exits with status 0 when the file has no errors and with status 1 when it has any lexical or syntax or semantic error.
+Each node is printed with its fields and its line and column. Every node also has a type field. The type checker of phase 2 fills it but `--ast` still prints null there because it shows the tree as the parser built it. The option `--typed-ast` shows the types. Syntax errors are printed to standard error in the same format as lexical errors. The program exits with status 0 when the file has no errors and with status 1 when it has any lexical or syntax or semantic error.
 
 The parser does not stop at the first syntax error. It uses panic mode recovery so every independent error in the file is reported and the tree still holds the parts that were parsed correctly. This example has five different mistakes and all of them are reported in one run.
 
@@ -174,7 +175,7 @@ Both examples above are cut down to one diagnostic. The full outputs are in exam
 
 ## Symbol table
 
-The symbol table is built from the tree after parsing. It follows the design in chapter 7 of the course  where the table is a stack of hash tables and every scope is one hash table. The table keeps the whole tree of scopes after the analysis so later steps like completion and hover can ask which names are visible at a position in the file.
+The symbol table is built from the tree after parsing. It follows the design in chapter 7 of the course book where the table is a stack of hash tables and every scope is one hash table. The table keeps the whole tree of scopes after the analysis so later steps like completion and hover can ask which names are visible at a position in the file.
 
 | scope kind | what opens it |
 |---|---|
@@ -198,7 +199,7 @@ The analysis runs in two passes as the project spec suggests. The first pass is 
 ./build/bminor --check examples/invalid/duplicate_declarations.bminor
 ```
 
-The second pass is the resolution pass. It walks the body of every function in source order the same way as the resolve functions in the . A function body opens a function scope named after the function and its parameters are bound there first. The branches of if and the body of for and every inner block open a block scope. A local variable is bound after its initializer is resolved so in `x: integer = x + 1;` the `x` on the right side means an outer `x`. Every scope remembers where it starts and ends in the file and a body that is not closed reaches the end of the file.
+The second pass is the resolution pass. It walks the body of every function in source order the same way as the resolve functions in the book. A function body opens a function scope named after the function and its parameters are bound there first. The branches of if and the body of for and every inner block open a block scope. A local variable is bound after its initializer is resolved so in `x: integer = x + 1;` the `x` on the right side means an outer `x`. Every scope remembers where it starts and ends in the file and a body that is not closed reaches the end of the file.
 
 Every name that is used is looked up from the innermost scope outwards. When it is found the tree node is linked to the symbol and the place is added to the references of the symbol.
 
@@ -251,7 +252,7 @@ The analysis runs for every command so semantic errors are printed together with
 
 ## Type checking
 
-The type checker runs after the names are resolved. It walks the tree from the leaves up like the typecheck functions in chapter 7 of the course . Every expression gets a type and the type is stored in the type field of its node so later steps can read it. B-Minor has no implicit conversions so two types either are equal or the program is wrong.
+The type checker runs after the names are resolved. It walks the tree from the leaves up like the typecheck functions in chapter 7 of the course book. Every expression gets a type and the type is stored in the type field of its node so later steps can read it. B-Minor has no implicit conversions so two types either are equal or the program is wrong.
 
 | expression | operands | result |
 |---|---|---|
@@ -281,6 +282,24 @@ examples/invalid/type_errors.bminor:26:16: semantic error: argument 2 of 'add' m
 ```
 
 This is one message of the output. The full output is in examples/output.
+
+The option `--typed-ast` prints the tree again after the analysis with the types that the checker wrote into it. Every expression and every declaration has a type there and the nodes without a type such as statements leave the field out. A call also shows the name of its function as a child so the signature that the arguments were compared with can be seen. A wrong expression has the type `<error>`.
+
+```bash
+./build/bminor --typed-ast examples/valid/factorial.bminor
+```
+
+These are the lines for `n * factorial(n - 1)` in that output.
+
+```
+value: BinaryExpr(op='*', loc=3:12, type=integer)
+  left: Identifier(name='n', loc=3:12, type=integer)
+  right: CallExpr(callee='factorial', loc=3:16, type=integer)
+    callee: Identifier(name='factorial', loc=3:16, type=(integer) -> integer)
+    args[0]: BinaryExpr(op='-', loc=3:26, type=integer)
+      left: Identifier(name='n', loc=3:26, type=integer)
+      right: IntLiteral(value=1, loc=3:30, type=integer)
+```
 
 ## Syntax highlighting
 
@@ -321,7 +340,7 @@ The examples folder has two groups of sample programs. The files in examples/val
 | invalid/undefined_names.bminor | names that are not declared and a global used above its declaration and a local used outside its block |
 | invalid/type_errors.bminor | every kind of type error in one file |
 
-The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file and the symbol table in a symbols file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
+The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file and the tree with types in a typed file and the symbol table in a symbols file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
 
 ```bash
 cat examples/output/valid/scopes.ansi
@@ -350,7 +369,7 @@ In phase 1 all six comparisons shared one level and the two logical operators al
 
 ## Assumptions of phase 2
 
-The spec and the  do not settle every detail. Where they are silent we followed C or the  and wrote the choice down here.
+The spec and the book do not settle every detail. Where they are silent we followed C or the book and wrote the choice down here.
 
 | topic | our choice |
 |---|---|
@@ -361,7 +380,7 @@ The spec and the  do not settle every detail. Where they are silent we followed 
 | use before declaration | a global variable can be used only below its declaration while functions can be used anywhere |
 | use before initialization | only local variables of a simple type are checked because globals start at zero and arrays are filled one element at a time |
 | unused variables | locals and globals are reported while parameters and functions are not and a variable that is only assigned counts as never read |
-| equality | `==` and `!=` work on strings too as in the  but not on arrays or void |
+| equality | `==` and `!=` work on strings too as in the book but not on arrays or void |
 | arrays | a whole array cannot be assigned and an array can only be initialized with a brace list that may be shorter than the array |
 | array sizes | the size of an array variable is a positive integer literal and only a parameter can leave it out |
 | global values | the initial value of a global is a literal or a minus sign before an integer literal as in C |

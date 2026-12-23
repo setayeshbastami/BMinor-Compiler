@@ -19,6 +19,15 @@ TEST_CASE("command line", "ast option") {
     CHECK(bminor::usageText("bminor").find("--ast") != std::string::npos);
 }
 
+TEST_CASE("command line", "typed tree option") {
+    auto result = parseCommandLine({"--typed-ast", "prog.bminor"});
+    CHECK(result.ok);
+    CHECK(result.options.showTypedAst);
+    CHECK_FALSE(result.options.showAst);
+    CHECK_FALSE(parseCommandLine({"--ast", "prog.bminor"}).options.showTypedAst);
+    CHECK_CONTAINS(bminor::usageText("bminor"), "--typed-ast");
+}
+
 TEST_CASE("command line", "symbols option") {
     auto result = parseCommandLine({"--symbols", "prog.bminor"});
     CHECK(result.ok);
@@ -108,6 +117,7 @@ TEST_CASE("command line", "json output cannot share standard output with text") 
     const std::string message = "option '--json' cannot be combined with an option that prints text to standard output";
     CHECK_EQ(parseCommandLine({"--json", "--tokens", "prog.bminor"}).error, message);
     CHECK_EQ(parseCommandLine({"--json", "--ast", "prog.bminor"}).error, message);
+    CHECK_EQ(parseCommandLine({"--json", "--typed-ast", "prog.bminor"}).error, message);
     CHECK_EQ(parseCommandLine({"--ansi", "--json", "prog.bminor"}).error, message);
     CHECK_EQ(parseCommandLine({"--json", "--html", "-", "prog.bminor"}).error, message);
     CHECK(parseCommandLine({"--json", "--html", "out.html", "prog.bminor"}).ok);
