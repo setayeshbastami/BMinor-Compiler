@@ -175,7 +175,7 @@ Both examples above are cut down to one diagnostic. The full outputs are in exam
 
 ## Symbol table
 
-The symbol table is built from the tree after parsing. It follows the design in chapter 7 of the course  where the table is a stack of hash tables and every scope is one hash table. The table keeps the whole tree of scopes after the analysis so later steps like completion and hover can ask which names are visible at a position in the file.
+The symbol table is built from the tree after parsing. It follows the design in chapter 7 of the course book where the table is a stack of hash tables and every scope is one hash table. The table keeps the whole tree of scopes after the analysis so later steps like completion and hover can ask which names are visible at a position in the file.
 
 | scope kind | what opens it |
 |---|---|
@@ -199,7 +199,7 @@ The analysis runs in two passes as the project spec suggests. The first pass is 
 ./build/bminor --check examples/invalid/duplicate_declarations.bminor
 ```
 
-The second pass is the resolution pass. It walks the body of every function in source order the same way as the resolve functions in the . A function body opens a function scope named after the function and its parameters are bound there first. The branches of if and the body of for and every inner block open a block scope. A local variable is bound after its initializer is resolved so in `x: integer = x + 1;` the `x` on the right side means an outer `x`. Every scope remembers where it starts and ends in the file and a body that is not closed reaches the end of the file.
+The second pass is the resolution pass. It walks the body of every function in source order the same way as the resolve functions in the book. A function body opens a function scope named after the function and its parameters are bound there first. The branches of if and the body of for and every inner block open a block scope. A local variable is bound after its initializer is resolved so in `x: integer = x + 1;` the `x` on the right side means an outer `x`. Every scope remembers where it starts and ends in the file and a body that is not closed reaches the end of the file.
 
 Every name that is used is looked up from the innermost scope outwards. When it is found the tree node is linked to the symbol and the place is added to the references of the symbol.
 
@@ -252,7 +252,7 @@ The analysis runs for every command so semantic errors are printed together with
 
 ## Type checking
 
-The type checker runs after the names are resolved. It walks the tree from the leaves up like the typecheck functions in chapter 7 of the course . Every expression gets a type and the type is stored in the type field of its node so later steps can read it. B-Minor has no implicit conversions so two types either are equal or the program is wrong.
+The type checker runs after the names are resolved. It walks the tree from the leaves up like the typecheck functions in chapter 7 of the course book. Every expression gets a type and the type is stored in the type field of its node so later steps can read it. B-Minor has no implicit conversions so two types either are equal or the program is wrong.
 
 | expression | operands | result |
 |---|---|---|
@@ -369,7 +369,7 @@ In phase 1 all six comparisons shared one level and the two logical operators al
 
 ## Assumptions of phase 2
 
-The spec and the  do not settle every detail. Where they are silent we followed C or the  and wrote the choice down here.
+The spec and the book do not settle every detail. Where they are silent we followed C or the book and wrote the choice down here.
 
 | topic | our choice |
 |---|---|
@@ -380,7 +380,7 @@ The spec and the  do not settle every detail. Where they are silent we followed 
 | use before declaration | a global variable can be used only below its declaration while functions can be used anywhere |
 | use before initialization | only local variables of a simple type are checked because globals start at zero and arrays are filled one element at a time |
 | unused variables | locals and globals are reported while parameters and functions are not and a variable that is only assigned counts as never read |
-| equality | `==` and `!=` work on strings too as in the  but not on arrays or void |
+| equality | `==` and `!=` work on strings too as in the book but not on arrays or void |
 | arrays | a whole array cannot be assigned and an array can only be initialized with a brace list that may be shorter than the array |
 | array sizes | the size of an array variable is a positive integer literal and only a parameter can leave it out |
 | global values | the initial value of a global is a literal or a minus sign before an integer literal as in C |
