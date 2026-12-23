@@ -2,6 +2,7 @@
 #include "highlight/AnsiRenderer.hpp"
 #include "highlight/Highlighter.hpp"
 #include "highlight/HtmlRenderer.hpp"
+#include "semantic/Analyzer.hpp"
 #include "support/ParseHelpers.hpp"
 #include "support/TextHelpers.hpp"
 
@@ -41,6 +42,7 @@ std::string preview(const std::string& text) {
 
 std::string checkInvariants(const std::string& text) {
     bmtest::ParseResult first = bmtest::parseText(text);
+    analyzeProgram(*first.program, first.diagnostics);
     const std::vector<Token>& tokens = first.tokens;
     if (tokens.empty() || !tokens.back().is(TokenKind::EndOfFile)) {
         return "token list does not end with EOF for " + preview(text);
@@ -84,6 +86,7 @@ std::string checkInvariants(const std::string& text) {
     }
 
     bmtest::ParseResult second = bmtest::parseText(text);
+    analyzeProgram(*second.program, second.diagnostics);
     if (second.errors() != first.errors() || second.ast() != first.ast()) {
         return "two runs gave different results for " + preview(text);
     }
@@ -168,6 +171,7 @@ TEST_CASE("robustness", "random bytes") {
 
 TEST_CASE("robustness", "the unedited program is valid") {
     auto result = bmtest::parseText(program);
+    analyzeProgram(*result.program, result.diagnostics);
     CHECK_FALSE(result.diagnostics.hasErrors());
     CHECK_EQ(checkInvariants(program), "");
 }

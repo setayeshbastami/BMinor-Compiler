@@ -19,9 +19,10 @@ countTrue: function integer (row: array [] boolean, width: integer) = {
     return found;
 }
 
-main: function void () = {
+main: function integer () = {
     print "sum of primes is ", sum(primes, 5), '\n';
     print "first row has ", countTrue(grid[0], 3), '\n';
     primes[4] = primes[3] * 2 - 3;
     grid[1][2] = !grid[1][2];
+    return 0;
 }

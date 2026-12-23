@@ -4,7 +4,7 @@ This repository holds my course project for the Principles of Compiler Design co
 
 Phase 1 is complete. It has a hand written lexer and a recursive descent parser with panic mode error recovery and an abstract syntax tree where every node has a location and a type field. On top of the tree there is a syntax highlighter that tells function names apart from variables and writes colored output for the terminal and as a standalone HTML page.
 
-Phase 2 adds semantic analysis and IntelliSense and is in progress. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The symbol table and both passes of name resolution and the usage checks are done.
+Phase 2 adds semantic analysis and IntelliSense and is in progress. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The symbol table and both passes of name resolution and the usage checks and the type checker are done.
 
 ## Requirements
 
@@ -61,7 +61,7 @@ To see the abstract syntax tree that the parser builds run this command.
 ./build/bminor --ast examples/valid/factorial.bminor
 ```
 
-Each node is printed with its fields and its line and column. Every node also has a type field that stays null in this phase because types are checked in phase 2. Syntax errors are printed to standard error in the same format as lexical errors. The program exits with status 0 when the file has no errors and with status 1 when it has any lexical or syntax error.
+Each node is printed with its fields and its line and column. Every node also has a type field. The type checker of phase 2 fills it but `--ast` still prints null there because it shows the tree as the parser built it. Syntax errors are printed to standard error in the same format as lexical errors. The program exits with status 0 when the file has no errors and with status 1 when it has any lexical or syntax or semantic error.
 
 The parser does not stop at the first syntax error. It uses panic mode recovery so every independent error in the file is reported and the tree still holds the parts that were parsed correctly. This example has five different mistakes and all of them are reported in one run.
 
@@ -106,6 +106,24 @@ Every message of the compiler is a diagnostic with a severity and a phase and a 
 | `duplicate-declaration` | semantic | a name declared twice in the same scope or a function defined twice |
 | `conflicting-declaration` | semantic | a function whose definition or prototype does not match an earlier one |
 | `undefined-symbol` | semantic | a name that is not declared or a global variable used above its declaration |
+| `invalid-operand-type` | semantic | an operator that is used on values of the wrong type |
+| `assignment-type-mismatch` | semantic | an assigned or initial value whose type is not the type of the variable |
+| `array-assignment` | semantic | an assignment to a whole array |
+| `wrong-argument-count` | semantic | a call with too many or too few arguments |
+| `argument-type-mismatch` | semantic | an argument whose type is not the type of the parameter |
+| `return-type-mismatch` | semantic | a returned value that does not fit the return type of the function or a missing one |
+| `not-a-function` | semantic | a call on a variable or a parameter |
+| `function-as-value` | semantic | a function name that is used without calling it |
+| `not-an-array` | semantic | an index on something that is not an array |
+| `invalid-index-type` | semantic | an array index that is not an integer |
+| `condition-not-boolean` | semantic | a condition of if or for that is not boolean |
+| `invalid-print-type` | semantic | a print of an array or of a call that returns void |
+| `invalid-type` | semantic | a variable or parameter of type void or a function that returns an array |
+| `invalid-array-size` | semantic | an array size that is missing or is not a positive integer literal |
+| `invalid-initializer` | semantic | a brace list for a simple variable or anything else for an array |
+| `too-many-initializers` | semantic | a brace list with more values than the size of the array |
+| `non-constant-initializer` | semantic | an initial value of a global variable that is not a constant |
+| `invalid-main` | semantic | a `main` that is not a function returning integer |
 | `shadowed-symbol` | semantic | a warning for a local name that hides a parameter or a global or a name of an outer block |
 | `uninitialized-variable` | semantic | a warning for a local variable that is read before it is given a value |
 | `unused-variable` | semantic | an info for a local or global variable that is never read |
@@ -156,7 +174,7 @@ Both examples above are cut down to one diagnostic. The full outputs are in exam
 
 ## Symbol table
 
-The symbol table is built from the tree after parsing. It follows the design in chapter 7 of the course book where the table is a stack of hash tables and every scope is one hash table. The table keeps the whole tree of scopes after the analysis so later steps like completion and hover can ask which names are visible at a position in the file.
+The symbol table is built from the tree after parsing. It follows the design in chapter 7 of the course  where the table is a stack of hash tables and every scope is one hash table. The table keeps the whole tree of scopes after the analysis so later steps like completion and hover can ask which names are visible at a position in the file.
 
 | scope kind | what opens it |
 |---|---|
@@ -180,7 +198,7 @@ The analysis runs in two passes as the project spec suggests. The first pass is 
 ./build/bminor --check examples/invalid/duplicate_declarations.bminor
 ```
 
-The second pass is the resolution pass. It walks the body of every function in source order the same way as the resolve functions in the book. A function body opens a function scope named after the function and its parameters are bound there first. The branches of if and the body of for and every inner block open a block scope. A local variable is bound after its initializer is resolved so in `x: integer = x + 1;` the `x` on the right side means an outer `x`. Every scope remembers where it starts and ends in the file and a body that is not closed reaches the end of the file.
+The second pass is the resolution pass. It walks the body of every function in source order the same way as the resolve functions in the . A function body opens a function scope named after the function and its parameters are bound there first. The branches of if and the body of for and every inner block open a block scope. A local variable is bound after its initializer is resolved so in `x: integer = x + 1;` the `x` on the right side means an outer `x`. Every scope remembers where it starts and ends in the file and a body that is not closed reaches the end of the file.
 
 Every name that is used is looked up from the innermost scope outwards. When it is found the tree node is linked to the symbol and the place is added to the references of the symbol.
 
@@ -231,6 +249,39 @@ With `--symbols --json` the same table is written as JSON. Each scope has its ti
 
 The analysis runs for every command so semantic errors are printed together with lexical and syntax errors and they also show up in the highlighted outputs. It still runs when the file has syntax errors because completion has to work on code that is not finished yet. Parts of the tree that the parser could not build get the error type so they do not cause more errors.
 
+## Type checking
+
+The type checker runs after the names are resolved. It walks the tree from the leaves up like the typecheck functions in chapter 7 of the course . Every expression gets a type and the type is stored in the type field of its node so later steps can read it. B-Minor has no implicit conversions so two types either are equal or the program is wrong.
+
+| expression | operands | result |
+|---|---|---|
+| `+` `-` `*` `/` `%` `^` | two integers | integer |
+| `<` `<=` `>` `>=` | two integers | boolean |
+| `==` `!=` | two values of the same type which is integer or boolean or char or string | boolean |
+| `&&` `\|\|` | two booleans | boolean |
+| unary `-` | an integer | integer |
+| `!` | a boolean | boolean |
+| `++` `--` | an integer variable or array element | integer |
+| `=` | a value with exactly the type of the left side | the type of the left side |
+| `a[i]` | an array and an integer index | the element type |
+| `f(x)` | the same number of arguments and the same types as the parameters | the return type |
+
+The checker also looks at the statements and the declarations. The condition of if and for has to be boolean. A return has to give a value of the return type of its function. A variable cannot be void and an array variable needs a size. A brace list is checked element by element against the type of the array even when the lists are nested.
+
+A wrong expression gets a special error type. Any check that meets the error type stays silent so one mistake gives one message and the checker still goes on to the rest of the file. A name that could not be resolved also has the error type for the same reason. When the parameter list of a function has a syntax error its calls are not checked because the parser may have lost some parameters.
+
+```bash
+./build/bminor --check examples/invalid/type_errors.bminor
+```
+
+```
+examples/invalid/type_errors.bminor:26:16: semantic error: argument 2 of 'add' must be integer but is string
+ 26 |     y = add(1, "two");
+    |                ^~~~~
+```
+
+This is one message of the output. The full output is in examples/output.
+
 ## Syntax highlighting
 
 The highlighter colors the source by the role of each token. Keywords and type names and literals and operators and comments get their color from the lexer. Identifiers get their color from the AST so a function name is yellow where it is declared and where it is used while a variable keeps the default color of the terminal. Names are looked up through the scopes of the program so a parameter or a local variable that has the same name as a function is still shown as a variable. Tokens with a lexical or syntax error are red and underlined. This command prints the highlighted source in the terminal.
@@ -268,6 +319,7 @@ The examples folder has two groups of sample programs. The files in examples/val
 | invalid/syntax_recovery.bminor | several independent syntax errors in one file |
 | invalid/duplicate_declarations.bminor | global names declared twice and a definition that does not match its prototype |
 | invalid/undefined_names.bminor | names that are not declared and a global used above its declaration and a local used outside its block |
+| invalid/type_errors.bminor | every kind of type error in one file |
 
 The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file and the symbol table in a symbols file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
 
@@ -298,7 +350,7 @@ In phase 1 all six comparisons shared one level and the two logical operators al
 
 ## Assumptions of phase 2
 
-The spec and the book do not settle every detail. Where they are silent we followed C or the book and wrote the choice down here.
+The spec and the  do not settle every detail. Where they are silent we followed C or the  and wrote the choice down here.
 
 | topic | our choice |
 |---|---|
@@ -309,6 +361,13 @@ The spec and the book do not settle every detail. Where they are silent we follo
 | use before declaration | a global variable can be used only below its declaration while functions can be used anywhere |
 | use before initialization | only local variables of a simple type are checked because globals start at zero and arrays are filled one element at a time |
 | unused variables | locals and globals are reported while parameters and functions are not and a variable that is only assigned counts as never read |
+| equality | `==` and `!=` work on strings too as in the  but not on arrays or void |
+| arrays | a whole array cannot be assigned and an array can only be initialized with a brace list that may be shorter than the array |
+| array sizes | the size of an array variable is a positive integer literal and only a parameter can leave it out |
+| global values | the initial value of a global is a literal or a minus sign before an integer literal as in C |
+| functions | a function name can only be called and a function cannot return an array |
+| print | integer and boolean and char and string values can be printed |
+| main | when a program has `main` it must be a function that returns integer and a file without `main` is accepted |
 | shadowing | hiding a name is allowed and gives a warning. A local prototype inside a body is declared in that block like any other name |
 
 ## Known limitations of phase 2
@@ -316,6 +375,8 @@ The spec and the book do not settle every detail. Where they are silent we follo
 | topic | limitation |
 |---|---|
 | use before initialization | the check follows the order of the source and not the paths of the program so a value that is given in only one branch of an if is accepted |
+| missing return | a function that can reach its end without a return is accepted because the paths of the program are not followed |
+| values | only types are checked so an index outside the array or a division by zero is not found |
 
 ## Documentation
 
@@ -335,7 +396,7 @@ The Persian document explains the requirements of the project and my own assumpt
 | src/lexer | tokens and the lexer and the token stream printer |
 | src/parser | the recursive descent parser and its error recovery |
 | src/ast | the tree nodes and the visitors and the tree printer |
-| src/semantic | the types and the symbol table and the passes of the analysis |
+| src/semantic | the types and the symbol table and the passes of the analysis and the type checker |
 | src/highlight | token roles and the ANSI and HTML renderers |
 | src/driver | the command line and the main function |
 | tests | the test framework and the unit tests and the golden script |

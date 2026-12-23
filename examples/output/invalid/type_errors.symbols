@@ -1,0 +1,64 @@
+Global Scope
+  [var]       'size'    : integer                        defined at 3:1   initialized, used
+  [var]       'copy'    : integer                        defined at 4:1   initialized, unused
+  [var]       'nothing' : void                           defined at 5:1   uninitialized, unused
+  [var]       'scores'  : array [2] integer              defined at 6:1   initialized, used
+  [var]       'open'    : array [] integer               defined at 7:1   uninitialized, unused
+  [function]  'add'     : (integer, integer) -> integer  defined at 9:1
+  [function]  'show'    : (string) -> void               defined at 14:1
+  [function]  'main'    : () -> void                     defined at 19:1
+  -- References resolved in Pass 2 --
+  use  'size' at 4:17  -> resolves to [var] defined at 3:1
+  Function Scope [add]
+    [param]     'a' : integer  defined at 9:24  initialized, used
+    [param]     'b' : integer  defined at 9:36  initialized, used
+    -- References resolved in Pass 2 --
+    use  'a' at 10:9   -> resolves to [param] defined at 9:24
+    use  'b' at 10:13  -> resolves to [param] defined at 9:36
+    use  'a' at 11:12  -> resolves to [param] defined at 9:24
+    use  'b' at 11:16  -> resolves to [param] defined at 9:36
+    Block Scope [if-true branch]
+      (no new declarations)
+  Function Scope [show]
+    [param]     'text' : string  defined at 14:22  initialized, used
+    -- References resolved in Pass 2 --
+    use  'text' at 15:11  -> resolves to [param] defined at 14:22
+  Function Scope [main]
+    [var]       'x'    : integer           defined at 20:5  initialized, used
+    [var]       'y'    : integer           defined at 21:5  initialized, used
+    [var]       'ok'   : boolean           defined at 22:5  initialized, used
+    [var]       'list' : array [] integer  defined at 23:5  initialized, unused
+    -- References resolved in Pass 2 --
+    use  'y'      at 22:19  -> resolves to [var] defined at 21:5
+    use  'y'      at 22:32  -> resolves to [var] defined at 21:5
+    use  'y'      at 23:18  -> resolves to [var] defined at 21:5
+    use  'x'      at 24:5   -> resolves to [var] defined at 20:5
+    use  'y'      at 25:5   -> resolves to [var] defined at 21:5
+    call 'add'    at 25:9   -> resolves to [function] defined at 9:1
+    use  'y'      at 26:5   -> resolves to [var] defined at 21:5
+    call 'add'    at 26:9   -> resolves to [function] defined at 9:1
+    use  'y'      at 27:5   -> resolves to [var] defined at 21:5
+    use  'ok'     at 27:11  -> resolves to [var] defined at 22:5
+    use  'ok'     at 28:5   -> resolves to [var] defined at 22:5
+    use  'x'      at 28:10  -> resolves to [var] defined at 20:5
+    use  'ok'     at 29:5   -> resolves to [var] defined at 22:5
+    use  'y'      at 29:11  -> resolves to [var] defined at 21:5
+    use  'ok'     at 30:5   -> resolves to [var] defined at 22:5
+    use  'list'   at 31:5   -> resolves to [var] defined at 23:5
+    use  'scores' at 31:12  -> resolves to [var] defined at 6:1
+    use  'list'   at 32:5   -> resolves to [var] defined at 23:5
+    use  'ok'     at 32:10  -> resolves to [var] defined at 22:5
+    use  'y'      at 33:5   -> resolves to [var] defined at 21:5
+    call 'y'      at 34:5   -> resolves to [var] defined at 21:5
+    use  'y'      at 35:5   -> resolves to [var] defined at 21:5
+    use  'add'    at 35:9   -> resolves to [function] defined at 9:1
+    use  'y'      at 36:9   -> resolves to [var] defined at 21:5
+    use  'y'      at 37:12  -> resolves to [var] defined at 21:5
+    use  'y'      at 37:19  -> resolves to [var] defined at 21:5
+    Block Scope [if-true branch]
+      (no new declarations)
+    Block Scope [for body]
+      (no new declarations)
+      -- References resolved in Pass 2 --
+      use  'scores' at 37:30  -> resolves to [var] defined at 6:1
+      call 'show'   at 37:38  -> resolves to [function] defined at 14:1

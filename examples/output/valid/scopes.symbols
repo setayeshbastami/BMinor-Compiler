@@ -1,9 +1,9 @@
 Global Scope
   [var]       'limit'  : integer               defined at 1:1   initialized, used
-  [function]  'report' : (integer) -> void     defined at 21:1  prototype at 3:1
+  [function]  'report' : (integer) -> void     defined at 22:1  prototype at 3:1
   [function]  'square' : (integer) -> integer  defined at 5:1
-  [function]  'main'   : () -> void            defined at 9:1
-  [function]  'helper' : (integer) -> integer  defined at 25:1
+  [function]  'main'   : () -> integer         defined at 9:1
+  [function]  'helper' : (integer) -> integer  defined at 26:1
   Function Scope [square]
     [param]     'x' : integer  defined at 5:27  initialized, used
     -- References resolved in Pass 2 --
@@ -13,13 +13,13 @@ Global Scope
     [var]       'square' : integer               defined at 11:5    initialized, used
     [function]  'helper' : (integer) -> integer  prototype at 17:5
     -- References resolved in Pass 2 --
-    call 'report' at 10:5   -> resolves to [function] defined at 21:1
+    call 'report' at 10:5   -> resolves to [function] defined at 22:1
     call 'square' at 10:12  -> resolves to [function] defined at 5:1
     use  'limit'  at 10:19  -> resolves to [var] defined at 1:1
     use  'square' at 12:5   -> resolves to [var] defined at 11:5
     use  'square' at 12:14  -> resolves to [var] defined at 11:5
     use  'limit'  at 12:23  -> resolves to [var] defined at 1:1
-    call 'report' at 18:5   -> resolves to [function] defined at 21:1
+    call 'report' at 18:5   -> resolves to [function] defined at 22:1
     call 'helper' at 18:12  -> resolves to [function] prototype at 17:5
     use  'square' at 18:19  -> resolves to [var] defined at 11:5
     Block Scope [block]
@@ -29,13 +29,13 @@ Global Scope
       Block Scope [if-true branch]
         (no new declarations)
         -- References resolved in Pass 2 --
-        call 'report' at 15:21  -> resolves to [function] defined at 21:1
+        call 'report' at 15:21  -> resolves to [function] defined at 22:1
         use  'square' at 15:28  -> resolves to [var] defined at 11:5
   Function Scope [report]
-    [param]     'value' : integer  defined at 21:24  initialized, used
+    [param]     'value' : integer  defined at 22:24  initialized, used
     -- References resolved in Pass 2 --
-    use  'value' at 22:21  -> resolves to [param] defined at 21:24
+    use  'value' at 23:21  -> resolves to [param] defined at 22:24
   Function Scope [helper]
-    [param]     'n' : integer  defined at 25:27  initialized, used
+    [param]     'n' : integer  defined at 26:27  initialized, used
     -- References resolved in Pass 2 --
-    use  'n' at 26:12  -> resolves to [param] defined at 25:27
+    use  'n' at 27:12  -> resolves to [param] defined at 26:27

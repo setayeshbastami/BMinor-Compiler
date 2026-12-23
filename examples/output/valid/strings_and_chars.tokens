@@ -78,11 +78,11 @@ examples/valid/strings_and_chars.bminor:13:1   RBRACE
 examples/valid/strings_and_chars.bminor:15:1   IDENT(main)
 examples/valid/strings_and_chars.bminor:15:5   COLON
 examples/valid/strings_and_chars.bminor:15:7   KW(function)
-examples/valid/strings_and_chars.bminor:15:16  KW(void)
-examples/valid/strings_and_chars.bminor:15:21  LPAREN
-examples/valid/strings_and_chars.bminor:15:22  RPAREN
-examples/valid/strings_and_chars.bminor:15:24  ASSIGN
-examples/valid/strings_and_chars.bminor:15:26  LBRACE
+examples/valid/strings_and_chars.bminor:15:16  KW(integer)
+examples/valid/strings_and_chars.bminor:15:24  LPAREN
+examples/valid/strings_and_chars.bminor:15:25  RPAREN
+examples/valid/strings_and_chars.bminor:15:27  ASSIGN
+examples/valid/strings_and_chars.bminor:15:29  LBRACE
 examples/valid/strings_and_chars.bminor:16:5   IDENT(show)
 examples/valid/strings_and_chars.bminor:16:9   LPAREN
 examples/valid/strings_and_chars.bminor:16:10  IDENT(greeting)
@@ -119,5 +119,8 @@ examples/valid/strings_and_chars.bminor:19:45  STRING("letters match")
 examples/valid/strings_and_chars.bminor:19:60  COMMA
 examples/valid/strings_and_chars.bminor:19:62  IDENT(newline)
 examples/valid/strings_and_chars.bminor:19:69  SEMI
-examples/valid/strings_and_chars.bminor:20:1   RBRACE
-examples/valid/strings_and_chars.bminor:21:1   EOF
+examples/valid/strings_and_chars.bminor:20:5   KW(return)
+examples/valid/strings_and_chars.bminor:20:12  INT(0)
+examples/valid/strings_and_chars.bminor:20:13  SEMI
+examples/valid/strings_and_chars.bminor:21:1   RBRACE
+examples/valid/strings_and_chars.bminor:22:1   EOF

@@ -164,11 +164,11 @@ examples/valid/arrays.bminor:20:1   RBRACE
 examples/valid/arrays.bminor:22:1   IDENT(main)
 examples/valid/arrays.bminor:22:5   COLON
 examples/valid/arrays.bminor:22:7   KW(function)
-examples/valid/arrays.bminor:22:16  KW(void)
-examples/valid/arrays.bminor:22:21  LPAREN
-examples/valid/arrays.bminor:22:22  RPAREN
-examples/valid/arrays.bminor:22:24  ASSIGN
-examples/valid/arrays.bminor:22:26  LBRACE
+examples/valid/arrays.bminor:22:16  KW(integer)
+examples/valid/arrays.bminor:22:24  LPAREN
+examples/valid/arrays.bminor:22:25  RPAREN
+examples/valid/arrays.bminor:22:27  ASSIGN
+examples/valid/arrays.bminor:22:29  LBRACE
 examples/valid/arrays.bminor:23:5   KW(print)
 examples/valid/arrays.bminor:23:11  STRING("sum of primes is ")
 examples/valid/arrays.bminor:23:30  COMMA
@@ -227,5 +227,8 @@ examples/valid/arrays.bminor:26:26  LBRACKET
 examples/valid/arrays.bminor:26:27  INT(2)
 examples/valid/arrays.bminor:26:28  RBRACKET
 examples/valid/arrays.bminor:26:29  SEMI
-examples/valid/arrays.bminor:27:1   RBRACE
-examples/valid/arrays.bminor:28:1   EOF
+examples/valid/arrays.bminor:27:5   KW(return)
+examples/valid/arrays.bminor:27:12  INT(0)
+examples/valid/arrays.bminor:27:13  SEMI
+examples/valid/arrays.bminor:28:1   RBRACE
+examples/valid/arrays.bminor:29:1   EOF
