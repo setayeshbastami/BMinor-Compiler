@@ -7,8 +7,8 @@
 
 namespace bminor {
 
-void printAst(std::ostream& out, Node& root);
-std::string astToString(Node& root);
+void printAst(std::ostream& out, Node& root, bool showTypes = false);
+std::string astToString(Node& root, bool showTypes = false);
 std::string escapeLiteralText(std::string_view text, char quote);
 
 }

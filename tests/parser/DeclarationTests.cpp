@@ -191,3 +191,10 @@ TEST_CASE("declarations", "syntax errors use the syntax error kind") {
     CHECK_EQ(result.syntaxErrorCount(), std::size_t{1});
     CHECK_EQ(result.diagnostics.count(bminor::DiagnosticKind::LexicalError), std::size_t{0});
 }
+
+TEST_CASE("declarations", "a function remembers that its parameter list was broken") {
+    auto broken = bmtest::parseText("f: function void (a: integer b: integer) = { }\n");
+    CHECK(dynamic_cast<bminor::FuncDecl&>(*broken.program->declarations.at(0)).hasBrokenHeader);
+    auto correct = bmtest::parseText("f: function void (a: integer, b: integer) = { }\n");
+    CHECK_FALSE(dynamic_cast<bminor::FuncDecl&>(*correct.program->declarations.at(0)).hasBrokenHeader);
+}

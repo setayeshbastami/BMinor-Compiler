@@ -2,6 +2,7 @@
 
 #include "common/SourceLocation.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -11,7 +12,7 @@
 namespace bminor {
 
 class AstVisitor;
-class TypeNode;
+struct Type;
 
 class Node {
 public:
@@ -24,7 +25,7 @@ public:
     virtual std::string_view nodeName() const = 0;
 
     SourceLocation location;
-    std::shared_ptr<TypeNode> type;
+    std::shared_ptr<const Type> type;
 };
 
 class TypeNode : public Node {
@@ -35,6 +36,8 @@ public:
 class Expr : public Node {
 public:
     using Node::Node;
+
+    std::size_t length = 0;
 };
 
 class Stmt : public Node {
@@ -328,6 +331,7 @@ public:
     TypePtr returnType;
     std::vector<std::unique_ptr<Param>> params;
     std::unique_ptr<BlockStmt> body;
+    bool hasBrokenHeader = false;
 };
 
 class Program final : public Node {
