@@ -63,6 +63,9 @@ int main(int argc, char** argv) {
     if (commandLine.options.showAst) {
         printAst(std::cout, *program);
     }
+    if (commandLine.options.showTypedAst) {
+        printAst(std::cout, *program, true);
+    }
     if (commandLine.options.showSymbols && !commandLine.options.json) {
         printSymbolTable(std::cout, *symbols);
     }
