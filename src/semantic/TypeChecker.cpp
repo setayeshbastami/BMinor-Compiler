@@ -32,6 +32,16 @@ std::string describeTarget(const Expr& target) {
     return "an array element";
 }
 
+bool isConstant(const Expr& expression) {
+    if (const auto* unary = dynamic_cast<const UnaryExpr*>(&expression)) {
+        return unary->op == UnaryOp::Negate && dynamic_cast<const IntegerLiteral*>(unary->operand.get()) != nullptr;
+    }
+    return dynamic_cast<const IntegerLiteral*>(&expression) != nullptr ||
+           dynamic_cast<const CharLiteral*>(&expression) != nullptr ||
+           dynamic_cast<const StringLiteral*>(&expression) != nullptr ||
+           dynamic_cast<const BooleanLiteral*>(&expression) != nullptr;
+}
+
 enum class OperatorGroup { Arithmetic, Ordering, Equality, Logical };
 
 OperatorGroup groupOf(BinaryOp op) {
@@ -100,13 +110,137 @@ void TypeChecker::visitProgram(Program& node) {
 }
 
 void TypeChecker::visitVarDecl(VarDecl& node) {
+    std::string owner = "'" + node.name + "'";
     node.type = node.declaredType ? typeFromNode(*node.declaredType) : errorType();
-    typeOf(node.initializer.get());
+    checkDeclaredType(node.declaredType.get(), owner, true);
+    if (node.initializer) {
+        checkInitializer(*node.initializer, valueType(node.type), owner);
+    }
+    if (currentFunction_ == nullptr) {
+        checkMain(node, *node.type);
+    }
 }
 
 void TypeChecker::visitFuncDecl(FuncDecl& node) {
     node.type = functionTypeOf(node);
+    walk(node.returnType.get());
+    if (node.type->returnType->isArray()) {
+        report(node.returnType->location, std::string("array").size(), "invalid-type",
+               "function '" + node.name + "' cannot return an array");
+    }
+    for (auto& param : node.params) {
+        walk(param.get());
+    }
+    if (currentFunction_ == nullptr) {
+        checkMain(node, *node.type);
+    }
+    const FuncDecl* outerFunction = currentFunction_;
+    currentFunction_ = &node;
     walk(node.body.get());
+    currentFunction_ = outerFunction;
+}
+
+void TypeChecker::visitParam(Param& node) {
+    node.type = node.declaredType ? typeFromNode(*node.declaredType) : errorType();
+    checkDeclaredType(node.declaredType.get(), "parameter '" + node.name + "'", false);
+}
+
+void TypeChecker::visitArrayType(ArrayType& node) {
+    typeOf(node.size.get());
+    walk(node.elementType.get());
+}
+
+void TypeChecker::checkMain(const Decl& declaration, const Type& type) {
+    const Symbol* symbol = table_.symbolFor(declaration);
+    if (declaration.name != "main" || symbol == nullptr || symbol->declaration != &declaration) {
+        return;
+    }
+    bool correct = type.isError() || (type.isFunction() && compatible(*type.returnType, *integerType()));
+    if (!correct) {
+        report(declaration.location, declaration.name.size(), "invalid-main",
+               "'main' must be a function that returns integer");
+    }
+}
+
+void TypeChecker::checkDeclaredType(TypeNode* node, const std::string& owner, bool needsSize) {
+    if (auto* primitive = dynamic_cast<PrimitiveType*>(node)) {
+        if (primitive->kind == PrimitiveKind::Void) {
+            report(primitive->location, primitiveName(primitive->kind).size(), "invalid-type",
+                   owner + " cannot hold a value of type void");
+        }
+        return;
+    }
+    auto* array = dynamic_cast<ArrayType*>(node);
+    if (array == nullptr) {
+        return;
+    }
+    if (array->size) {
+        const auto* literal = dynamic_cast<const IntegerLiteral*>(array->size.get());
+        bool positive = literal != nullptr && literal->value > 0;
+        if (!typeOf(array->size.get())->isError() && !positive) {
+            report(*array->size, "invalid-array-size", "the size of an array must be a positive integer literal");
+        }
+    } else if (needsSize) {
+        report(array->location, std::string("array").size(), "invalid-array-size",
+               "array " + owner + " needs a size because only a parameter can leave it out");
+    }
+    checkDeclaredType(array->elementType.get(), owner, needsSize);
+}
+
+void TypeChecker::checkInitializer(Expr& initializer, const TypeRef& expected, const std::string& owner) {
+    auto* list = dynamic_cast<InitializerList*>(&initializer);
+    if (list != nullptr && expected->isArray()) {
+        list->type = expected;
+        for (auto& element : list->elements) {
+            checkInitializer(*element, expected->elementType, "an element of " + owner);
+        }
+        std::size_t given = list->elements.size();
+        std::int64_t size = expected->arraySize.value_or(0);
+        if (size > 0 && given > static_cast<std::size_t>(size)) {
+            report(*list->elements[static_cast<std::size_t>(size)], "too-many-initializers",
+                   "an array of size " + std::to_string(size) + " cannot be initialized with " +
+                       std::to_string(given) + " values");
+        }
+        return;
+    }
+
+    TypeRef actual = typeOf(&initializer);
+    if (expected->isError()) {
+        return;
+    }
+    if (list != nullptr) {
+        report(initializer, "invalid-initializer", "a brace list can only initialize an array but " + owner +
+                                                       " has type " + typeName(*expected));
+        return;
+    }
+    if (actual->isError()) {
+        return;
+    }
+    if (expected->isArray()) {
+        report(initializer, "invalid-initializer",
+               owner + " has type " + typeName(*expected) + " and can only be initialized with a brace list");
+        return;
+    }
+    if (!sameType(*expected, *actual)) {
+        report(initializer, "assignment-type-mismatch",
+               "cannot initialize " + owner + " of type " + typeName(*expected) + " with a value of type " +
+                   typeName(*actual));
+        return;
+    }
+    if (currentFunction_ == nullptr && !isConstant(initializer)) {
+        report(initializer, "non-constant-initializer", "the initial value of a global variable must be a constant");
+    }
+}
+
+void TypeChecker::checkCondition(Expr* condition, const std::string& statement) {
+    if (condition == nullptr) {
+        return;
+    }
+    TypeRef type = typeOf(condition);
+    if (!compatible(*type, *booleanType())) {
+        report(*condition, "condition-not-boolean",
+               "the condition of '" + statement + "' must be boolean but is " + typeName(*type));
+    }
 }
 
 void TypeChecker::visitBlock(BlockStmt& node) {
@@ -124,26 +258,55 @@ void TypeChecker::visitExprStmt(ExprStmt& node) {
 }
 
 void TypeChecker::visitIf(IfStmt& node) {
-    typeOf(node.condition.get());
+    checkCondition(node.condition.get(), "if");
     walk(node.thenBranch.get());
     walk(node.elseBranch.get());
 }
 
 void TypeChecker::visitFor(ForStmt& node) {
     typeOf(node.init.get());
-    typeOf(node.condition.get());
+    checkCondition(node.condition.get(), "for");
     typeOf(node.step.get());
     walk(node.body.get());
 }
 
 void TypeChecker::visitPrint(PrintStmt& node) {
     for (auto& value : node.values) {
-        typeOf(value.get());
+        TypeRef type = typeOf(value.get());
+        if (!type->isError() && !type->isAtomic()) {
+            report(*value, "invalid-print-type", "print cannot show a value of type " + typeName(*type));
+        }
     }
 }
 
 void TypeChecker::visitReturn(ReturnStmt& node) {
-    typeOf(node.value.get());
+    TypeRef actual = typeOf(node.value.get());
+    if (currentFunction_ == nullptr) {
+        return;
+    }
+    const std::string function = "function '" + currentFunction_->name + "'";
+    const Type& expected = *currentFunction_->type->returnType;
+    if (expected.isError() || expected.isArray()) {
+        return;
+    }
+    if (!node.value) {
+        if (!expected.isVoid()) {
+            report(node.location, std::string("return").size(), "return-type-mismatch",
+                   function + " must return a value of type " + typeName(expected));
+        }
+        return;
+    }
+    if (actual->isError()) {
+        return;
+    }
+    if (expected.isVoid()) {
+        report(*node.value, "return-type-mismatch", function + " returns void so it cannot return a value");
+        return;
+    }
+    if (!sameType(expected, *actual)) {
+        report(*node.value, "return-type-mismatch",
+               function + " must return " + typeName(expected) + " but this value is " + typeName(*actual));
+    }
 }
 
 void TypeChecker::visitIntegerLiteral(IntegerLiteral& node) {
