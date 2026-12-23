@@ -166,7 +166,7 @@ TEST_CASE("ast", "statements with optional parts") {
 TEST_CASE("ast", "type field starts empty and is printed only when asked") {
     auto identifier = name("count", 1, 1);
     CHECK(identifier->type == nullptr);
-    CHECK_EQ(astToString(*identifier, true), "Identifier(name='count', loc=1:1, type=null)\n");
+    CHECK_EQ(astToString(*identifier, true), "Identifier(name='count', loc=1:1)\n");
     identifier->type = arrayType(integerType(), 3);
     CHECK_EQ(astToString(*identifier), "Identifier(name='count', loc=1:1, type=null)\n");
     CHECK_EQ(astToString(*identifier, true), "Identifier(name='count', loc=1:1, type=array [3] integer)\n");
