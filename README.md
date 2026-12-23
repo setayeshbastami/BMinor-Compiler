@@ -32,6 +32,7 @@ The program reads one B-Minor source file and the options choose what it prints.
 |---|---|
 | `--tokens` | the token stream with the location of every token |
 | `--ast` | the abstract syntax tree |
+| `--typed-ast` | the same tree with the type of every expression |
 | `--symbols` | the symbol table with every scope and the names that were resolved in it |
 | `--ansi` | the source with colors for the terminal |
 | `--html <file>` | the source as a highlighted HTML page |
@@ -39,7 +40,7 @@ The program reads one B-Minor source file and the options choose what it prints.
 | `--json` | every diagnostic and the summary as JSON on standard output |
 | `-h` or `--help` | the list of options |
 
-The `--json` option cannot be used together with `--tokens` or `--ast` or `--ansi` or `--html -` because those also print to standard output and the result would not be valid JSON. Together with `--symbols` it writes the symbol table and the diagnostics in one JSON object.
+The `--json` option cannot be used together with `--tokens` or `--ast` or `--typed-ast` or `--ansi` or `--html -` because those also print to standard output and the result would not be valid JSON. Together with `--symbols` it writes the symbol table and the diagnostics in one JSON object.
 
 | exit status | meaning |
 |---|---|
@@ -61,7 +62,7 @@ To see the abstract syntax tree that the parser builds run this command.
 ./build/bminor --ast examples/valid/factorial.bminor
 ```
 
-Each node is printed with its fields and its line and column. Every node also has a type field. The type checker of phase 2 fills it but `--ast` still prints null there because it shows the tree as the parser built it. Syntax errors are printed to standard error in the same format as lexical errors. The program exits with status 0 when the file has no errors and with status 1 when it has any lexical or syntax or semantic error.
+Each node is printed with its fields and its line and column. Every node also has a type field. The type checker of phase 2 fills it but `--ast` still prints null there because it shows the tree as the parser built it. The option `--typed-ast` shows the types. Syntax errors are printed to standard error in the same format as lexical errors. The program exits with status 0 when the file has no errors and with status 1 when it has any lexical or syntax or semantic error.
 
 The parser does not stop at the first syntax error. It uses panic mode recovery so every independent error in the file is reported and the tree still holds the parts that were parsed correctly. This example has five different mistakes and all of them are reported in one run.
 
@@ -282,6 +283,24 @@ examples/invalid/type_errors.bminor:26:16: semantic error: argument 2 of 'add' m
 
 This is one message of the output. The full output is in examples/output.
 
+The option `--typed-ast` prints the tree again after the analysis with the types that the checker wrote into it. Every expression and every declaration has a type there and the nodes without a type such as statements leave the field out. A call also shows the name of its function as a child so the signature that the arguments were compared with can be seen. A wrong expression has the type `<error>`.
+
+```bash
+./build/bminor --typed-ast examples/valid/factorial.bminor
+```
+
+These are the lines for `n * factorial(n - 1)` in that output.
+
+```
+value: BinaryExpr(op='*', loc=3:12, type=integer)
+  left: Identifier(name='n', loc=3:12, type=integer)
+  right: CallExpr(callee='factorial', loc=3:16, type=integer)
+    callee: Identifier(name='factorial', loc=3:16, type=(integer) -> integer)
+    args[0]: BinaryExpr(op='-', loc=3:26, type=integer)
+      left: Identifier(name='n', loc=3:26, type=integer)
+      right: IntLiteral(value=1, loc=3:30, type=integer)
+```
+
 ## Syntax highlighting
 
 The highlighter colors the source by the role of each token. Keywords and type names and literals and operators and comments get their color from the lexer. Identifiers get their color from the AST so a function name is yellow where it is declared and where it is used while a variable keeps the default color of the terminal. Names are looked up through the scopes of the program so a parameter or a local variable that has the same name as a function is still shown as a variable. Tokens with a lexical or syntax error are red and underlined. This command prints the highlighted source in the terminal.
@@ -321,7 +340,7 @@ The examples folder has two groups of sample programs. The files in examples/val
 | invalid/undefined_names.bminor | names that are not declared and a global used above its declaration and a local used outside its block |
 | invalid/type_errors.bminor | every kind of type error in one file |
 
-The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file and the symbol table in a symbols file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
+The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file and the tree with types in a typed file and the symbol table in a symbols file. The highlighted source is in an ansi file and in an html file. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
 
 ```bash
 cat examples/output/valid/scopes.ansi
