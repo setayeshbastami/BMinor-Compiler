@@ -1,6 +1,6 @@
 Global Scope
   [function]  'power' : (integer, integer) -> integer  defined at 3:1
-  [function]  'main'  : () -> void                     defined at 7:1
+  [function]  'main'  : () -> integer                  defined at 7:1
   Function Scope [power]
     [param]     'base'     : integer  defined at 3:26  initialized, used
     [param]     'exponent' : integer  defined at 3:41  initialized, used

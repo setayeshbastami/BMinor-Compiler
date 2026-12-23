@@ -1,6 +1,7 @@
 #include "ast/AstPrinter.hpp"
 #include "ast/AstVisitor.hpp"
 #include "framework/TestFramework.hpp"
+#include "semantic/Type.hpp"
 
 using namespace bminor;
 
@@ -162,11 +163,13 @@ TEST_CASE("ast", "statements with optional parts") {
                                   "      value: CharLiteral(value='\\0', loc=5:10, type=null)\n");
 }
 
-TEST_CASE("ast", "type field starts empty and is printed when set") {
+TEST_CASE("ast", "type field starts empty and is printed only when asked") {
     auto identifier = name("count", 1, 1);
     CHECK(identifier->type == nullptr);
-    identifier->type = std::make_shared<PrimitiveType>(at(1, 1), PrimitiveKind::Integer);
-    CHECK_EQ(astToString(*identifier), "Identifier(name='count', loc=1:1, type=integer)\n");
+    CHECK_EQ(astToString(*identifier, true), "Identifier(name='count', loc=1:1, type=null)\n");
+    identifier->type = arrayType(integerType(), 3);
+    CHECK_EQ(astToString(*identifier), "Identifier(name='count', loc=1:1, type=null)\n");
+    CHECK_EQ(astToString(*identifier, true), "Identifier(name='count', loc=1:1, type=array [3] integer)\n");
 
     auto array = std::make_shared<ArrayType>(at(1, 1));
     array->size = number(5, 1, 1);

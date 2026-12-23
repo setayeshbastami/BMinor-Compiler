@@ -1,6 +1,9 @@
 examples/invalid/statements.bminor:1:1: syntax error: expected a declaration but found keyword 'print'
  1 | print "top level";
    | ^~~~~
+examples/invalid/statements.bminor:3:1: semantic error: 'main' must be a function that returns integer
+ 3 | main: function void () {
+   | ^~~~
 examples/invalid/statements.bminor:3:24: syntax error: expected '=' before the body of function 'main'
  3 | main: function void () {
    |                        ^
@@ -25,6 +28,9 @@ examples/invalid/statements.bminor:12:5: semantic error: function 'f' is not dec
 examples/invalid/statements.bminor:12:9: syntax error: '++' can only be applied to a variable or an array element
  12 |     f(i)++;
     |         ^~
+examples/invalid/statements.bminor:13:5: semantic error: only an array can be indexed but this value has type integer
+ 13 |     i[0](1);
+    |     ^
 examples/invalid/statements.bminor:13:9: syntax error: only a function name can be called
  13 |     i[0](1);
     |         ^

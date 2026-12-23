@@ -6,7 +6,7 @@ square: function integer (x: integer) = {
     return x * x;
 }
 
-main: function void () = {
+main: function integer () = {
     report(square(limit));
     square: integer = 4;
     square = square + limit;
@@ -16,6 +16,7 @@ main: function void () = {
     }
     helper: function integer (n: integer);
     report(helper(square));
+    return 0;
 }
 
 report: function void (value: integer) = {

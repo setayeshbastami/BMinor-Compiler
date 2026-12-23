@@ -211,6 +211,38 @@ TEST_CASE("expressions", "power and call nodes start at their first token") {
     CHECK_EQ(call->callee->location.lineColumn(), "2:8");
 }
 
+TEST_CASE("expressions", "every expression knows its length in the source") {
+    auto parsed = parseStatementExpression("  total = (a + b) * f(-n, x[2]) ;");
+    auto* assign = dynamic_cast<bminor::AssignExpr*>(parsed.expression);
+    REQUIRE(assign != nullptr);
+    CHECK_EQ(assign->length, std::string("total = (a + b) * f(-n, x[2])").size());
+    CHECK_EQ(assign->target->length, std::string("total").size());
+    auto* product = dynamic_cast<bminor::BinaryExpr*>(assign->value.get());
+    REQUIRE(product != nullptr);
+    CHECK_EQ(product->length, std::string("(a + b) * f(-n, x[2])").size());
+    CHECK_EQ(product->left->length, std::string("a + b").size());
+    auto* call = dynamic_cast<bminor::CallExpr*>(product->right.get());
+    REQUIRE(call != nullptr);
+    CHECK_EQ(call->length, std::string("f(-n, x[2])").size());
+    CHECK_EQ(call->callee->length, std::size_t{1});
+    CHECK_EQ(call->arguments[0]->length, std::size_t{2});
+    CHECK_EQ(call->arguments[1]->length, std::string("x[2]").size());
+}
+
+TEST_CASE("expressions", "literals and brace lists have the length of their source text") {
+    auto result = bmtest::parseText("a: array [2] string = { \"x\\n\", \"\" };\n"
+                                    "c: char = '\\0';\n"
+                                    "b: boolean = false;\n");
+    REQUIRE_EQ(result.syntaxErrorCount(), std::size_t{0});
+    auto initializerAt = [&](std::size_t index) -> const bminor::Expr& {
+        return *dynamic_cast<bminor::VarDecl&>(*result.program->declarations.at(index)).initializer;
+    };
+    CHECK_EQ(initializerAt(0).length, std::string("{ \"x\\n\", \"\" }").size());
+    CHECK_EQ(dynamic_cast<const bminor::InitializerList&>(initializerAt(0)).elements[0]->length, std::size_t{5});
+    CHECK_EQ(initializerAt(1).length, std::size_t{4});
+    CHECK_EQ(initializerAt(2).length, std::size_t{5});
+}
+
 TEST_CASE("expressions", "operator errors still point at the operator") {
     CHECK_EQ(expressionShape("x + 1 = 2"), "error 2:7 the left side of '=' must be a variable or an array element");
     CHECK_EQ(expressionShape("(x)++++"), "error 2:6 '++' can only be applied to a variable or an array element");

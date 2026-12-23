@@ -3,7 +3,7 @@ Global Scope
   [var]       'grid'      : array [2] array [3] boolean             defined at 2:1   initialized, used
   [function]  'sum'       : (array [] integer, integer) -> integer  defined at 4:1
   [function]  'countTrue' : (array [] boolean, integer) -> integer  defined at 13:1
-  [function]  'main'      : () -> void                              defined at 22:1
+  [function]  'main'      : () -> integer                           defined at 22:1
   Function Scope [sum]
     [param]     'values' : array [] integer  defined at 4:24  initialized, used
     [param]     'count'  : integer           defined at 4:50  initialized, used

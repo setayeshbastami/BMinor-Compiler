@@ -1,0 +1,320 @@
+{
+  "file": "examples/invalid/type_errors.bminor",
+  "diagnostics": [
+    {
+      "severity": "info",
+      "phase": "semantic",
+      "code": "unused-variable",
+      "message": "'copy' is declared but never read",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 4,
+      "column": 1,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "non-constant-initializer",
+      "message": "the initial value of a global variable must be a constant",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 4,
+      "column": 17,
+      "length": 4
+    },
+    {
+      "severity": "info",
+      "phase": "semantic",
+      "code": "unused-variable",
+      "message": "'nothing' is declared but never read",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 5,
+      "column": 1,
+      "length": 7
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-type",
+      "message": "'nothing' cannot hold a value of type void",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 5,
+      "column": 10,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "assignment-type-mismatch",
+      "message": "cannot initialize an element of 'scores' of type integer with a value of type char",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 6,
+      "column": 34,
+      "length": 3
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "too-many-initializers",
+      "message": "an array of size 2 cannot be initialized with 3 values",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 6,
+      "column": 39,
+      "length": 2
+    },
+    {
+      "severity": "info",
+      "phase": "semantic",
+      "code": "unused-variable",
+      "message": "'open' is declared but never read",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 7,
+      "column": 1,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-array-size",
+      "message": "array 'open' needs a size because only a parameter can leave it out",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 7,
+      "column": 7,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "return-type-mismatch",
+      "message": "function 'add' must return integer but this value is boolean",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 10,
+      "column": 23,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "return-type-mismatch",
+      "message": "function 'show' returns void so it cannot return a value",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 16,
+      "column": 12,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-main",
+      "message": "'main' must be a function that returns integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 19,
+      "column": 1,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "assignment-type-mismatch",
+      "message": "cannot initialize 'x' of type integer with a value of type string",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 20,
+      "column": 18,
+      "length": 7
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-operand-type",
+      "message": "operator '&&' needs two boolean values but got boolean and integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 22,
+      "column": 29,
+      "length": 2
+    },
+    {
+      "severity": "info",
+      "phase": "semantic",
+      "code": "unused-variable",
+      "message": "'list' is declared but never read",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 23,
+      "column": 5,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-array-size",
+      "message": "the size of an array must be a positive integer literal",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 23,
+      "column": 18,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "assignment-type-mismatch",
+      "message": "cannot assign a value of type char to 'x' of type integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 24,
+      "column": 9,
+      "length": 3
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "wrong-argument-count",
+      "message": "function 'add' takes 2 arguments but 1 was given",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 25,
+      "column": 9,
+      "length": 3
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "argument-type-mismatch",
+      "message": "argument 2 of 'add' must be integer but is string",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 26,
+      "column": 16,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-operand-type",
+      "message": "operator '+' needs two integer values but got boolean and integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 27,
+      "column": 14,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-operand-type",
+      "message": "operator '==' needs two values of the same type which is not void or an array but got integer and string",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 28,
+      "column": 12,
+      "length": 2
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-operand-type",
+      "message": "operator '!' needs a value of type boolean but got integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 29,
+      "column": 10,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-operand-type",
+      "message": "operator '++' needs a variable of type integer but got boolean",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 30,
+      "column": 7,
+      "length": 2
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "array-assignment",
+      "message": "a whole array cannot be assigned",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 31,
+      "column": 5,
+      "length": 4
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-index-type",
+      "message": "an array index must be integer but is boolean",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 32,
+      "column": 10,
+      "length": 2
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "not-an-array",
+      "message": "only an array can be indexed but this value has type integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 33,
+      "column": 5,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "not-a-function",
+      "message": "'y' is a variable of type integer and cannot be called",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 34,
+      "column": 5,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "function-as-value",
+      "message": "'add' is a function and can only be called",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 35,
+      "column": 9,
+      "length": 3
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "condition-not-boolean",
+      "message": "the condition of 'if' must be boolean but is integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 36,
+      "column": 9,
+      "length": 1
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "condition-not-boolean",
+      "message": "the condition of 'for' must be boolean but is integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 37,
+      "column": 12,
+      "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-print-type",
+      "message": "print cannot show a value of type array [2] integer",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 37,
+      "column": 30,
+      "length": 6
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-print-type",
+      "message": "print cannot show a value of type void",
+      "file": "examples/invalid/type_errors.bminor",
+      "line": 37,
+      "column": 38,
+      "length": 12
+    }
+  ],
+  "summary": {
+    "errors": 27,
+    "warnings": 0,
+    "infos": 4
+  }
+}

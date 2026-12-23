@@ -12,9 +12,10 @@ show: function void (s: string, c: char) = {
     print s, c, newline;
 }
 
-main: function void () = {
+main: function integer () = {
     show(greeting, letter);
     show(quote, apostrophe);
     show(path, backslash);
     if (letter == 'b' && empty == "") print "letters match", newline;
+    return 0;
 }

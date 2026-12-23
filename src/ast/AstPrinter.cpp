@@ -1,6 +1,7 @@
 #include "ast/AstPrinter.hpp"
 
 #include "ast/AstVisitor.hpp"
+#include "semantic/Type.hpp"
 
 #include <cstdio>
 #include <ostream>
@@ -16,7 +17,7 @@ std::string quoted(std::string_view text, char quote) {
 
 class AstPrinter final : public AstVisitor {
 public:
-    explicit AstPrinter(std::ostream& out) : out_(out) {}
+    AstPrinter(std::ostream& out, bool showTypes) : out_(out), showTypes_(showTypes) {}
 
     void print(Node& root) { root.accept(*this); }
 
@@ -178,7 +179,7 @@ private:
             out_ << attributes << ", ";
         }
         out_ << "loc=" << node.location.lineColumn() << ", type=";
-        out_ << (node.type ? typeToString(*node.type) : std::string("null")) << ")\n";
+        out_ << (showTypes_ && node.type ? typeName(*node.type) : std::string("null")) << ")\n";
     }
 
     void child(std::string label, Node* node) {
@@ -194,6 +195,7 @@ private:
     }
 
     std::ostream& out_;
+    bool showTypes_;
     std::size_t depth_ = 0;
     std::string label_;
 };
@@ -224,13 +226,13 @@ std::string escapeLiteralText(std::string_view text, char quote) {
     return result;
 }
 
-void printAst(std::ostream& out, Node& root) {
-    AstPrinter(out).print(root);
+void printAst(std::ostream& out, Node& root, bool showTypes) {
+    AstPrinter(out, showTypes).print(root);
 }
 
-std::string astToString(Node& root) {
+std::string astToString(Node& root, bool showTypes) {
     std::ostringstream out;
-    printAst(out, root);
+    printAst(out, root, showTypes);
     return out.str();
 }
 

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>examples/invalid/type_errors.bminor - B-Minor</title>
+<style>
+:root {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: #1b1d23;
+  color: #e6e6e6;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+header {
+  padding: 14px 24px;
+  border-bottom: 1px solid #2f333d;
+}
+h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.summary {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #9aa0aa;
+}
+.summary.bad {
+  color: #ff8080;
+}
+.listing {
+  display: flex;
+  overflow-x: auto;
+  padding: 14px 0;
+}
+pre {
+  margin: 0;
+  font-family: "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 14px;
+  line-height: 1.55;
+  tab-size: 4;
+}
+.lines {
+  padding: 0 14px 0 24px;
+  text-align: right;
+  color: #5c6370;
+  border-right: 1px solid #2f333d;
+  user-select: none;
+}
+.lines span {
+  display: block;
+}
+.lines span:target {
+  color: #ffd27a;
+}
+.code {
+  padding: 0 24px;
+}
+.kw {
+  color: #5ea1ff;
+  font-weight: bold;
+}
+.type {
+  color: #4ec9c0;
+}
+.fn {
+  color: #e8c35a;
+}
+.var {
+  color: #e6e6e6;
+}
+.int,
+.bool {
+  color: #f39c4a;
+}
+.str,
+.chr {
+  color: #a6cc70;
+}
+.op {
+  color: #c4c8d0;
+}
+.punc {
+  color: #e6e6e6;
+}
+.cmt {
+  color: #7f8590;
+  font-style: italic;
+}
+.err {
+  color: #ff6b6b;
+  text-decoration: underline wavy #ff4f4f;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+.diagnostics,
+.legend {
+  padding: 0 24px 16px;
+  font-size: 13px;
+}
+h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 14px 0 8px;
+}
+.diagnostics ol {
+  margin: 0;
+  padding-left: 22px;
+}
+.diagnostics li {
+  margin: 3px 0;
+}
+.diagnostics a {
+  color: #8ab4f8;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+.legend div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>examples/invalid/type_errors.bminor</h1>
+<div class="summary bad">27 semantic errors and 4 infos</div>
+</header>
+<div class="listing">
+<pre class="lines" aria-hidden="true"><code><span id="L1">1</span><span id="L2">2</span><span id="L3">3</span><span id="L4">4</span><span id="L5">5</span><span id="L6">6</span><span id="L7">7</span><span id="L8">8</span><span id="L9">9</span><span id="L10">10</span><span id="L11">11</span><span id="L12">12</span><span id="L13">13</span><span id="L14">14</span><span id="L15">15</span><span id="L16">16</span><span id="L17">17</span><span id="L18">18</span><span id="L19">19</span><span id="L20">20</span><span id="L21">21</span><span id="L22">22</span><span id="L23">23</span><span id="L24">24</span><span id="L25">25</span><span id="L26">26</span><span id="L27">27</span><span id="L28">28</span><span id="L29">29</span><span id="L30">30</span><span id="L31">31</span><span id="L32">32</span><span id="L33">33</span><span id="L34">34</span><span id="L35">35</span><span id="L36">36</span><span id="L37">37</span><span id="L38">38</span></code></pre>
+<pre class="code"><code><span class="cmt">/* every line below is correct for the parser
+   and the mistakes are found only by the type checker */</span>
+<span class="var">size</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int">3</span><span class="punc">;</span>
+<span class="var" title="semantic info: &#39;copy&#39; is declared but never read">copy</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="var err" title="semantic error: the initial value of a global variable must be a constant">size</span><span class="punc">;</span>
+<span class="var" title="semantic info: &#39;nothing&#39; is declared but never read">nothing</span><span class="punc">:</span> <span class="type err" title="semantic error: &#39;nothing&#39; cannot hold a value of type void">void</span><span class="punc">;</span>
+<span class="var">scores</span><span class="punc">:</span> <span class="type">array</span> <span class="punc">[</span><span class="lit int">2</span><span class="punc">]</span> <span class="type">integer</span> <span class="op">=</span> <span class="punc">{</span><span class="lit int">90</span><span class="punc">,</span> <span class="lit chr err" title="semantic error: cannot initialize an element of &#39;scores&#39; of type integer with a value of type char">&#39;A&#39;</span><span class="punc">,</span> <span class="lit int err" title="semantic error: an array of size 2 cannot be initialized with 3 values">75</span><span class="punc">}</span><span class="punc">;</span>
+<span class="var" title="semantic info: &#39;open&#39; is declared but never read">open</span><span class="punc">:</span> <span class="type err" title="semantic error: array &#39;open&#39; needs a size because only a parameter can leave it out">array</span> <span class="punc">[</span><span class="punc">]</span> <span class="type">integer</span><span class="punc">;</span>
+
+<span class="fn">add</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">integer</span> <span class="punc">(</span><span class="var">a</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">,</span> <span class="var">b</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
+    <span class="kw">if</span> <span class="punc">(</span><span class="var">a</span> <span class="op">&gt;</span> <span class="var">b</span><span class="punc">)</span> <span class="kw">return</span> <span class="lit bool err" title="semantic error: function &#39;add&#39; must return integer but this value is boolean">true</span><span class="punc">;</span>
+    <span class="kw">return</span> <span class="var">a</span> <span class="op">+</span> <span class="var">b</span><span class="punc">;</span>
+<span class="punc">}</span>
+
+<span class="fn">show</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">void</span> <span class="punc">(</span><span class="var">text</span><span class="punc">:</span> <span class="type">string</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
+    <span class="kw">print</span> <span class="var">text</span><span class="punc">;</span>
+    <span class="kw">return</span> <span class="lit int err" title="semantic error: function &#39;show&#39; returns void so it cannot return a value">1</span><span class="punc">;</span>
+<span class="punc">}</span>
+
+<span class="fn err" title="semantic error: &#39;main&#39; must be a function that returns integer">main</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">void</span> <span class="punc">(</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
+    <span class="var">x</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit str err" title="semantic error: cannot initialize &#39;x&#39; of type integer with a value of type string">&quot;hello&quot;</span><span class="punc">;</span>
+    <span class="var">y</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int">5</span><span class="punc">;</span>
+    <span class="var">ok</span><span class="punc">:</span> <span class="type">boolean</span> <span class="op">=</span> <span class="var">y</span> <span class="op">+</span> <span class="lit int">1</span> <span class="op">&gt;</span> <span class="lit int">2</span> <span class="op err" title="semantic error: operator &#39;&amp;&amp;&#39; needs two boolean values but got boolean and integer">&amp;&amp;</span> <span class="var">y</span><span class="punc">;</span>
+    <span class="var" title="semantic info: &#39;list&#39; is declared but never read">list</span><span class="punc">:</span> <span class="type">array</span> <span class="punc">[</span><span class="var err" title="semantic error: the size of an array must be a positive integer literal">y</span><span class="punc">]</span> <span class="type">integer</span><span class="punc">;</span>
+    <span class="var">x</span> <span class="op">=</span> <span class="lit chr err" title="semantic error: cannot assign a value of type char to &#39;x&#39; of type integer">&#39;c&#39;</span><span class="punc">;</span>
+    <span class="var">y</span> <span class="op">=</span> <span class="fn err" title="semantic error: function &#39;add&#39; takes 2 arguments but 1 was given">add</span><span class="punc">(</span><span class="lit int">1</span><span class="punc">)</span><span class="punc">;</span>
+    <span class="var">y</span> <span class="op">=</span> <span class="fn">add</span><span class="punc">(</span><span class="lit int">1</span><span class="punc">,</span> <span class="lit str err" title="semantic error: argument 2 of &#39;add&#39; must be integer but is string">&quot;two&quot;</span><span class="punc">)</span><span class="punc">;</span>
+    <span class="var">y</span> <span class="op">=</span> <span class="op">-</span><span class="punc">(</span><span class="var">ok</span> <span class="op err" title="semantic error: operator &#39;+&#39; needs two integer values but got boolean and integer">+</span> <span class="lit int">1</span><span class="punc">)</span> <span class="op">*</span> <span class="lit int">2</span><span class="punc">;</span>
+    <span class="var">ok</span> <span class="op">=</span> <span class="var">x</span> <span class="op err" title="semantic error: operator &#39;==&#39; needs two values of the same type which is not void or an array but got integer and string">==</span> <span class="lit str">&quot;text&quot;</span><span class="punc">;</span>
+    <span class="var">ok</span> <span class="op">=</span> <span class="op err" title="semantic error: operator &#39;!&#39; needs a value of type boolean but got integer">!</span><span class="var">y</span><span class="punc">;</span>
+    <span class="var">ok</span><span class="op err" title="semantic error: operator &#39;++&#39; needs a variable of type integer but got boolean">++</span><span class="punc">;</span>
+    <span class="var err" title="semantic error: a whole array cannot be assigned">list</span> <span class="op">=</span> <span class="var">scores</span><span class="punc">;</span>
+    <span class="var">list</span><span class="punc">[</span><span class="var err" title="semantic error: an array index must be integer but is boolean">ok</span><span class="punc">]</span> <span class="op">=</span> <span class="lit int">1</span><span class="punc">;</span>
+    <span class="var err" title="semantic error: only an array can be indexed but this value has type integer">y</span><span class="punc">[</span><span class="lit int">0</span><span class="punc">]</span> <span class="op">=</span> <span class="lit int">1</span><span class="punc">;</span>
+    <span class="fn err" title="semantic error: &#39;y&#39; is a variable of type integer and cannot be called">y</span><span class="punc">(</span><span class="lit int">1</span><span class="punc">)</span><span class="punc">;</span>
+    <span class="var">y</span> <span class="op">=</span> <span class="fn err" title="semantic error: &#39;add&#39; is a function and can only be called">add</span><span class="punc">;</span>
+    <span class="kw">if</span> <span class="punc">(</span><span class="var err" title="semantic error: the condition of &#39;if&#39; must be boolean but is integer">y</span><span class="punc">)</span> <span class="kw">print</span> <span class="lit str">&quot;yes&quot;</span><span class="punc">;</span>
+    <span class="kw">for</span> <span class="punc">(</span><span class="punc">;</span> <span class="var err" title="semantic error: the condition of &#39;for&#39; must be boolean but is integer">y</span> <span class="op">-</span> <span class="lit int">1</span><span class="punc">;</span> <span class="var">y</span><span class="op">--</span><span class="punc">)</span> <span class="kw">print</span> <span class="var err" title="semantic error: print cannot show a value of type array [2] integer">scores</span><span class="punc">,</span> <span class="fn err" title="semantic error: print cannot show a value of type void">show</span><span class="punc">(</span><span class="lit str">&quot;done&quot;</span><span class="punc">)</span><span class="punc">;</span>
+<span class="punc">}</span>
+</code></pre>
+</div>
+<section class="diagnostics">
+<h2>Errors</h2>
+<ol>
+<li><a href="#L4">4:1</a> semantic info: &#39;copy&#39; is declared but never read</li>
+<li><a href="#L4">4:17</a> semantic error: the initial value of a global variable must be a constant</li>
+<li><a href="#L5">5:1</a> semantic info: &#39;nothing&#39; is declared but never read</li>
+<li><a href="#L5">5:10</a> semantic error: &#39;nothing&#39; cannot hold a value of type void</li>
+<li><a href="#L6">6:34</a> semantic error: cannot initialize an element of &#39;scores&#39; of type integer with a value of type char</li>
+<li><a href="#L6">6:39</a> semantic error: an array of size 2 cannot be initialized with 3 values</li>
+<li><a href="#L7">7:1</a> semantic info: &#39;open&#39; is declared but never read</li>
+<li><a href="#L7">7:7</a> semantic error: array &#39;open&#39; needs a size because only a parameter can leave it out</li>
+<li><a href="#L10">10:23</a> semantic error: function &#39;add&#39; must return integer but this value is boolean</li>
+<li><a href="#L16">16:12</a> semantic error: function &#39;show&#39; returns void so it cannot return a value</li>
+<li><a href="#L19">19:1</a> semantic error: &#39;main&#39; must be a function that returns integer</li>
+<li><a href="#L20">20:18</a> semantic error: cannot initialize &#39;x&#39; of type integer with a value of type string</li>
+<li><a href="#L22">22:29</a> semantic error: operator &#39;&amp;&amp;&#39; needs two boolean values but got boolean and integer</li>
+<li><a href="#L23">23:5</a> semantic info: &#39;list&#39; is declared but never read</li>
+<li><a href="#L23">23:18</a> semantic error: the size of an array must be a positive integer literal</li>
+<li><a href="#L24">24:9</a> semantic error: cannot assign a value of type char to &#39;x&#39; of type integer</li>
+<li><a href="#L25">25:9</a> semantic error: function &#39;add&#39; takes 2 arguments but 1 was given</li>
+<li><a href="#L26">26:16</a> semantic error: argument 2 of &#39;add&#39; must be integer but is string</li>
+<li><a href="#L27">27:14</a> semantic error: operator &#39;+&#39; needs two integer values but got boolean and integer</li>
+<li><a href="#L28">28:12</a> semantic error: operator &#39;==&#39; needs two values of the same type which is not void or an array but got integer and string</li>
+<li><a href="#L29">29:10</a> semantic error: operator &#39;!&#39; needs a value of type boolean but got integer</li>
+<li><a href="#L30">30:7</a> semantic error: operator &#39;++&#39; needs a variable of type integer but got boolean</li>
+<li><a href="#L31">31:5</a> semantic error: a whole array cannot be assigned</li>
+<li><a href="#L32">32:10</a> semantic error: an array index must be integer but is boolean</li>
+<li><a href="#L33">33:5</a> semantic error: only an array can be indexed but this value has type integer</li>
+<li><a href="#L34">34:5</a> semantic error: &#39;y&#39; is a variable of type integer and cannot be called</li>
+<li><a href="#L35">35:9</a> semantic error: &#39;add&#39; is a function and can only be called</li>
+<li><a href="#L36">36:9</a> semantic error: the condition of &#39;if&#39; must be boolean but is integer</li>
+<li><a href="#L37">37:12</a> semantic error: the condition of &#39;for&#39; must be boolean but is integer</li>
+<li><a href="#L37">37:30</a> semantic error: print cannot show a value of type array [2] integer</li>
+<li><a href="#L37">37:38</a> semantic error: print cannot show a value of type void</li>
+</ol>
+</section>
+<section class="legend">
+<h2>Legend</h2>
+<div><span class="kw">keyword</span><span class="type">type</span><span class="fn">function</span><span class="var">variable</span><span class="lit int">integer</span><span class="lit str">string</span><span class="lit chr">char</span><span class="lit bool">boolean</span><span class="op">operator</span><span class="cmt">comment</span><span class="err">error</span></div>
+</section>
+</body>
+</html>

@@ -54,6 +54,8 @@ private:
     void synchronizeDeclaration();
     void recoverInsideHeader(std::size_t semicolonsAllowed);
     void checkChainLength(std::size_t length);
+    template <typename Expression>
+    std::unique_ptr<Expression> measured(std::unique_ptr<Expression> expression) const;
 
     DeclPtr parseDeclaration(bool topLevel);
     std::unique_ptr<FuncDecl> parseFunctionRest(const Token& nameToken, bool topLevel);

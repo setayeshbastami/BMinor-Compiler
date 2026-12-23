@@ -13,6 +13,16 @@
     },
     {
       "severity": "error",
+      "phase": "semantic",
+      "code": "invalid-main",
+      "message": "'main' must be a function that returns integer",
+      "file": "examples/invalid/statements.bminor",
+      "line": 3,
+      "column": 1,
+      "length": 4
+    },
+    {
+      "severity": "error",
       "phase": "syntax",
       "code": "unexpected-token",
       "message": "expected '=' before the body of function 'main'",
@@ -93,6 +103,16 @@
     },
     {
       "severity": "error",
+      "phase": "semantic",
+      "code": "not-an-array",
+      "message": "only an array can be indexed but this value has type integer",
+      "file": "examples/invalid/statements.bminor",
+      "line": 13,
+      "column": 5,
+      "length": 1
+    },
+    {
+      "severity": "error",
       "phase": "syntax",
       "code": "invalid-call-target",
       "message": "only a function name can be called",
@@ -113,7 +133,7 @@
     }
   ],
   "summary": {
-    "errors": 11,
+    "errors": 13,
     "warnings": 0,
     "infos": 0
   }

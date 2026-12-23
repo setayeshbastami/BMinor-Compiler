@@ -9,7 +9,7 @@ Global Scope
   [var]       'zero'       : char                    defined at 8:1   initialized, unused
   [var]       'letter'     : char                    defined at 9:1   initialized, used
   [function]  'show'       : (string, char) -> void  defined at 11:1
-  [function]  'main'       : () -> void              defined at 15:1
+  [function]  'main'       : () -> integer           defined at 15:1
   Function Scope [show]
     [param]     's' : string  defined at 11:22  initialized, used
     [param]     'c' : char    defined at 11:33  initialized, used

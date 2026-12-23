@@ -1,0 +1,38 @@
+/* every line below is correct for the parser
+   and the mistakes are found only by the type checker */
+size: integer = 3;
+copy: integer = size;
+nothing: void;
+scores: array [2] integer = {90, 'A', 75};
+open: array [] integer;
+
+add: function integer (a: integer, b: integer) = {
+    if (a > b) return true;
+    return a + b;
+}
+
+show: function void (text: string) = {
+    print text;
+    return 1;
+}
+
+main: function void () = {
+    x: integer = "hello";
+    y: integer = 5;
+    ok: boolean = y + 1 > 2 && y;
+    list: array [y] integer;
+    x = 'c';
+    y = add(1);
+    y = add(1, "two");
+    y = -(ok + 1) * 2;
+    ok = x == "text";
+    ok = !y;
+    ok++;
+    list = scores;
+    list[ok] = 1;
+    y[0] = 1;
+    y(1);
+    y = add;
+    if (y) print "yes";
+    for (; y - 1; y--) print scores, show("done");
+}

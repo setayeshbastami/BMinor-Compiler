@@ -25,11 +25,11 @@ examples/valid/operators.bminor:5:1    RBRACE
 examples/valid/operators.bminor:7:1    IDENT(main)
 examples/valid/operators.bminor:7:5    COLON
 examples/valid/operators.bminor:7:7    KW(function)
-examples/valid/operators.bminor:7:16   KW(void)
-examples/valid/operators.bminor:7:21   LPAREN
-examples/valid/operators.bminor:7:22   RPAREN
-examples/valid/operators.bminor:7:24   ASSIGN
-examples/valid/operators.bminor:7:26   LBRACE
+examples/valid/operators.bminor:7:16   KW(integer)
+examples/valid/operators.bminor:7:24   LPAREN
+examples/valid/operators.bminor:7:25   RPAREN
+examples/valid/operators.bminor:7:27   ASSIGN
+examples/valid/operators.bminor:7:29   LBRACE
 examples/valid/operators.bminor:8:5    IDENT(a)
 examples/valid/operators.bminor:8:6    COLON
 examples/valid/operators.bminor:8:8    KW(integer)
@@ -206,7 +206,8 @@ examples/valid/operators.bminor:23:11  SEMI
 examples/valid/operators.bminor:23:12  RPAREN
 examples/valid/operators.bminor:23:14  LBRACE
 examples/valid/operators.bminor:24:9   KW(return)
-examples/valid/operators.bminor:24:15  SEMI
+examples/valid/operators.bminor:24:16  INT(0)
+examples/valid/operators.bminor:24:17  SEMI
 examples/valid/operators.bminor:25:5   RBRACE
 examples/valid/operators.bminor:26:1   RBRACE
 examples/valid/operators.bminor:27:1   EOF

@@ -25,7 +25,7 @@
       "severity": "warning",
       "phase": "semantic",
       "code": "shadowed-symbol",
-      "message": "'helper' hides the function declared at 25:1",
+      "message": "'helper' hides the function declared at 26:1",
       "file": "examples/valid/scopes.bminor",
       "line": 17,
       "column": 5,

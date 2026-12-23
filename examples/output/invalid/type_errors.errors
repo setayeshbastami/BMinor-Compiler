@@ -1,0 +1,94 @@
+examples/invalid/type_errors.bminor:4:1: semantic info: 'copy' is declared but never read
+ 4 | copy: integer = size;
+   | ^~~~
+examples/invalid/type_errors.bminor:4:17: semantic error: the initial value of a global variable must be a constant
+ 4 | copy: integer = size;
+   |                 ^~~~
+examples/invalid/type_errors.bminor:5:1: semantic info: 'nothing' is declared but never read
+ 5 | nothing: void;
+   | ^~~~~~~
+examples/invalid/type_errors.bminor:5:10: semantic error: 'nothing' cannot hold a value of type void
+ 5 | nothing: void;
+   |          ^~~~
+examples/invalid/type_errors.bminor:6:34: semantic error: cannot initialize an element of 'scores' of type integer with a value of type char
+ 6 | scores: array [2] integer = {90, 'A', 75};
+   |                                  ^~~
+examples/invalid/type_errors.bminor:6:39: semantic error: an array of size 2 cannot be initialized with 3 values
+ 6 | scores: array [2] integer = {90, 'A', 75};
+   |                                       ^~
+examples/invalid/type_errors.bminor:7:1: semantic info: 'open' is declared but never read
+ 7 | open: array [] integer;
+   | ^~~~
+examples/invalid/type_errors.bminor:7:7: semantic error: array 'open' needs a size because only a parameter can leave it out
+ 7 | open: array [] integer;
+   |       ^~~~~
+examples/invalid/type_errors.bminor:10:23: semantic error: function 'add' must return integer but this value is boolean
+ 10 |     if (a > b) return true;
+    |                       ^~~~
+examples/invalid/type_errors.bminor:16:12: semantic error: function 'show' returns void so it cannot return a value
+ 16 |     return 1;
+    |            ^
+examples/invalid/type_errors.bminor:19:1: semantic error: 'main' must be a function that returns integer
+ 19 | main: function void () = {
+    | ^~~~
+examples/invalid/type_errors.bminor:20:18: semantic error: cannot initialize 'x' of type integer with a value of type string
+ 20 |     x: integer = "hello";
+    |                  ^~~~~~~
+examples/invalid/type_errors.bminor:22:29: semantic error: operator '&&' needs two boolean values but got boolean and integer
+ 22 |     ok: boolean = y + 1 > 2 && y;
+    |                             ^~
+examples/invalid/type_errors.bminor:23:5: semantic info: 'list' is declared but never read
+ 23 |     list: array [y] integer;
+    |     ^~~~
+examples/invalid/type_errors.bminor:23:18: semantic error: the size of an array must be a positive integer literal
+ 23 |     list: array [y] integer;
+    |                  ^
+examples/invalid/type_errors.bminor:24:9: semantic error: cannot assign a value of type char to 'x' of type integer
+ 24 |     x = 'c';
+    |         ^~~
+examples/invalid/type_errors.bminor:25:9: semantic error: function 'add' takes 2 arguments but 1 was given
+ 25 |     y = add(1);
+    |         ^~~
+examples/invalid/type_errors.bminor:26:16: semantic error: argument 2 of 'add' must be integer but is string
+ 26 |     y = add(1, "two");
+    |                ^~~~~
+examples/invalid/type_errors.bminor:27:14: semantic error: operator '+' needs two integer values but got boolean and integer
+ 27 |     y = -(ok + 1) * 2;
+    |              ^
+examples/invalid/type_errors.bminor:28:12: semantic error: operator '==' needs two values of the same type which is not void or an array but got integer and string
+ 28 |     ok = x == "text";
+    |            ^~
+examples/invalid/type_errors.bminor:29:10: semantic error: operator '!' needs a value of type boolean but got integer
+ 29 |     ok = !y;
+    |          ^
+examples/invalid/type_errors.bminor:30:7: semantic error: operator '++' needs a variable of type integer but got boolean
+ 30 |     ok++;
+    |       ^~
+examples/invalid/type_errors.bminor:31:5: semantic error: a whole array cannot be assigned
+ 31 |     list = scores;
+    |     ^~~~
+examples/invalid/type_errors.bminor:32:10: semantic error: an array index must be integer but is boolean
+ 32 |     list[ok] = 1;
+    |          ^~
+examples/invalid/type_errors.bminor:33:5: semantic error: only an array can be indexed but this value has type integer
+ 33 |     y[0] = 1;
+    |     ^
+examples/invalid/type_errors.bminor:34:5: semantic error: 'y' is a variable of type integer and cannot be called
+ 34 |     y(1);
+    |     ^
+examples/invalid/type_errors.bminor:35:9: semantic error: 'add' is a function and can only be called
+ 35 |     y = add;
+    |         ^~~
+examples/invalid/type_errors.bminor:36:9: semantic error: the condition of 'if' must be boolean but is integer
+ 36 |     if (y) print "yes";
+    |         ^
+examples/invalid/type_errors.bminor:37:12: semantic error: the condition of 'for' must be boolean but is integer
+ 37 |     for (; y - 1; y--) print scores, show("done");
+    |            ^~~~~
+examples/invalid/type_errors.bminor:37:30: semantic error: print cannot show a value of type array [2] integer
+ 37 |     for (; y - 1; y--) print scores, show("done");
+    |                              ^~~~~~
+examples/invalid/type_errors.bminor:37:38: semantic error: print cannot show a value of type void
+ 37 |     for (; y - 1; y--) print scores, show("done");
+    |                                      ^~~~~~~~~~~~
+exit status 1

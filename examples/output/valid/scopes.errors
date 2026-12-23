@@ -4,7 +4,7 @@ examples/valid/scopes.bminor:11:5: semantic warning: 'square' hides the function
 examples/valid/scopes.bminor:14:9: semantic warning: 'limit' hides the global variable declared at 1:1
  14 |         limit: boolean = false;
     |         ^~~~~
-examples/valid/scopes.bminor:17:5: semantic warning: 'helper' hides the function declared at 25:1
+examples/valid/scopes.bminor:17:5: semantic warning: 'helper' hides the function declared at 26:1
  17 |     helper: function integer (n: integer);
     |     ^~~~~~
 exit status 0
