@@ -1,0 +1,9 @@
+cursor: examples/valid/scopes.bminor:15:21
+
+name: report
+kind: function
+type: (integer) -> void
+signature: report: function void (value: integer)
+scope: Global Scope
+declared at: examples/valid/scopes.bminor:22:1
+prototype at: examples/valid/scopes.bminor:3:1

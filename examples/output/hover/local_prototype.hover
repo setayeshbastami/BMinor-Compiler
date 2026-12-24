@@ -1,0 +1,8 @@
+cursor: examples/valid/scopes.bminor:18:12
+
+name: helper
+kind: function
+type: (integer) -> integer
+signature: helper: function integer (n: integer)
+scope: Function Scope [main]
+prototype at: examples/valid/scopes.bminor:17:5

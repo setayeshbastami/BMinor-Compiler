@@ -1,0 +1,8 @@
+cursor: examples/valid/factorial.bminor:3:16
+
+name: factorial
+kind: function
+type: (integer) -> integer
+signature: factorial: function integer (n: integer)
+scope: Global Scope
+declared at: examples/valid/factorial.bminor:1:1

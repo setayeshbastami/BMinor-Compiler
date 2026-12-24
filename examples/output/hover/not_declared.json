@@ -1,0 +1,7 @@
+{
+  "file": "examples/invalid/undefined_names.bminor",
+  "line": 15,
+  "column": 5,
+  "name": "total",
+  "symbol": null
+}

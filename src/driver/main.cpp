@@ -7,6 +7,7 @@
 #include "highlight/Highlighter.hpp"
 #include "highlight/HtmlRenderer.hpp"
 #include "intellisense/CompletionPrinter.hpp"
+#include "intellisense/HoverPrinter.hpp"
 #include "lexer/Lexer.hpp"
 #include "lexer/TokenPrinter.hpp"
 #include "parser/Parser.hpp"
@@ -52,7 +53,7 @@ int main(int argc, char** argv) {
     }
 
     SourceLocation cursor;
-    if (commandLine.options.complete) {
+    if (commandLine.options.complete || commandLine.options.hover) {
         cursor.file = source->sharedName();
         cursor.line = commandLine.options.cursorLine;
         cursor.column = commandLine.options.cursorColumn;
@@ -78,6 +79,15 @@ int main(int argc, char** argv) {
             std::cout << completionJson(cursor, completion);
         } else {
             printCompletion(std::cout, cursor, completion);
+        }
+        return exitSuccess;
+    }
+    if (commandLine.options.hover) {
+        HoverResult hover = hoverAt(tokens, *program, *symbols, cursor.offset);
+        if (commandLine.options.json) {
+            std::cout << hoverJson(cursor, hover);
+        } else {
+            printHover(std::cout, cursor, hover);
         }
         return exitSuccess;
     }

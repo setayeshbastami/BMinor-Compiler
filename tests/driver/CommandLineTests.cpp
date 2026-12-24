@@ -150,3 +150,25 @@ TEST_CASE("command line", "complete option is used alone or with json") {
         CHECK_EQ(parseCommandLine({option, "--complete", "3:7", "prog.bminor"}).error, message);
     }
 }
+
+TEST_CASE("command line", "hover option takes a position") {
+    auto result = parseCommandLine({"--hover", "4:15", "--json", "prog.bminor"});
+    CHECK(result.ok);
+    CHECK(result.options.hover);
+    CHECK_FALSE(result.options.complete);
+    CHECK_EQ(result.options.cursorLine, 4);
+    CHECK_EQ(result.options.cursorColumn, 15);
+    CHECK_CONTAINS(bminor::usageText("bminor"), "--hover");
+    const std::string message = "option '--hover' needs a line and a column such as 3:7";
+    CHECK_EQ(parseCommandLine({"--hover", "prog.bminor"}).error, message);
+    CHECK_EQ(parseCommandLine({"prog.bminor", "--hover"}).error, message);
+}
+
+TEST_CASE("command line", "hover option is used alone or with json") {
+    const std::string message = "option '--hover' can only be combined with '--json'";
+    for (const char* option : {"--tokens", "--ast", "--typed-ast", "--symbols", "--ansi", "--check"}) {
+        CHECK_EQ(parseCommandLine({"--hover", "3:7", option, "prog.bminor"}).error, message);
+    }
+    CHECK_EQ(parseCommandLine({"--hover", "3:7", "--complete", "3:7", "prog.bminor"}).error,
+             "option '--complete' can only be combined with '--json'");
+}

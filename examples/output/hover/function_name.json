@@ -1,0 +1,33 @@
+{
+  "file": "examples/valid/scopes.bminor",
+  "line": 10,
+  "column": 12,
+  "name": "square",
+  "symbol": {
+    "name": "square",
+    "kind": "function",
+    "type": "(integer) -> integer",
+    "scope": "Global Scope",
+    "definition_loc": {
+      "file": "examples/valid/scopes.bminor",
+      "line": 5,
+      "column": 1
+    },
+    "prototype_loc": null,
+    "references": [
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 10,
+        "column": 12
+      }
+    ],
+    "signature": {
+      "parameters": [
+        "integer"
+      ],
+      "returns": "integer"
+    },
+    "is_initialized": null,
+    "is_used": true
+  }
+}

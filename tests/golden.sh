@@ -51,6 +51,23 @@ compare() {
     fi
 }
 
+check_positions() {
+    local option="$1"
+    local folder="$2"
+    local programs="$3"
+    mkdir -p "$work_dir/$folder"
+    while read -r name file position; do
+        local source="$programs/$file"
+        if ! "$binary" "--$option" "$position" "$source" > "$work_dir/$folder/$name.$option" 2>&1; then
+            echo "FAIL $source at $position did not end with exit status 0"
+            failed=$((failed + 1))
+        fi
+        "$binary" "--$option" "$position" --json "$source" > "$work_dir/$folder/$name.json" 2>&1
+        compare "$folder/$name.$option"
+        compare "$folder/$name.json"
+    done < "examples/$folder/cases.txt"
+}
+
 if [ "$mode" = "update" ]; then
     rm -rf "$output_dir"
 fi
@@ -77,17 +94,8 @@ for source in examples/valid/*.bminor examples/invalid/*.bminor; do
     done
 done
 
-mkdir -p "$work_dir/completion"
-while read -r name file position; do
-    source="examples/completion/$file"
-    if ! "$binary" --complete "$position" "$source" > "$work_dir/completion/$name.complete" 2>&1; then
-        echo "FAIL $source at $position did not end with exit status 0"
-        failed=$((failed + 1))
-    fi
-    "$binary" --complete "$position" --json "$source" > "$work_dir/completion/$name.json" 2>&1
-    compare "completion/$name.complete"
-    compare "completion/$name.json"
-done < examples/completion/cases.txt
+check_positions complete completion examples/completion
+check_positions hover hover examples
 
 if [ "$mode" = "update" ]; then
     echo "golden: wrote $checked files to $output_dir"

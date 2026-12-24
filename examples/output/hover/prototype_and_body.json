@@ -1,0 +1,47 @@
+{
+  "file": "examples/valid/scopes.bminor",
+  "line": 15,
+  "column": 21,
+  "name": "report",
+  "symbol": {
+    "name": "report",
+    "kind": "function",
+    "type": "(integer) -> void",
+    "scope": "Global Scope",
+    "definition_loc": {
+      "file": "examples/valid/scopes.bminor",
+      "line": 22,
+      "column": 1
+    },
+    "prototype_loc": {
+      "file": "examples/valid/scopes.bminor",
+      "line": 3,
+      "column": 1
+    },
+    "references": [
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 10,
+        "column": 5
+      },
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 15,
+        "column": 21
+      },
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 18,
+        "column": 5
+      }
+    ],
+    "signature": {
+      "parameters": [
+        "integer"
+      ],
+      "returns": "void"
+    },
+    "is_initialized": null,
+    "is_used": true
+  }
+}

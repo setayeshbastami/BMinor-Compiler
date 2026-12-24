@@ -1,0 +1,28 @@
+{
+  "file": "examples/valid/usage.bminor",
+  "line": 9,
+  "column": 21,
+  "name": "values",
+  "symbol": {
+    "name": "values",
+    "kind": "parameter",
+    "type": "array [] integer",
+    "scope": "Function Scope [average]",
+    "definition_loc": {
+      "file": "examples/valid/usage.bminor",
+      "line": 5,
+      "column": 28
+    },
+    "prototype_loc": null,
+    "references": [
+      {
+        "file": "examples/valid/usage.bminor",
+        "line": 9,
+        "column": 21
+      }
+    ],
+    "signature": null,
+    "is_initialized": true,
+    "is_used": true
+  }
+}

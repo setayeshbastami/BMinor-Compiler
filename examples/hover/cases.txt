@@ -1,0 +1,11 @@
+recursive_call valid/factorial.bminor 3:16
+inner_local valid/scopes.bminor 15:14
+global_variable valid/scopes.bminor 12:26
+function_name valid/scopes.bminor 10:12
+function_local valid/scopes.bminor 15:28
+prototype_and_body valid/scopes.bminor 15:21
+local_prototype valid/scopes.bminor 18:12
+array_parameter valid/usage.bminor 9:21
+not_declared invalid/undefined_names.bminor 15:5
+unfinished_program completion/report.bminor 25:10
+no_name valid/scopes.bminor 13:5

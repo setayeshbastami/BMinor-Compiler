@@ -1,0 +1,7 @@
+cursor: examples/valid/scopes.bminor:15:28
+
+name: square
+kind: variable
+type: integer
+scope: Function Scope [main]
+declared at: examples/valid/scopes.bminor:11:5

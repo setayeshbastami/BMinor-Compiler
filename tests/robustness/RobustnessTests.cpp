@@ -3,6 +3,7 @@
 #include "highlight/Highlighter.hpp"
 #include "highlight/HtmlRenderer.hpp"
 #include "intellisense/Completion.hpp"
+#include "intellisense/Hover.hpp"
 #include "semantic/Analyzer.hpp"
 #include "support/ParseHelpers.hpp"
 #include "support/TextHelpers.hpp"
@@ -76,6 +77,19 @@ std::string checkInvariants(const std::string& text) {
         std::vector<const Symbol*> visible = table->visibleAt(offset - completion.context.prefix.size());
         if (completion.context.kind != ContextKind::Type && completion.items.size() > visible.size()) {
             return "completion offers names that are not visible for " + preview(text);
+        }
+    }
+
+    for (const Token& token : tokens) {
+        HoverResult hover = hoverAt(tokens, *first.program, *table, token.location.offset);
+        if (hover.symbol == nullptr) {
+            continue;
+        }
+        if (hover.symbol->name != hover.name) {
+            return "hover shows a symbol with another name for " + preview(text);
+        }
+        if (hover.symbol->kind == SymbolKind::Function && signatureOf(*hover.symbol).empty()) {
+            return "hover shows a function without a signature for " + preview(text);
         }
     }
 

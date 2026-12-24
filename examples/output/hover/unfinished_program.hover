@@ -1,0 +1,7 @@
+cursor: examples/completion/report.bminor:25:10
+
+name: name
+kind: variable
+type: string
+scope: Function Scope [main]
+declared at: examples/completion/report.bminor:24:5
