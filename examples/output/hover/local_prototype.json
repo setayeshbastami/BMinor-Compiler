@@ -1,0 +1,33 @@
+{
+  "file": "examples/valid/scopes.bminor",
+  "line": 18,
+  "column": 12,
+  "name": "helper",
+  "symbol": {
+    "name": "helper",
+    "kind": "function",
+    "type": "(integer) -> integer",
+    "scope": "Function Scope [main]",
+    "definition_loc": null,
+    "prototype_loc": {
+      "file": "examples/valid/scopes.bminor",
+      "line": 17,
+      "column": 5
+    },
+    "references": [
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 18,
+        "column": 12
+      }
+    ],
+    "signature": {
+      "parameters": [
+        "integer"
+      ],
+      "returns": "integer"
+    },
+    "is_initialized": null,
+    "is_used": true
+  }
+}

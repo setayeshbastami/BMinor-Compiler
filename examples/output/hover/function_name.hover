@@ -1,0 +1,8 @@
+cursor: examples/valid/scopes.bminor:10:12
+
+name: square
+kind: function
+type: (integer) -> integer
+signature: square: function integer (x: integer)
+scope: Global Scope
+declared at: examples/valid/scopes.bminor:5:1

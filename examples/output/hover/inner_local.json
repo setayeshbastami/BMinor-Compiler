@@ -1,0 +1,28 @@
+{
+  "file": "examples/valid/scopes.bminor",
+  "line": 15,
+  "column": 14,
+  "name": "limit",
+  "symbol": {
+    "name": "limit",
+    "kind": "variable",
+    "type": "boolean",
+    "scope": "Block Scope [block]",
+    "definition_loc": {
+      "file": "examples/valid/scopes.bminor",
+      "line": 14,
+      "column": 9
+    },
+    "prototype_loc": null,
+    "references": [
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 15,
+        "column": 14
+      }
+    ],
+    "signature": null,
+    "is_initialized": true,
+    "is_used": true
+  }
+}

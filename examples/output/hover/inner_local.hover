@@ -1,0 +1,7 @@
+cursor: examples/valid/scopes.bminor:15:14
+
+name: limit
+kind: variable
+type: boolean
+scope: Block Scope [block]
+declared at: examples/valid/scopes.bminor:14:9

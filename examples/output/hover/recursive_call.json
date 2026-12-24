@@ -1,0 +1,33 @@
+{
+  "file": "examples/valid/factorial.bminor",
+  "line": 3,
+  "column": 16,
+  "name": "factorial",
+  "symbol": {
+    "name": "factorial",
+    "kind": "function",
+    "type": "(integer) -> integer",
+    "scope": "Global Scope",
+    "definition_loc": {
+      "file": "examples/valid/factorial.bminor",
+      "line": 1,
+      "column": 1
+    },
+    "prototype_loc": null,
+    "references": [
+      {
+        "file": "examples/valid/factorial.bminor",
+        "line": 3,
+        "column": 16
+      }
+    ],
+    "signature": {
+      "parameters": [
+        "integer"
+      ],
+      "returns": "integer"
+    },
+    "is_initialized": null,
+    "is_used": true
+  }
+}

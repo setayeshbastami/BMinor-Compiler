@@ -1,0 +1,43 @@
+{
+  "file": "examples/valid/scopes.bminor",
+  "line": 15,
+  "column": 28,
+  "name": "square",
+  "symbol": {
+    "name": "square",
+    "kind": "variable",
+    "type": "integer",
+    "scope": "Function Scope [main]",
+    "definition_loc": {
+      "file": "examples/valid/scopes.bminor",
+      "line": 11,
+      "column": 5
+    },
+    "prototype_loc": null,
+    "references": [
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 12,
+        "column": 5
+      },
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 12,
+        "column": 14
+      },
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 15,
+        "column": 28
+      },
+      {
+        "file": "examples/valid/scopes.bminor",
+        "line": 18,
+        "column": 19
+      }
+    ],
+    "signature": null,
+    "is_initialized": true,
+    "is_used": true
+  }
+}

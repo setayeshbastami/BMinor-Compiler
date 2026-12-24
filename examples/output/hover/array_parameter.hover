@@ -1,0 +1,7 @@
+cursor: examples/valid/usage.bminor:9:21
+
+name: values
+kind: parameter
+type: array [] integer
+scope: Function Scope [average]
+declared at: examples/valid/usage.bminor:5:28

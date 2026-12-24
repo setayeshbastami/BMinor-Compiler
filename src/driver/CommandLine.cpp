@@ -47,12 +47,13 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
             result.options.check = true;
         } else if (argument == "--json") {
             result.options.json = true;
-        } else if (argument == "--complete") {
+        } else if (argument == "--complete" || argument == "--hover") {
             Options& options = result.options;
-            options.complete = true;
+            bool& chosen = argument == "--complete" ? options.complete : options.hover;
+            chosen = true;
             if (i + 1 >= arguments.size() ||
                 !parsePosition(arguments[++i], options.cursorLine, options.cursorColumn)) {
-                return failWith("option '--complete' needs a line and a column such as 3:7");
+                return failWith("option '" + argument + "' needs a line and a column such as 3:7");
             }
         } else if (argument == "--html") {
             if (i + 1 >= arguments.size()) {
@@ -73,8 +74,12 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
     const Options& options = result.options;
     bool printsText = options.showTokens || options.showAst || options.showTypedAst || options.showAnsi ||
                       options.htmlPath == "-";
-    if (options.complete && (printsText || options.showSymbols || options.check || !options.htmlPath.empty())) {
+    bool printsAnother = printsText || options.showSymbols || options.check || !options.htmlPath.empty();
+    if (options.complete && (printsAnother || options.hover)) {
         return failWith("option '--complete' can only be combined with '--json'");
+    }
+    if (options.hover && printsAnother) {
+        return failWith("option '--hover' can only be combined with '--json'");
     }
     if (options.json && printsText) {
         return failWith("option '--json' cannot be combined with an option that prints text to standard output");
@@ -99,6 +104,9 @@ std::string usageText(const std::string& programName) {
            "  --complete <line:column>\n"
            "                    print the names that fit at this position of an unfinished program\n"
            "                    with --json the suggestions are printed as JSON\n"
+           "  --hover <line:column>\n"
+           "                    print the kind and type and declaration of the name at this position\n"
+           "                    with --json the symbol is printed as JSON\n"
            "  -h, --help        show this help message\n";
 }
 

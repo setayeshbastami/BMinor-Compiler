@@ -1,0 +1,28 @@
+{
+  "file": "examples/completion/report.bminor",
+  "line": 25,
+  "column": 10,
+  "name": "name",
+  "symbol": {
+    "name": "name",
+    "kind": "variable",
+    "type": "string",
+    "scope": "Function Scope [main]",
+    "definition_loc": {
+      "file": "examples/completion/report.bminor",
+      "line": 24,
+      "column": 5
+    },
+    "prototype_loc": null,
+    "references": [
+      {
+        "file": "examples/completion/report.bminor",
+        "line": 25,
+        "column": 10
+      }
+    ],
+    "signature": null,
+    "is_initialized": true,
+    "is_used": true
+  }
+}

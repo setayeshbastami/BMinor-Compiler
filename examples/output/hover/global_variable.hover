@@ -1,0 +1,7 @@
+cursor: examples/valid/scopes.bminor:12:26
+
+name: limit
+kind: variable
+type: integer
+scope: Global Scope
+declared at: examples/valid/scopes.bminor:1:1
