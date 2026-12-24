@@ -1,0 +1,14 @@
+cursor: examples/completion/report.bminor:26:10
+context: argument 1 of 'show'
+prefix: ''
+expected type: string
+
+Label    Kind      Detail
+name     Variable  string
+title    Variable  string
+data     Variable  array [3] integer
+ready    Variable  boolean
+limit    Variable  integer
+average  Function  (array [] integer, integer) -> integer
+main     Function  () -> integer
+show     Function  (string, integer) -> void

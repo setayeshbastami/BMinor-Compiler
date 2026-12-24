@@ -1,0 +1,30 @@
+/* a program in the middle of editing with several unfinished lines */
+limit: integer = 10;
+title: string = "report";
+
+average: function integer (values: array [] integer, count: integer) = {
+    total: integer = 0;
+    index: integer;
+    for (index = 0; index < count; index++) {
+        element: integer = values[index];
+        total = total + 
+    }
+    if (
+    return total / count;
+}
+
+show: function void (text: string, value: integer) = {
+    label: string = text;
+    print label, value;
+}
+
+main: function integer () = {
+    data: array [3] integer = {4, 5, 6};
+    ready: boolean = true;
+    name: string = "average";
+    show(name, average(data, 3));
+    show(
+    size: 
+    late: integer = 1;
+    show(name, a
+}

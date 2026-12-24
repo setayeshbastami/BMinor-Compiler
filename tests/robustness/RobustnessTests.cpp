@@ -2,6 +2,7 @@
 #include "highlight/AnsiRenderer.hpp"
 #include "highlight/Highlighter.hpp"
 #include "highlight/HtmlRenderer.hpp"
+#include "intellisense/Completion.hpp"
 #include "semantic/Analyzer.hpp"
 #include "support/ParseHelpers.hpp"
 #include "support/TextHelpers.hpp"
@@ -42,7 +43,7 @@ std::string preview(const std::string& text) {
 
 std::string checkInvariants(const std::string& text) {
     bmtest::ParseResult first = bmtest::parseText(text);
-    analyzeProgram(*first.program, first.diagnostics);
+    std::unique_ptr<SymbolTable> table = analyzeProgram(*first.program, first.diagnostics);
     const std::vector<Token>& tokens = first.tokens;
     if (tokens.empty() || !tokens.back().is(TokenKind::EndOfFile)) {
         return "token list does not end with EOF for " + preview(text);
@@ -67,6 +68,14 @@ std::string checkInvariants(const std::string& text) {
             diagnostic.location.column < 1 ||
             static_cast<std::size_t>(diagnostic.location.line) > first.source->lineCount()) {
             return "diagnostic location is outside the file for " + preview(text);
+        }
+    }
+
+    for (std::size_t offset : {std::size_t{0}, text.size() / 3, text.size() / 2, text.size()}) {
+        CompletionResult completion = completeAt(tokens, *table, offset);
+        std::vector<const Symbol*> visible = table->visibleAt(offset - completion.context.prefix.size());
+        if (completion.context.kind != ContextKind::Type && completion.items.size() > visible.size()) {
+            return "completion offers names that are not visible for " + preview(text);
         }
     }
 

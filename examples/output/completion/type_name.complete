@@ -1,0 +1,11 @@
+cursor: examples/completion/report.bminor:27:11
+context: type
+prefix: ''
+
+Label     Kind  Detail
+integer   Type  simple type
+boolean   Type  simple type
+char      Type  simple type
+string    Type  simple type
+array     Type  array type
+function  Type  function type

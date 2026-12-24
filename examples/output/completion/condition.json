@@ -1,0 +1,64 @@
+{
+  "file": "examples/completion/report.bminor",
+  "line": 12,
+  "column": 9,
+  "context": "expression",
+  "prefix": "",
+  "expected_type": "boolean",
+  "items": [
+    {
+      "label": "values",
+      "kind": "Parameter",
+      "detail": "array [] integer",
+      "matches_expected_type": false
+    },
+    {
+      "label": "count",
+      "kind": "Parameter",
+      "detail": "integer",
+      "matches_expected_type": false
+    },
+    {
+      "label": "total",
+      "kind": "Variable",
+      "detail": "integer",
+      "matches_expected_type": false
+    },
+    {
+      "label": "index",
+      "kind": "Variable",
+      "detail": "integer",
+      "matches_expected_type": false
+    },
+    {
+      "label": "limit",
+      "kind": "Variable",
+      "detail": "integer",
+      "matches_expected_type": false
+    },
+    {
+      "label": "title",
+      "kind": "Variable",
+      "detail": "string",
+      "matches_expected_type": false
+    },
+    {
+      "label": "average",
+      "kind": "Function",
+      "detail": "(array [] integer, integer) -> integer",
+      "matches_expected_type": false
+    },
+    {
+      "label": "main",
+      "kind": "Function",
+      "detail": "() -> integer",
+      "matches_expected_type": false
+    },
+    {
+      "label": "show",
+      "kind": "Function",
+      "detail": "(string, integer) -> void",
+      "matches_expected_type": false
+    }
+  ]
+}

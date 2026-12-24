@@ -1,0 +1,4 @@
+sum: function integer (a: integer, b: integer) = {
+   result: integer = a + b;
+   res
+}

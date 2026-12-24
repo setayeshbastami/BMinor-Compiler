@@ -1,0 +1,16 @@
+cursor: examples/completion/report.bminor:10:25
+context: expression
+prefix: ''
+expected type: integer
+
+Label    Kind       Detail
+element  Variable   integer
+count    Parameter  integer
+total    Variable   integer
+index    Variable   integer
+limit    Variable   integer
+average  Function   (array [] integer, integer) -> integer
+main     Function   () -> integer
+values   Parameter  array [] integer
+title    Variable   string
+show     Function   (string, integer) -> void

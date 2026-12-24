@@ -34,6 +34,23 @@ generate() {
     "$binary" --json "$source" > "$work_dir/$base.json" 2> /dev/null
 }
 
+compare() {
+    local name="$1"
+    local expected="$output_dir/$name"
+    checked=$((checked + 1))
+    if [ "$mode" = "update" ]; then
+        mkdir -p "$(dirname "$expected")"
+        cp "$work_dir/$name" "$expected"
+    elif [ ! -f "$expected" ]; then
+        echo "FAIL $expected is missing"
+        failed=$((failed + 1))
+    elif ! cmp -s "$work_dir/$name" "$expected"; then
+        echo "FAIL $expected differs from the current output"
+        diff -u "$expected" "$work_dir/$name" | head -n 20
+        failed=$((failed + 1))
+    fi
+}
+
 if [ "$mode" = "update" ]; then
     rm -rf "$output_dir"
 fi
@@ -56,21 +73,21 @@ for source in examples/valid/*.bminor examples/invalid/*.bminor; do
     fi
 
     for kind in $kinds; do
-        checked=$((checked + 1))
-        expected="$output_dir/$base.$kind"
-        if [ "$mode" = "update" ]; then
-            mkdir -p "$output_dir/$group"
-            cp "$work_dir/$base.$kind" "$expected"
-        elif [ ! -f "$expected" ]; then
-            echo "FAIL $expected is missing"
-            failed=$((failed + 1))
-        elif ! cmp -s "$work_dir/$base.$kind" "$expected"; then
-            echo "FAIL $expected differs from the current output"
-            diff -u "$expected" "$work_dir/$base.$kind" | head -n 20
-            failed=$((failed + 1))
-        fi
+        compare "$base.$kind"
     done
 done
+
+mkdir -p "$work_dir/completion"
+while read -r name file position; do
+    source="examples/completion/$file"
+    if ! "$binary" --complete "$position" "$source" > "$work_dir/completion/$name.complete" 2>&1; then
+        echo "FAIL $source at $position did not end with exit status 0"
+        failed=$((failed + 1))
+    fi
+    "$binary" --complete "$position" --json "$source" > "$work_dir/completion/$name.json" 2>&1
+    compare "completion/$name.complete"
+    compare "completion/$name.json"
+done < examples/completion/cases.txt
 
 if [ "$mode" = "update" ]; then
     echo "golden: wrote $checked files to $output_dir"

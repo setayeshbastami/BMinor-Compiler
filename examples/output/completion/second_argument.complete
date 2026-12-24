@@ -1,0 +1,7 @@
+cursor: examples/completion/report.bminor:29:17
+context: argument 2 of 'show'
+prefix: 'a'
+expected type: integer
+
+Label    Kind      Detail
+average  Function  (array [] integer, integer) -> integer

@@ -67,3 +67,21 @@ TEST_CASE("source", "location formatting") {
     CHECK_EQ(location.lineColumn(), "12:7");
     CHECK_EQ(location.toString(), "prog.bminor:12:7");
 }
+
+TEST_CASE("source", "a line and a column give an offset in the text") {
+    auto source = SourceFile::fromString("e", "ab\r\n\xC3\xA9x\n");
+    CHECK_EQ(source->offsetAt(1, 1).value_or(99), std::size_t{0});
+    CHECK_EQ(source->offsetAt(1, 3).value_or(99), std::size_t{2});
+    CHECK_EQ(source->offsetAt(2, 1).value_or(99), std::size_t{4});
+    CHECK_EQ(source->offsetAt(2, 2).value_or(99), std::size_t{6});
+    CHECK_EQ(source->offsetAt(3, 1).value_or(99), std::size_t{8});
+}
+
+TEST_CASE("source", "a position outside the text has no offset") {
+    auto source = SourceFile::fromString("f", "ab\ncd");
+    CHECK_FALSE(source->offsetAt(1, 4).has_value());
+    CHECK_FALSE(source->offsetAt(3, 1).has_value());
+    CHECK_FALSE(source->offsetAt(0, 1).has_value());
+    CHECK_FALSE(source->offsetAt(1, 0).has_value());
+    CHECK(source->offsetAt(2, 3).has_value());
+}

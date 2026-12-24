@@ -3,6 +3,7 @@
 #include "common/SourceLocation.hpp"
 #include "semantic/Type.hpp"
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -23,6 +24,7 @@ struct Symbol {
     TypeRef type;
     Scope* scope = nullptr;
     SourceLocation location;
+    std::size_t visibleFrom = 0;
     std::optional<SourceLocation> prototypeLocation;
     bool isDefined = true;
     const Node* declaration = nullptr;
@@ -31,6 +33,7 @@ struct Symbol {
     bool isUsed = false;
 
     bool isGlobal() const;
+    bool isVisibleAt(std::size_t offset) const;
     bool isPrototypeOnly() const { return kind == SymbolKind::Function && !isDefined; }
 };
 

@@ -15,6 +15,9 @@ struct Options {
     bool showSymbols = false;
     bool check = false;
     bool json = false;
+    bool complete = false;
+    int cursorLine = 0;
+    int cursorColumn = 0;
     std::string htmlPath;
 };
 

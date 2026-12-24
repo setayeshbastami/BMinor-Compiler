@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -20,6 +21,7 @@ public:
     const std::string& text() const { return text_; }
     std::size_t lineCount() const { return lineStarts_.size(); }
     std::string_view lineText(int line) const;
+    std::optional<std::size_t> offsetAt(int line, int column) const;
 
 private:
     std::shared_ptr<const std::string> name_;

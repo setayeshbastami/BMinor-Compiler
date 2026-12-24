@@ -2,6 +2,8 @@
 
 #include "semantic/Scope.hpp"
 
+#include <algorithm>
+
 namespace bminor {
 
 std::string_view symbolKindName(SymbolKind kind) {
@@ -18,6 +20,13 @@ std::string_view symbolKindName(SymbolKind kind) {
 
 bool Symbol::isGlobal() const {
     return scope != nullptr && scope->kind == ScopeKind::Global;
+}
+
+bool Symbol::isVisibleAt(std::size_t offset) const {
+    if (kind == SymbolKind::Function && isGlobal()) {
+        return true;
+    }
+    return std::max(location.offset, visibleFrom) < offset;
 }
 
 }

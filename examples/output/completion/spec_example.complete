@@ -1,0 +1,6 @@
+cursor: examples/completion/sum.bminor:3:7
+context: statement
+prefix: 'res'
+
+Label   Kind      Detail
+result  Variable  integer

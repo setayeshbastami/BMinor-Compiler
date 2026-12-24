@@ -1,0 +1,16 @@
+{
+  "file": "examples/completion/report.bminor",
+  "line": 29,
+  "column": 17,
+  "context": "argument 2 of 'show'",
+  "prefix": "a",
+  "expected_type": "integer",
+  "items": [
+    {
+      "label": "average",
+      "kind": "Function",
+      "detail": "(array [] integer, integer) -> integer",
+      "matches_expected_type": true
+    }
+  ]
+}
