@@ -6,6 +6,7 @@
 #include "highlight/AnsiRenderer.hpp"
 #include "highlight/Highlighter.hpp"
 #include "highlight/HtmlRenderer.hpp"
+#include "intellisense/CompletionPrinter.hpp"
 #include "lexer/Lexer.hpp"
 #include "lexer/TokenPrinter.hpp"
 #include "parser/Parser.hpp"
@@ -15,6 +16,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -49,6 +51,19 @@ int main(int argc, char** argv) {
         return exitUsageError;
     }
 
+    SourceLocation cursor;
+    if (commandLine.options.complete) {
+        cursor.file = source->sharedName();
+        cursor.line = commandLine.options.cursorLine;
+        cursor.column = commandLine.options.cursorColumn;
+        std::optional<std::size_t> offset = source->offsetAt(cursor.line, cursor.column);
+        if (!offset) {
+            std::cerr << programName << ": position " << cursor.lineColumn() << " is outside the file\n";
+            return exitUsageError;
+        }
+        cursor.offset = *offset;
+    }
+
     DiagnosticEngine diagnostics;
     Lexer lexer(source, diagnostics);
     std::vector<Token> tokens = lexer.tokenize();
@@ -56,6 +71,16 @@ int main(int argc, char** argv) {
     Parser parser(tokens, diagnostics);
     std::unique_ptr<Program> program = parser.parseProgram();
     std::unique_ptr<SymbolTable> symbols = analyzeProgram(*program, diagnostics);
+
+    if (commandLine.options.complete) {
+        CompletionResult completion = completeAt(tokens, *symbols, cursor.offset);
+        if (commandLine.options.json) {
+            std::cout << completionJson(cursor, completion);
+        } else {
+            printCompletion(std::cout, cursor, completion);
+        }
+        return exitSuccess;
+    }
 
     if (commandLine.options.showTokens) {
         printTokenStream(std::cout, tokens);

@@ -1,6 +1,26 @@
 #include "driver/CommandLine.hpp"
 
+#include <algorithm>
+#include <cctype>
+
 namespace bminor {
+
+namespace {
+
+bool parseNumber(const std::string& text, int& number) {
+    bool digits = !text.empty() && text.size() <= 9 &&
+                  std::all_of(text.begin(), text.end(), [](unsigned char c) { return std::isdigit(c) != 0; });
+    number = digits ? std::stoi(text) : 0;
+    return number > 0;
+}
+
+bool parsePosition(const std::string& text, int& line, int& column) {
+    std::size_t colon = text.find(':');
+    return colon != std::string::npos && parseNumber(text.substr(0, colon), line) &&
+           parseNumber(text.substr(colon + 1), column);
+}
+
+}
 
 CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
     CommandLineResult result;
@@ -27,6 +47,13 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
             result.options.check = true;
         } else if (argument == "--json") {
             result.options.json = true;
+        } else if (argument == "--complete") {
+            Options& options = result.options;
+            options.complete = true;
+            if (i + 1 >= arguments.size() ||
+                !parsePosition(arguments[++i], options.cursorLine, options.cursorColumn)) {
+                return failWith("option '--complete' needs a line and a column such as 3:7");
+            }
         } else if (argument == "--html") {
             if (i + 1 >= arguments.size()) {
                 return failWith("option '--html' needs an output file name");
@@ -46,6 +73,9 @@ CommandLineResult parseCommandLine(const std::vector<std::string>& arguments) {
     const Options& options = result.options;
     bool printsText = options.showTokens || options.showAst || options.showTypedAst || options.showAnsi ||
                       options.htmlPath == "-";
+    if (options.complete && (printsText || options.showSymbols || options.check || !options.htmlPath.empty())) {
+        return failWith("option '--complete' can only be combined with '--json'");
+    }
     if (options.json && printsText) {
         return failWith("option '--json' cannot be combined with an option that prints text to standard output");
     }
@@ -66,6 +96,9 @@ std::string usageText(const std::string& programName) {
            "  --check           check the program and print every diagnostic and a summary line\n"
            "  --json            print the diagnostics as JSON on standard output\n"
            "                    with --symbols the JSON also holds the symbol table\n"
+           "  --complete <line:column>\n"
+           "                    print the names that fit at this position of an unfinished program\n"
+           "                    with --json the suggestions are printed as JSON\n"
            "  -h, --help        show this help message\n";
 }
 

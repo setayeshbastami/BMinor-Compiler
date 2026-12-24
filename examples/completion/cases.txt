@@ -1,0 +1,7 @@
+spec_example sum.bminor 3:7
+inner_scope report.bminor 10:25
+condition report.bminor 12:9
+first_argument report.bminor 26:10
+type_name report.bminor 27:11
+second_argument report.bminor 29:17
+global_level report.bminor 15:1

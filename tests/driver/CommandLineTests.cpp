@@ -124,3 +124,29 @@ TEST_CASE("command line", "json output cannot share standard output with text") 
     CHECK(parseCommandLine({"--check", "--ast", "prog.bminor"}).ok);
     CHECK(parseCommandLine({"--json", "--symbols", "prog.bminor"}).ok);
 }
+
+TEST_CASE("command line", "complete option takes a position") {
+    auto result = parseCommandLine({"--complete", "12:7", "prog.bminor"});
+    CHECK(result.ok);
+    CHECK(result.options.complete);
+    CHECK_EQ(result.options.cursorLine, 12);
+    CHECK_EQ(result.options.cursorColumn, 7);
+    CHECK_EQ(result.options.inputPath, "prog.bminor");
+    CHECK(parseCommandLine({"--complete", "12:7", "--json", "prog.bminor"}).ok);
+    CHECK_CONTAINS(bminor::usageText("bminor"), "--complete");
+}
+
+TEST_CASE("command line", "complete option rejects a wrong position") {
+    const std::string message = "option '--complete' needs a line and a column such as 3:7";
+    for (const char* position : {"", "7", "3:", ":7", "0:1", "3:x", "-1:2", "3:7:1", "99999999999:1"}) {
+        CHECK_EQ(parseCommandLine({"--complete", position, "prog.bminor"}).error, message);
+    }
+    CHECK_EQ(parseCommandLine({"prog.bminor", "--complete"}).error, message);
+}
+
+TEST_CASE("command line", "complete option is used alone or with json") {
+    const std::string message = "option '--complete' can only be combined with '--json'";
+    for (const char* option : {"--tokens", "--ast", "--typed-ast", "--symbols", "--ansi", "--check"}) {
+        CHECK_EQ(parseCommandLine({option, "--complete", "3:7", "prog.bminor"}).error, message);
+    }
+}

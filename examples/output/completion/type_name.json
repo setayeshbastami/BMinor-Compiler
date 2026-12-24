@@ -1,0 +1,46 @@
+{
+  "file": "examples/completion/report.bminor",
+  "line": 27,
+  "column": 11,
+  "context": "type",
+  "prefix": "",
+  "expected_type": null,
+  "items": [
+    {
+      "label": "integer",
+      "kind": "Type",
+      "detail": "simple type",
+      "matches_expected_type": false
+    },
+    {
+      "label": "boolean",
+      "kind": "Type",
+      "detail": "simple type",
+      "matches_expected_type": false
+    },
+    {
+      "label": "char",
+      "kind": "Type",
+      "detail": "simple type",
+      "matches_expected_type": false
+    },
+    {
+      "label": "string",
+      "kind": "Type",
+      "detail": "simple type",
+      "matches_expected_type": false
+    },
+    {
+      "label": "array",
+      "kind": "Type",
+      "detail": "array type",
+      "matches_expected_type": false
+    },
+    {
+      "label": "function",
+      "kind": "Type",
+      "detail": "function type",
+      "matches_expected_type": false
+    }
+  ]
+}

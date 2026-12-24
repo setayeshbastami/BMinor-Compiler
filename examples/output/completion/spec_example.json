@@ -1,0 +1,16 @@
+{
+  "file": "examples/completion/sum.bminor",
+  "line": 3,
+  "column": 7,
+  "context": "statement",
+  "prefix": "res",
+  "expected_type": null,
+  "items": [
+    {
+      "label": "result",
+      "kind": "Variable",
+      "detail": "integer",
+      "matches_expected_type": false
+    }
+  ]
+}
