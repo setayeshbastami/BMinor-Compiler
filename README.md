@@ -4,7 +4,19 @@ This repository holds my course project for the Principles of Compiler Design co
 
 Phase 1 is complete. It has a hand written lexer and a recursive descent parser with panic mode error recovery and an abstract syntax tree where every node has a location and a type field. On top of the tree there is a syntax highlighter that tells function names apart from variables and writes colored output for the terminal and as a standalone HTML page.
 
-Phase 2 adds semantic analysis and IntelliSense and is in progress. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The symbol table and both passes of name resolution and the usage checks and the type checker and code completion are done.
+Phase 2 is complete too. It adds semantic analysis and IntelliSense on top of the tree of phase 1. Diagnostics now have a severity and a phase and a stable code and can be printed as JSON. The next table shows where each part of phase 2 is.
+
+| part of phase 2 | option | code |
+|---|---|---|
+| symbol table and scopes | `--symbols` | src/semantic/SymbolTable and src/semantic/Scope |
+| name resolution in two passes | `--symbols` and `--check` | src/semantic/DeclarationScanner and src/semantic/NameResolver |
+| type checking | `--typed-ast` and `--check` | src/semantic/TypeChecker |
+| usage warnings and infos | `--check` | src/semantic/UsageChecker |
+| code completion | `--complete` | src/intellisense/CompletionContext and src/intellisense/Completion |
+| symbol information | `--hover` | src/intellisense/Hover |
+| diagnostics | `--check` and `--json` | src/common/Diagnostics |
+
+Every run does the same steps in the same order. The lexer makes the tokens and the parser makes the tree. Then the declaration scan and the name resolution fill the symbol table and the type checker writes the types into the tree and the usage checker looks for variables that are read too early or never. Only after that the chosen output is printed so every option sees the same table and the same types.
 
 ## Requirements
 
@@ -39,13 +51,14 @@ The program reads one B-Minor source file and the options choose what it prints.
 | `--check` | every diagnostic on standard output and a summary line at the end |
 | `--json` | every diagnostic and the summary as JSON on standard output |
 | `--complete <line:column>` | the names that fit at this position of an unfinished program |
+| `--hover <line:column>` | the kind and type and declaration of the name at this position |
 | `-h` or `--help` | the list of options |
 
 The `--json` option cannot be used together with `--tokens` or `--ast` or `--typed-ast` or `--ansi` or `--html -` because those also print to standard output and the result would not be valid JSON. Together with `--symbols` it writes the symbol table and the diagnostics in one JSON object.
 
 | exit status | meaning |
 |---|---|
-| 0 | the file has no errors even if it has warnings or infos or a completion was printed |
+| 0 | the file has no errors even if it has warnings or infos or the option was `--complete` or `--hover` |
 | 1 | the file has at least one error |
 | 2 | the command line is wrong or a file cannot be read or written or the position is outside the file |
 
@@ -342,6 +355,35 @@ The third step filters and sorts. Only names that start with the prefix stay. Wh
 
 The program does not have to be complete. The parser recovers from the unfinished statement as in phase 1 and the scopes around it are still built. The errors of the unfinished file are not printed with this option and the exit status is 0. With `--json` every item also has the field `matches_expected_type`.
 
+## Symbol information
+
+The option `--hover` takes a line and a column and prints what the symbol table knows about the name at that position. The position can be anywhere inside the name or right after it. This is what an editor shows when the mouse stays on a name.
+
+```bash
+./build/bminor --hover 15:21 examples/valid/scopes.bminor
+```
+
+```
+cursor: examples/valid/scopes.bminor:15:21
+
+name: report
+kind: function
+type: (integer) -> void
+signature: report: function void (value: integer)
+scope: Global Scope
+declared at: examples/valid/scopes.bminor:22:1
+prototype at: examples/valid/scopes.bminor:3:1
+```
+
+The name is not searched again in the table. The name resolution already linked every use and every declaration in the tree to its symbol so hover finds the node at the position and follows that link. This is why the answer is always the declaration that the name really refers to even when the same name exists in several scopes. In the sample above `square` is the function in line 10 and the local variable in line 15.
+
+```bash
+./build/bminor --hover 10:12 examples/valid/scopes.bminor
+./build/bminor --hover 15:28 examples/valid/scopes.bminor
+```
+
+A name without a symbol says so. This happens for a name that is not declared and for a second declaration that was reported as an error and for the parameters of a prototype because they belong to no scope. With `--json` the symbol has the same fields as in the output of `--symbols --json` and it is null when there is nothing to show. The errors of the file are not printed with this option and the exit status is 0.
+
 ## Syntax highlighting
 
 The highlighter colors the source by the role of each token. Keywords and type names and literals and operators and comments get their color from the lexer. Identifiers get their color from the AST so a function name is yellow where it is declared and where it is used while a variable keeps the default color of the terminal. Names are looked up through the scopes of the program so a parameter or a local variable that has the same name as a function is still shown as a variable. Tokens with a lexical or syntax error are red and underlined. This command prints the highlighted source in the terminal.
@@ -362,7 +404,7 @@ The page is written to the build folder here so it stays out of version control.
 
 ## Sample programs and outputs
 
-The examples folder has three groups of sample programs. The files in examples/valid are correct B-Minor programs that together use every part of the language. The files in examples/invalid have lexical and syntax and semantic errors on purpose so they show the error messages and the recovery of the lexer and the parser and the checks of the analysis. The files in examples/completion are unfinished programs and cases.txt there lists the cursor positions that are tested.
+The examples folder has three groups of sample programs. The files in examples/valid are correct B-Minor programs that together use every part of the language. The files in examples/invalid have lexical and syntax and semantic errors on purpose so they show the error messages and the recovery of the lexer and the parser and the checks of the analysis. The files in examples/completion are unfinished programs and cases.txt there lists the cursor positions that are tested. The file examples/hover/cases.txt does the same for hover and uses the programs of the other folders.
 
 | file | what it shows |
 |---|---|
@@ -381,7 +423,7 @@ The examples folder has three groups of sample programs. The files in examples/v
 | invalid/undefined_names.bminor | names that are not declared and a global used above its declaration and a local used outside its block |
 | invalid/type_errors.bminor | every kind of type error in one file |
 
-The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file and the tree with types in a typed file and the symbol table in a symbols file. The highlighted source is in an ansi file and in an html file. The folder examples/output/completion has the suggestions for every position in cases.txt. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
+The folder examples/output holds the output of the compiler for every sample. For each program there is the token stream in a tokens file and the error messages with the exit status in an errors file and the tree in an ast file and the tree with types in a typed file and the symbol table in a symbols file. The highlighted source is in an ansi file and in an html file. The folder examples/output/completion has the suggestions for every position in cases.txt and examples/output/hover has the symbol information in the same way. The output of `--check` is in a check file and the output of `--json` is in a json file. The ansi files can be shown with cat in a terminal and the html files can be opened in a browser.
 
 ```bash
 cat examples/output/valid/scopes.ansi
@@ -438,6 +480,7 @@ The spec and the book do not settle every detail. Where they are silent we follo
 | use before initialization | the check follows the order of the source and not the paths of the program so a value that is given in only one branch of an if is accepted |
 | missing return | a function that can reach its end without a return is accepted because the paths of the program are not followed |
 | completion after a mistake | a local whose own declaration has a syntax error is not offered because the parser drops that declaration |
+| hover after a mistake | a name inside a statement with a syntax error has no symbol because the parser drops that statement |
 | values | only types are checked so an index outside the array or a division by zero is not found |
 
 ## Documentation
@@ -459,7 +502,7 @@ The Persian document explains the requirements of the project and my own assumpt
 | src/parser | the recursive descent parser and its error recovery |
 | src/ast | the tree nodes and the visitors and the tree printer |
 | src/semantic | the types and the symbol table and the passes of the analysis and the type checker |
-| src/intellisense | the completion context and the completion engine and its output |
+| src/intellisense | the completion context and the completion engine and hover and their output |
 | src/highlight | token roles and the ANSI and HTML renderers |
 | src/driver | the command line and the main function |
 | tests | the test framework and the unit tests and the golden script |
@@ -480,9 +523,9 @@ The test program can also run a subset of the tests. Each argument is matched ag
 ./build/bminor_tests lexer
 ```
 
-The unit tests also include a robustness suite. It builds hundreds of random token sequences and random byte strings and correct programs with random edits from fixed seeds. For each input it checks that nothing crashes and that the tokens cover the source and that both highlighted outputs give back the exact source text.
+The unit tests also include a robustness suite. It builds hundreds of random token sequences and random byte strings and correct programs with random edits from fixed seeds. For each input it checks that nothing crashes and that the tokens cover the source and that both highlighted outputs give back the exact source text. It also runs the whole analysis and completion and hover on every input and checks that completion offers only visible names and that hover shows a symbol with the same name.
 
-The golden test runs the compiler on every sample program and compares each output with the saved file in examples/output. It also checks that valid samples exit with status 0 and invalid samples exit with status 1. The completion positions in examples/completion/cases.txt are checked in the same run.
+The golden test runs the compiler on every sample program and compares each output with the saved file in examples/output. It also checks that valid samples exit with status 0 and invalid samples exit with status 1. The positions in examples/completion/cases.txt and examples/hover/cases.txt are checked in the same run.
 
 ```bash
 make golden
