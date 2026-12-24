@@ -46,6 +46,24 @@ std::string_view SourceFile::lineText(int line) const {
     return std::string_view(text_).substr(begin, end - begin);
 }
 
+std::optional<std::size_t> SourceFile::offsetAt(int line, int column) const {
+    if (line < 1 || static_cast<std::size_t>(line) > lineStarts_.size() || column < 1) {
+        return std::nullopt;
+    }
+    std::string_view text = lineText(line);
+    std::size_t index = 0;
+    for (int current = 1; current < column; ++current) {
+        if (index >= text.size()) {
+            return std::nullopt;
+        }
+        ++index;
+        while (index < text.size() && isUtf8Continuation(static_cast<unsigned char>(text[index]))) {
+            ++index;
+        }
+    }
+    return lineStarts_[static_cast<std::size_t>(line) - 1] + index;
+}
+
 bool isUtf8Continuation(unsigned char byte) {
     return (byte & 0xC0u) == 0x80u;
 }

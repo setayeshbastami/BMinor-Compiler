@@ -354,3 +354,33 @@ TEST_CASE("name resolution", "names inside array sizes and branches and loops ar
                                                             "4:9 undefined-symbol 'k' is not declared",
                                                             "4:32 undefined-symbol 'm' is not declared"}));
 }
+
+TEST_CASE("name resolution", "a local is not visible inside its own initializer") {
+    std::string text = "x: integer = 1;\n"
+                       "main: function void () = {\n"
+                       "    x: boolean = x > 0;\n"
+                       "    print x;\n"
+                       "}\n";
+    auto resolved = resolve(text);
+    auto typeAt = [&](std::size_t offset) {
+        for (const Symbol* symbol : resolved.table->visibleAt(offset)) {
+            if (symbol->name == "x") {
+                return typeName(*symbol->type);
+            }
+        }
+        return std::string("none");
+    };
+    CHECK_EQ(typeAt(text.find("x > 0") + 1), "integer");
+    CHECK_EQ(typeAt(text.find("print x")), "boolean");
+}
+
+TEST_CASE("name resolution", "a local prototype is visible only below its line") {
+    std::string text = "main: function void () = {\n"
+                       "    print 1;\n"
+                       "    helper: function integer ();\n"
+                       "    print 2;\n"
+                       "}\n";
+    auto resolved = resolve(text);
+    CHECK_EQ(resolved.table->visibleAt(text.find("print 1")).size(), std::size_t{1});
+    CHECK_EQ(resolved.table->visibleAt(text.find("print 2")).size(), std::size_t{2});
+}

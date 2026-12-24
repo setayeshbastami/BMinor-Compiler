@@ -77,7 +77,7 @@ std::vector<const Symbol*> SymbolTable::visibleAt(std::size_t offset) const {
             if (seen.count(symbol->name) > 0) {
                 continue;
             }
-            if (symbol->kind == SymbolKind::Function || symbol->location.offset < offset) {
+            if (symbol->isVisibleAt(offset)) {
                 visible.push_back(symbol.get());
                 seen.insert(symbol->name);
             }
