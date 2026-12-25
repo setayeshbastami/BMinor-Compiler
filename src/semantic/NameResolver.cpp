@@ -124,9 +124,8 @@ void NameResolver::visitVarDecl(VarDecl& node) {
     symbol.location = node.location;
     symbol.declaration = &node;
     symbol.isInitialized = node.initializer != nullptr;
-    if (node.initializer) {
-        symbol.visibleFrom = node.initializer->location.offset + node.initializer->length;
-    }
+    symbol.visibleFrom =
+        node.initializer ? node.initializer->location.offset + node.initializer->length : node.recoveredAt;
     declare(std::move(symbol), node);
 }
 

@@ -283,7 +283,7 @@ The type checker runs after the names are resolved. It walks the tree from the l
 
 The checker also looks at the statements and the declarations. The condition of if and for has to be boolean. A return has to give a value of the return type of its function. A variable cannot be void and an array variable needs a size. A brace list is checked element by element against the type of the array even when the lists are nested.
 
-A wrong expression gets a special error type. Any check that meets the error type stays silent so one mistake gives one message and the checker still goes on to the rest of the file. A name that could not be resolved also has the error type for the same reason. When the parameter list of a function has a syntax error its calls are not checked because the parser may have lost some parameters.
+A wrong expression gets a special error type. Any check that meets the error type stays silent so one mistake gives one message and the checker still goes on to the rest of the file. A name that could not be resolved also has the error type for the same reason. When the header of a function has a syntax error its calls are not checked because the parser may have lost some types. A variable or parameter whose own declaration has a syntax error stays in the table so its later uses do not cause more errors.
 
 ```bash
 ./build/bminor --check examples/invalid/type_errors.bminor
@@ -479,8 +479,7 @@ The spec and the book do not settle every detail. Where they are silent we follo
 |---|---|
 | use before initialization | the check follows the order of the source and not the paths of the program so a value that is given in only one branch of an if is accepted |
 | missing return | a function that can reach its end without a return is accepted because the paths of the program are not followed |
-| completion after a mistake | a local whose own declaration has a syntax error is not offered because the parser drops that declaration |
-| hover after a mistake | a name inside a statement with a syntax error has no symbol because the parser drops that statement |
+| names after a mistake | a declaration without its `:` is dropped so its name is not known later and a name inside a broken statement has no symbol for hover |
 | values | only types are checked so an index outside the array or a division by zero is not found |
 
 ## Documentation

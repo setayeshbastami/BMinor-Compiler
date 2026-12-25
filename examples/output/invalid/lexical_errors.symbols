@@ -1,5 +1,6 @@
 Global Scope
   [var]       'price'  : integer  defined at 1:1  initialized, unused
+  [var]       'mask'   : boolean  defined at 2:1  uninitialized, unused
   [var]       'big'    : integer  defined at 3:1  initialized, unused
   [var]       'empty'  : char     defined at 4:1  initialized, unused
   [var]       'pair'   : char     defined at 5:1  initialized, unused

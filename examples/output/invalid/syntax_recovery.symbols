@@ -1,5 +1,6 @@
 Global Scope
   [var]       'count' : integer                                 defined at 1:1   initialized, unused
+  [var]       'limit' : integer                                 defined at 2:1   uninitialized, unused
   [function]  'sum'   : (array [] integer, integer) -> integer  defined at 4:1
   [var]       'flag'  : boolean                                 defined at 14:1  initialized, unused
   Function Scope [sum]

@@ -64,7 +64,8 @@ void DeclarationScanner::scanFunction(const FuncDecl& function) {
     }
 
     table_.link(function, *existing);
-    if (!sameType(*existing->type, *type)) {
+    bool comparable = !function.hasBrokenHeader && !existing->hasBrokenHeader();
+    if (comparable && !sameType(*existing->type, *type)) {
         report(function, "conflicting-declaration",
                "function '" + function.name + "' is declared here as " + typeName(*type) + " but as " +
                    typeName(*existing->type) + " at " + existing->location.lineColumn());
@@ -77,6 +78,7 @@ void DeclarationScanner::scanFunction(const FuncDecl& function) {
     }
     if (hasBody) {
         existing->isDefined = true;
+        existing->type = type;
         existing->location = function.location;
         existing->declaration = &function;
     } else if (!existing->prototypeLocation) {
