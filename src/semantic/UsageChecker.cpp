@@ -37,7 +37,8 @@ void UsageChecker::reportUnused(const Scope& scope) {
 
 void UsageChecker::markAssigned(Expr* target) {
     if (auto* name = dynamic_cast<Identifier*>(target)) {
-        if (Symbol* symbol = table_.symbolFor(*name)) {
+        Symbol* symbol = table_.symbolFor(*name);
+        if (symbol != nullptr && readTooEarly_.count(symbol) == 0) {
             symbol->isInitialized = true;
         }
         return;
@@ -93,8 +94,8 @@ void UsageChecker::visitIf(IfStmt& node) {
 void UsageChecker::visitFor(ForStmt& node) {
     walk(node.init.get());
     walk(node.condition.get());
-    walk(node.step.get());
     walk(node.body.get());
+    walk(node.step.get());
 }
 
 void UsageChecker::visitPrint(PrintStmt& node) {
@@ -113,7 +114,8 @@ void UsageChecker::visitIdentifier(Identifier& node) {
         return;
     }
     symbol->isUsed = true;
-    if (report_ && needsValueBeforeRead(*symbol) && !symbol->isInitialized && warned_.insert(symbol).second) {
+    bool tooEarly = needsValueBeforeRead(*symbol) && !symbol->isInitialized;
+    if (tooEarly && readTooEarly_.insert(symbol).second && report_) {
         diagnostics_.report(DiagnosticKind::SemanticWarning, "uninitialized-variable", node.location, node.name.size(),
                             "'" + node.name + "' is read before it is given a value");
     }

@@ -46,3 +46,26 @@ TEST_CASE("analyzer", "a correct program has no diagnostics") {
                      "main: function integer () = { return twice(21); }\n"),
              std::vector<std::string>{});
 }
+
+TEST_CASE("analyzer", "a broken declaration gives one message and its name stays known") {
+    for (const char* text :
+         {"main: function integer () = {\n    x: integer = ;\n    x = 1;\n    return x;\n}\n",
+          "main: function integer () = {\n    x: array [3 integer;\n    x[0] = 1;\n    return x[0];\n}\n",
+          "x: integer = ;\nmain: function integer () = { return x + 1; }\n",
+          "main: function integer () = {\n    n: integer = 1;\n    x: boolean = n & 1;\n    if (x) { return n; }\n"
+          "    return 0;\n}\n",
+          "x: foo;\nmain: function integer () = { return x; }\n",
+          "f: function integer (a: , b: integer) = { return a + b; }\nmain: function integer () = { return f(1); }\n",
+          "f: function foo (a: integer) = { return a; }\nmain: function integer () = { return f(1); }\n",
+          "f: function integer (a: integer);\nf: function integer (a: ) = { return a; }\n",
+          "f: function integer (a: );\nf: function integer (a: integer) = { return a; }\n"}) {
+        auto result = bmtest::parseText(text);
+        analyzeProgram(*result.program, result.diagnostics);
+        CHECK_EQ(result.diagnostics.count(), std::size_t{1});
+    }
+}
+
+TEST_CASE("analyzer", "a variable with a broken value still has its type") {
+    CHECK_EQ(codesOf("main: function integer () = {\n    x: integer = ;\n    x = \"a\";\n    return x;\n}\n"),
+             (std::vector<std::string>{"unexpected-token", "assignment-type-mismatch"}));
+}

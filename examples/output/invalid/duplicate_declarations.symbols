@@ -5,6 +5,7 @@ Global Scope
   [function]  'total'  : () -> integer                  prototype at 19:1
   [function]  'main'   : () -> integer                  defined at 22:1
   [function]  'sum'    : (integer, integer) -> integer  defined at 26:1
+  [function]  'report' : () -> void                     defined at 30:1
   Function Scope [square]
     [param]     'n' : integer  defined at 7:27  initialized, used
     -- References resolved in Pass 2 --
@@ -30,3 +31,7 @@ Global Scope
     -- References resolved in Pass 2 --
     use  'a' at 27:12  -> resolves to [param] defined at 26:24
     use  'b' at 27:16  -> resolves to [param] defined at 26:36
+  Function Scope [report]
+    [function]  'square' : (integer) -> boolean  prototype at 31:5
+    -- References resolved in Pass 2 --
+    call 'square' at 32:11  -> resolves to [function] prototype at 31:5

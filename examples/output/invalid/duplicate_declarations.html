@@ -129,10 +129,10 @@ h2 {
 <body>
 <header>
 <h1>examples/invalid/duplicate_declarations.bminor</h1>
-<div class="summary bad">4 semantic errors</div>
+<div class="summary bad">5 semantic errors</div>
 </header>
 <div class="listing">
-<pre class="lines" aria-hidden="true"><code><span id="L1">1</span><span id="L2">2</span><span id="L3">3</span><span id="L4">4</span><span id="L5">5</span><span id="L6">6</span><span id="L7">7</span><span id="L8">8</span><span id="L9">9</span><span id="L10">10</span><span id="L11">11</span><span id="L12">12</span><span id="L13">13</span><span id="L14">14</span><span id="L15">15</span><span id="L16">16</span><span id="L17">17</span><span id="L18">18</span><span id="L19">19</span><span id="L20">20</span><span id="L21">21</span><span id="L22">22</span><span id="L23">23</span><span id="L24">24</span><span id="L25">25</span><span id="L26">26</span><span id="L27">27</span><span id="L28">28</span></code></pre>
+<pre class="lines" aria-hidden="true"><code><span id="L1">1</span><span id="L2">2</span><span id="L3">3</span><span id="L4">4</span><span id="L5">5</span><span id="L6">6</span><span id="L7">7</span><span id="L8">8</span><span id="L9">9</span><span id="L10">10</span><span id="L11">11</span><span id="L12">12</span><span id="L13">13</span><span id="L14">14</span><span id="L15">15</span><span id="L16">16</span><span id="L17">17</span><span id="L18">18</span><span id="L19">19</span><span id="L20">20</span><span id="L21">21</span><span id="L22">22</span><span id="L23">23</span><span id="L24">24</span><span id="L25">25</span><span id="L26">26</span><span id="L27">27</span><span id="L28">28</span><span id="L29">29</span><span id="L30">30</span><span id="L31">31</span><span id="L32">32</span><span id="L33">33</span></code></pre>
 <pre class="code"><code><span class="cmt">/* every global name is collected before the bodies
    so the errors below are found before any function is checked */</span>
 <span class="var">limit</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit int">10</span><span class="punc">;</span>
@@ -161,6 +161,11 @@ h2 {
 <span class="fn">sum</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">integer</span> <span class="punc">(</span><span class="var">a</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">,</span> <span class="var">b</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
     <span class="kw">return</span> <span class="var">a</span> <span class="op">+</span> <span class="var">b</span><span class="punc">;</span>
 <span class="punc">}</span>
+
+<span class="fn">report</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">void</span> <span class="punc">(</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span>
+    <span class="fn err" title="semantic error: function &#39;square&#39; is declared here as (integer) -&gt; boolean but as (integer) -&gt; integer at 7:1">square</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">boolean</span> <span class="punc">(</span><span class="var">n</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">)</span><span class="punc">;</span>
+    <span class="kw">print</span> <span class="fn">square</span><span class="punc">(</span><span class="lit int">3</span><span class="punc">)</span><span class="punc">;</span>
+<span class="punc">}</span>
 </code></pre>
 </div>
 <section class="diagnostics">
@@ -170,6 +175,7 @@ h2 {
 <li><a href="#L10">10:1</a> semantic error: function &#39;square&#39; is already defined at 7:1</li>
 <li><a href="#L15">15:1</a> semantic error: function &#39;cube&#39; is declared here as (integer) -&gt; boolean but as (integer) -&gt; integer at 14:1</li>
 <li><a href="#L20">20:1</a> semantic error: &#39;total&#39; is already declared as a function at 19:1</li>
+<li><a href="#L31">31:5</a> semantic error: function &#39;square&#39; is declared here as (integer) -&gt; boolean but as (integer) -&gt; integer at 7:1</li>
 </ol>
 </section>
 <section class="legend">

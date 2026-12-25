@@ -26,3 +26,8 @@ main: function integer () = {
 sum: function integer (a: integer, b: integer) = {
     return a + b;
 }
+
+report: function void () = {
+    square: function boolean (n: integer);
+    print square(3);
+}

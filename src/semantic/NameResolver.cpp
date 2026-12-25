@@ -32,7 +32,7 @@ Symbol* NameResolver::declare(Symbol symbol, const Node& declaration) {
                                 existing->location.lineColumn());
         return nullptr;
     }
-    warnIfShadowing(symbol);
+    compareWithOuter(symbol);
     Symbol& bound = table_.bind(std::move(symbol));
     table_.link(declaration, bound);
     return &bound;
@@ -45,13 +45,22 @@ std::string NameResolver::describe(const Symbol& symbol) {
     return std::string(symbolKindName(symbol.kind));
 }
 
-void NameResolver::warnIfShadowing(const Symbol& symbol) {
+void NameResolver::compareWithOuter(const Symbol& symbol) {
     const Symbol* outer = table_.lookup(symbol.name);
     if (outer == nullptr) {
         return;
     }
     bool visible = outer->kind == SymbolKind::Function || outer->location.offset < symbol.location.offset;
     if (!visible) {
+        return;
+    }
+    bool bothFunctions = outer->kind == SymbolKind::Function && symbol.kind == SymbolKind::Function;
+    bool comparable = bothFunctions && !outer->hasBrokenHeader() && !symbol.hasBrokenHeader();
+    if (comparable && !sameType(*outer->type, *symbol.type)) {
+        diagnostics_.report(DiagnosticKind::SemanticError, "conflicting-declaration", symbol.location,
+                            symbol.name.size(),
+                            "function '" + symbol.name + "' is declared here as " + typeName(*symbol.type) +
+                                " but as " + typeName(*outer->type) + " at " + outer->location.lineColumn());
         return;
     }
     diagnostics_.report(DiagnosticKind::SemanticWarning, "shadowed-symbol", symbol.location, symbol.name.size(),
@@ -75,6 +84,7 @@ void NameResolver::resolveUse(Identifier& use, bool isCall) {
     bool declaredLater = symbol->kind == SymbolKind::Variable && symbol->isGlobal() &&
                          symbol->location.offset > use.location.offset;
     if (declaredLater) {
+        symbol->isUsed = true;
         reportOnce(use, "'" + use.name + "' is used before its declaration at " + symbol->location.lineColumn());
         return;
     }
@@ -124,9 +134,8 @@ void NameResolver::visitVarDecl(VarDecl& node) {
     symbol.location = node.location;
     symbol.declaration = &node;
     symbol.isInitialized = node.initializer != nullptr;
-    if (node.initializer) {
-        symbol.visibleFrom = node.initializer->location.offset + node.initializer->length;
-    }
+    symbol.visibleFrom =
+        node.initializer ? node.initializer->location.offset + node.initializer->length : node.recoveredAt;
     declare(std::move(symbol), node);
 }
 

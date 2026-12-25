@@ -34,6 +34,7 @@ struct Symbol {
 
     bool isGlobal() const;
     bool isVisibleAt(std::size_t offset) const;
+    bool hasBrokenHeader() const;
     bool isPrototypeOnly() const { return kind == SymbolKind::Function && !isDefined; }
 };
 

@@ -172,6 +172,42 @@ void Parser::recoverInsideHeader(std::size_t semicolonsAllowed) {
     }
 }
 
+void Parser::recoverVariable(VarDecl& variable, bool topLevel) {
+    variable.initializer = nullptr;
+    if (topLevel) {
+        synchronizeDeclaration();
+    } else {
+        synchronizeStatement();
+    }
+    const Token& previous = tokens_[position_ - 1];
+    variable.recoveredAt = previous.is(TokenKind::Semicolon) ? previous.location.offset : current().location.offset - 1;
+}
+
+void Parser::recoverReturnType(FuncDecl& function) {
+    function.hasBrokenHeader = true;
+    while (check(TokenKind::Identifier) || check(TokenKind::RightBracket) || isTypeKeyword(current().kind)) {
+        if (atDeclarationStart()) {
+            return;
+        }
+        skipToken();
+    }
+}
+
+void Parser::keepParameterNames(FuncDecl& function, std::size_t headerStart) {
+    std::size_t known = function.params.size();
+    for (std::size_t i = headerStart; i + 1 < position_; ++i) {
+        const Token& next = tokens_[i + 1];
+        if (!tokens_[i].is(TokenKind::Identifier) || !(next.is(TokenKind::Colon) || isTypeKeyword(next.kind))) {
+            continue;
+        }
+        if (known > 0) {
+            --known;
+        } else {
+            function.params.push_back(std::make_unique<Param>(tokens_[i].location, tokens_[i].lexeme));
+        }
+    }
+}
+
 bool Parser::atDeclarationBoundary() const {
     if (!atDeclarationStart()) {
         return false;
@@ -274,14 +310,19 @@ DeclPtr Parser::parseDeclaration(bool topLevel) {
     if (check(TokenKind::KwFunction)) {
         return parseFunctionRest(nameToken, topLevel);
     }
-    return parseVariableRest(nameToken);
+    return parseVariableRest(nameToken, topLevel);
 }
 
 std::unique_ptr<FuncDecl> Parser::parseFunctionRest(const Token& nameToken, bool topLevel) {
     advance();
     auto function = std::make_unique<FuncDecl>(nameToken.location, nameToken.lexeme);
-    function->returnType = parseType();
+    try {
+        function->returnType = parseType();
+    } catch (const ParseFailure&) {
+        recoverReturnType(*function);
+    }
     expect(TokenKind::LeftParen, "after the return type");
+    std::size_t headerStart = position_;
     try {
         if (!check(TokenKind::RightParen)) {
             function->params.push_back(parseParam());
@@ -293,6 +334,7 @@ std::unique_ptr<FuncDecl> Parser::parseFunctionRest(const Token& nameToken, bool
     } catch (const ParseFailure&) {
         function->hasBrokenHeader = true;
         recoverInsideHeader(0);
+        keepParameterNames(*function, headerStart);
     }
 
     if (check(TokenKind::Assign)) {
@@ -310,13 +352,17 @@ std::unique_ptr<FuncDecl> Parser::parseFunctionRest(const Token& nameToken, bool
     return function;
 }
 
-std::unique_ptr<VarDecl> Parser::parseVariableRest(const Token& nameToken) {
+std::unique_ptr<VarDecl> Parser::parseVariableRest(const Token& nameToken, bool topLevel) {
     auto variable = std::make_unique<VarDecl>(nameToken.location, nameToken.lexeme);
-    variable->declaredType = parseType();
-    if (accept(TokenKind::Assign)) {
-        variable->initializer = parseInitializer();
+    try {
+        variable->declaredType = parseType();
+        if (accept(TokenKind::Assign)) {
+            variable->initializer = parseInitializer();
+        }
+        expect(TokenKind::Semicolon, "after the variable declaration");
+    } catch (const ParseFailure&) {
+        recoverVariable(*variable, topLevel);
     }
-    expect(TokenKind::Semicolon, "after the variable declaration");
     return variable;
 }
 

@@ -116,3 +116,9 @@ TEST_CASE("hover", "the signature has the names of the parameters") {
     CHECK_EQ(signature("f: function void (old: integer);\n|f: function void (new: integer) = { }\n"),
              "f: function void (new: integer)");
 }
+
+TEST_CASE("hover", "a variable with a broken value") {
+    CHECK_EQ(hover("f: function void () = {\nx: integer = ;\nprint |x;\n}\n"), "variable x integer 2:1");
+    CHECK_EQ(signature("f: function integer (a: integer);\n|f: function integer (a: , b: char) = { }\n"),
+             "f: function integer (a: <error>, b: <error>)");
+}

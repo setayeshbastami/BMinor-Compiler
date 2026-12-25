@@ -116,3 +116,10 @@ TEST_CASE("completion", "unfinished code around the cursor") {
     CHECK_EQ(labels(inMain("total: integer = 1;\nshow(names[0], tot|\nflag = false;\n}\n")), "total*");
     CHECK_EQ(labels(inMain("broken: integer = ;\ntotal: integer = 1;\ntot|\n}\n")), "total");
 }
+
+TEST_CASE("completion", "a variable with a broken value is offered only below its declaration") {
+    CHECK_EQ(labels(inMain("other: integer = ;\noth|\n}\n")), "other");
+    CHECK_EQ(labels(inMain("other: integer = ;|\n}\n")), "other count flag names show size main");
+    CHECK_EQ(labels(inMain("other: integer = |\n}\n")), "count* size* main* flag names show");
+    CHECK_EQ(labels(inMain("other: integer = |\nprint 1;\n}\n")), "count* size* main* flag names show");
+}

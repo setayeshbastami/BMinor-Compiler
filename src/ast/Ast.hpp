@@ -319,6 +319,7 @@ public:
 
     TypePtr declaredType;
     ExprPtr initializer;
+    std::size_t recoveredAt = 0;
 };
 
 class FuncDecl final : public Decl {

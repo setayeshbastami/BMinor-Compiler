@@ -447,8 +447,7 @@ void TypeChecker::visitCall(CallExpr& node) {
     }
     node.callee->type = symbol->type;
     node.type = symbol->type->returnType->isArray() ? errorType() : symbol->type->returnType;
-    const auto* declaration = dynamic_cast<const FuncDecl*>(symbol->declaration);
-    if (declaration == nullptr || !declaration->hasBrokenHeader) {
+    if (!symbol->hasBrokenHeader()) {
         checkArguments(node, *symbol->type);
     }
 }

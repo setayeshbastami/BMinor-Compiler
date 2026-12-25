@@ -384,3 +384,27 @@ TEST_CASE("name resolution", "a local prototype is visible only below its line")
     CHECK_EQ(resolved.table->visibleAt(text.find("print 1")).size(), std::size_t{1});
     CHECK_EQ(resolved.table->visibleAt(text.find("print 2")).size(), std::size_t{2});
 }
+
+TEST_CASE("name resolution", "a local prototype must match the function it names") {
+    const std::string definition = "g: function boolean (n: integer) = { return n > 0; }\n";
+    auto wrong = resolve("main: function void () = {\n    g: function integer (n: string);\n}\n" + definition);
+    CHECK_EQ(wrong.messages(),
+             std::vector<std::string>{"2:5 conflicting-declaration function 'g' is declared here as "
+                                      "(string) -> integer but as (integer) -> boolean at 4:1"});
+    auto right = resolve("main: function void () = {\n    g: function boolean (n: integer);\n}\n" + definition);
+    CHECK_EQ(right.messages(),
+             std::vector<std::string>{"2:5 shadowed-symbol 'g' hides the function declared at 4:1"});
+    auto variable = resolve("g: integer = 1;\nmain: function void () = {\n    g: function boolean ();\n}\n");
+    CHECK_EQ(variable.messages(),
+             std::vector<std::string>{"3:5 shadowed-symbol 'g' hides the global variable declared at 1:1"});
+}
+
+TEST_CASE("name resolution", "a local prototype is compared with a prototype of an outer block too") {
+    auto resolved = resolve("main: function void () = {\n"
+                            "    g: function integer ();\n"
+                            "    { g: function char (); }\n"
+                            "}\n");
+    CHECK_EQ(resolved.messages(),
+             std::vector<std::string>{"3:7 conflicting-declaration function 'g' is declared here as () -> char "
+                                      "but as () -> integer at 2:5"});
+}

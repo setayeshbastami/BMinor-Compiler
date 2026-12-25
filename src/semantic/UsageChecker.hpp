@@ -42,7 +42,7 @@ private:
 
     SymbolTable& table_;
     DiagnosticEngine& diagnostics_;
-    std::unordered_set<const Symbol*> warned_;
+    std::unordered_set<const Symbol*> readTooEarly_;
     bool report_ = true;
 };
 

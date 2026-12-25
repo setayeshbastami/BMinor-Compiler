@@ -208,6 +208,7 @@ The analysis runs in two passes as the project spec suggests. The first pass is 
 | two definitions of one function | `duplicate-declaration` |
 | two globals with the same name | `duplicate-declaration` |
 | a definition that does not match its prototype | `conflicting-declaration` |
+| a prototype inside a body that does not match the function of that name outside | `conflicting-declaration` |
 
 ```bash
 ./build/bminor --check examples/invalid/duplicate_declarations.bminor
@@ -234,7 +235,7 @@ A name that is not declared is reported only once in each function like gcc does
 ./build/bminor --check examples/valid/scopes.bminor
 ```
 
-After the names are resolved the usage checker walks the bodies once more in source order. Reading a variable marks it as used and assigning to it marks it as initialized. A local variable that is read before it is given a value gets the `uninitialized-variable` warning and a variable that is never read gets the `unused-variable` info. Both messages are left out when the file has lexical or syntax errors because the parser may have dropped the statements that use the variable.
+After the names are resolved the usage checker walks the bodies once more in source order. Reading a variable marks it as used and assigning to it marks it as initialized. A variable that is read first keeps `is_initialized` as false even when it gets a value later. The body of a for loop is visited before its step because it also runs before it. A local variable that is read before it is given a value gets the `uninitialized-variable` warning and a variable that is never read gets the `unused-variable` info. Both messages are left out when the file has lexical or syntax errors because the parser may have dropped the statements that use the variable.
 
 The option `--symbols` prints the whole table. The scopes are indented like the first sample of the spec and the labels and the list of resolved names follow the second sample.
 
@@ -283,7 +284,7 @@ The type checker runs after the names are resolved. It walks the tree from the l
 
 The checker also looks at the statements and the declarations. The condition of if and for has to be boolean. A return has to give a value of the return type of its function. A variable cannot be void and an array variable needs a size. A brace list is checked element by element against the type of the array even when the lists are nested.
 
-A wrong expression gets a special error type. Any check that meets the error type stays silent so one mistake gives one message and the checker still goes on to the rest of the file. A name that could not be resolved also has the error type for the same reason. When the parameter list of a function has a syntax error its calls are not checked because the parser may have lost some parameters.
+A wrong expression gets a special error type. Any check that meets the error type stays silent so one mistake gives one message and the checker still goes on to the rest of the file. A name that could not be resolved also has the error type for the same reason. When the header of a function has a syntax error its calls are not checked because the parser may have lost some types. A variable or parameter whose own declaration has a syntax error stays in the table so its later uses do not cause more errors.
 
 ```bash
 ./build/bminor --check examples/invalid/type_errors.bminor
@@ -419,7 +420,7 @@ The examples folder has three groups of sample programs. The files in examples/v
 | invalid/missing_tokens.bminor | missing separators and brackets |
 | invalid/statements.bminor | wrong statements like while and nested functions |
 | invalid/syntax_recovery.bminor | several independent syntax errors in one file |
-| invalid/duplicate_declarations.bminor | global names declared twice and a definition that does not match its prototype |
+| invalid/duplicate_declarations.bminor | global names declared twice and a definition and a local prototype that do not match |
 | invalid/undefined_names.bminor | names that are not declared and a global used above its declaration and a local used outside its block |
 | invalid/type_errors.bminor | every kind of type error in one file |
 
@@ -471,7 +472,7 @@ The spec and the book do not settle every detail. Where they are silent we follo
 | print | integer and boolean and char and string values can be printed |
 | main | when a program has `main` it must be a function that returns integer and a file without `main` is accepted |
 | completion at global level | nothing is offered for a new name or for the initial value of a global because that value has to be a constant |
-| shadowing | hiding a name is allowed and gives a warning. A local prototype inside a body is declared in that block like any other name |
+| shadowing | hiding a name is allowed and gives a warning. A local prototype inside a body is declared in that block like any other name and must have the type of the function it hides |
 
 ## Known limitations of phase 2
 
@@ -479,8 +480,7 @@ The spec and the book do not settle every detail. Where they are silent we follo
 |---|---|
 | use before initialization | the check follows the order of the source and not the paths of the program so a value that is given in only one branch of an if is accepted |
 | missing return | a function that can reach its end without a return is accepted because the paths of the program are not followed |
-| completion after a mistake | a local whose own declaration has a syntax error is not offered because the parser drops that declaration |
-| hover after a mistake | a name inside a statement with a syntax error has no symbol because the parser drops that statement |
+| names after a mistake | a declaration without its `:` is dropped so its name is not known later and a name inside a broken statement has no symbol for hover |
 | values | only types are checked so an index outside the array or a division by zero is not found |
 
 ## Documentation

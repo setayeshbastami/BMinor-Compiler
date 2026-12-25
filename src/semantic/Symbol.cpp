@@ -1,5 +1,6 @@
 #include "semantic/Symbol.hpp"
 
+#include "ast/Ast.hpp"
 #include "semantic/Scope.hpp"
 
 #include <algorithm>
@@ -20,6 +21,11 @@ std::string_view symbolKindName(SymbolKind kind) {
 
 bool Symbol::isGlobal() const {
     return scope != nullptr && scope->kind == ScopeKind::Global;
+}
+
+bool Symbol::hasBrokenHeader() const {
+    const auto* function = dynamic_cast<const FuncDecl*>(declaration);
+    return function != nullptr && function->hasBrokenHeader;
 }
 
 bool Symbol::isVisibleAt(std::size_t offset) const {

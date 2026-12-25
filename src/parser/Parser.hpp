@@ -53,13 +53,16 @@ private:
     void synchronizeStatement();
     void synchronizeDeclaration();
     void recoverInsideHeader(std::size_t semicolonsAllowed);
+    void recoverVariable(VarDecl& variable, bool topLevel);
+    void recoverReturnType(FuncDecl& function);
+    void keepParameterNames(FuncDecl& function, std::size_t headerStart);
     void checkChainLength(std::size_t length);
     template <typename Expression>
     std::unique_ptr<Expression> measured(std::unique_ptr<Expression> expression) const;
 
     DeclPtr parseDeclaration(bool topLevel);
     std::unique_ptr<FuncDecl> parseFunctionRest(const Token& nameToken, bool topLevel);
-    std::unique_ptr<VarDecl> parseVariableRest(const Token& nameToken);
+    std::unique_ptr<VarDecl> parseVariableRest(const Token& nameToken, bool topLevel);
     std::unique_ptr<Param> parseParam();
     TypePtr parseType();
     ExprPtr parseInitializer();

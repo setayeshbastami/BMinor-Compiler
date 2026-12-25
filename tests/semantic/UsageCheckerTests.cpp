@@ -67,6 +67,7 @@ TEST_CASE("usage", "reading a local before it gets a value") {
                          "}\n");
     CHECK_EQ(checked.messages(),
              std::vector<std::string>{"3:11 uninitialized-variable 'x' is read before it is given a value"});
+    CHECK_FALSE(checked.local("x").isInitialized);
     CHECK(checked.semantic.diagnostics()[0].kind == DiagnosticKind::SemanticWarning);
     CHECK_FALSE(checked.semantic.hasErrors());
 }
@@ -181,4 +182,28 @@ TEST_CASE("usage", "a tree with syntax errors gets flags but no usage messages")
     CHECK_EQ(checked.messages(), std::vector<std::string>{});
     CHECK(checked.local("x").isUsed);
     CHECK_FALSE(checked.local("x").isInitialized);
+}
+
+TEST_CASE("usage", "the step of a loop runs after its body") {
+    auto good = check("main: function void () = {\n"
+                      "    i: integer;\n"
+                      "    s: integer;\n"
+                      "    for (i = 0; i < 9; i = i + s) { s = 1; }\n"
+                      "}\n");
+    CHECK_EQ(good.messages(), std::vector<std::string>{});
+    CHECK(good.local("s").isInitialized);
+    auto bad = check("main: function void () = {\n"
+                     "    i: integer;\n"
+                     "    s: integer;\n"
+                     "    for (i = s; i < 9; i++) { s = 1; }\n"
+                     "}\n");
+    CHECK_EQ(bad.messages(),
+             std::vector<std::string>{"4:14 uninitialized-variable 's' is read before it is given a value"});
+}
+
+TEST_CASE("usage", "a global that is used too early is not reported as never read") {
+    auto checked = check("f: function integer () = { return late; }\n"
+                         "late: integer = 1;\n");
+    CHECK_EQ(checked.messages(),
+             std::vector<std::string>{"1:35 undefined-symbol 'late' is used before its declaration at 2:1"});
 }
