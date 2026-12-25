@@ -490,8 +490,9 @@ The spec and the book do not settle every detail. Where they are silent we follo
 | docs/grammar.ebnf | the grammar of the parser in EBNF |
 | docs/grammar.md | the design of the grammar and the FIRST and FOLLOW sets and the error recovery |
 | docs/phase1-document.pdf | the technical document of phase 1 in Persian |
+| docs/phase2-document.pdf | the technical document of phase 2 in Persian |
 
-The Persian document explains the requirements of the project and my own assumptions in separate sections. It then covers the lexer and the grammar and the parser and the error recovery and the tree and the highlighter and the tests.
+The document of phase 1 explains the requirements of the project and my own assumptions in separate sections. It then covers the lexer and the grammar and the parser and the error recovery and the tree and the highlighter and the tests. The document of phase 2 explains our own decisions and the architecture and then covers the symbol table and the type checker and the diagnostics and the completion and the hover and the tests and the known limitations.
 
 ## Project structure
 
@@ -507,7 +508,7 @@ The Persian document explains the requirements of the project and my own assumpt
 | src/driver | the command line and the main function |
 | tests | the test framework and the unit tests and the golden script |
 | examples | sample programs and their generated outputs |
-| docs | the grammar and the Persian technical document |
+| docs | the grammar and the Persian technical documents |
 
 ## Testing
 
