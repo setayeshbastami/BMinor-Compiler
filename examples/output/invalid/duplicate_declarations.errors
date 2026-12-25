@@ -10,4 +10,7 @@ examples/invalid/duplicate_declarations.bminor:15:1: semantic error: function 'c
 examples/invalid/duplicate_declarations.bminor:20:1: semantic error: 'total' is already declared as a function at 19:1
  20 | total: integer = 0;
     | ^~~~~
+examples/invalid/duplicate_declarations.bminor:31:5: semantic error: function 'square' is declared here as (integer) -> boolean but as (integer) -> integer at 7:1
+ 31 |     square: function boolean (n: integer);
+    |     ^~~~~~
 exit status 1

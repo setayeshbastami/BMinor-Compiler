@@ -40,10 +40,20 @@
       "line": 20,
       "column": 1,
       "length": 5
+    },
+    {
+      "severity": "error",
+      "phase": "semantic",
+      "code": "conflicting-declaration",
+      "message": "function 'square' is declared here as (integer) -> boolean but as (integer) -> integer at 7:1",
+      "file": "examples/invalid/duplicate_declarations.bminor",
+      "line": 31,
+      "column": 5,
+      "length": 6
     }
   ],
   "summary": {
-    "errors": 4,
+    "errors": 5,
     "warnings": 0,
     "infos": 0
   }

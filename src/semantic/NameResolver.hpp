@@ -43,7 +43,7 @@ private:
     void resolveBranch(Stmt* branch, const std::string& label);
     bool atGlobalLevel() const;
     Symbol* declare(Symbol symbol, const Node& declaration);
-    void warnIfShadowing(const Symbol& symbol);
+    void compareWithOuter(const Symbol& symbol);
     void resolveUse(Identifier& use, bool isCall);
     void reportOnce(const Identifier& use, const std::string& message);
     static std::size_t endOf(const BlockStmt& block);

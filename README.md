@@ -208,6 +208,7 @@ The analysis runs in two passes as the project spec suggests. The first pass is 
 | two definitions of one function | `duplicate-declaration` |
 | two globals with the same name | `duplicate-declaration` |
 | a definition that does not match its prototype | `conflicting-declaration` |
+| a prototype inside a body that does not match the function of that name outside | `conflicting-declaration` |
 
 ```bash
 ./build/bminor --check examples/invalid/duplicate_declarations.bminor
@@ -419,7 +420,7 @@ The examples folder has three groups of sample programs. The files in examples/v
 | invalid/missing_tokens.bminor | missing separators and brackets |
 | invalid/statements.bminor | wrong statements like while and nested functions |
 | invalid/syntax_recovery.bminor | several independent syntax errors in one file |
-| invalid/duplicate_declarations.bminor | global names declared twice and a definition that does not match its prototype |
+| invalid/duplicate_declarations.bminor | global names declared twice and a definition and a local prototype that do not match |
 | invalid/undefined_names.bminor | names that are not declared and a global used above its declaration and a local used outside its block |
 | invalid/type_errors.bminor | every kind of type error in one file |
 
@@ -471,7 +472,7 @@ The spec and the book do not settle every detail. Where they are silent we follo
 | print | integer and boolean and char and string values can be printed |
 | main | when a program has `main` it must be a function that returns integer and a file without `main` is accepted |
 | completion at global level | nothing is offered for a new name or for the initial value of a global because that value has to be a constant |
-| shadowing | hiding a name is allowed and gives a warning. A local prototype inside a body is declared in that block like any other name |
+| shadowing | hiding a name is allowed and gives a warning. A local prototype inside a body is declared in that block like any other name and must have the type of the function it hides |
 
 ## Known limitations of phase 2
 
