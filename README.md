@@ -235,7 +235,7 @@ A name that is not declared is reported only once in each function like gcc does
 ./build/bminor --check examples/valid/scopes.bminor
 ```
 
-After the names are resolved the usage checker walks the bodies once more in source order. Reading a variable marks it as used and assigning to it marks it as initialized. A local variable that is read before it is given a value gets the `uninitialized-variable` warning and a variable that is never read gets the `unused-variable` info. Both messages are left out when the file has lexical or syntax errors because the parser may have dropped the statements that use the variable.
+After the names are resolved the usage checker walks the bodies once more in source order. Reading a variable marks it as used and assigning to it marks it as initialized. A variable that is read first keeps `is_initialized` as false even when it gets a value later. The body of a for loop is visited before its step because it also runs before it. A local variable that is read before it is given a value gets the `uninitialized-variable` warning and a variable that is never read gets the `unused-variable` info. Both messages are left out when the file has lexical or syntax errors because the parser may have dropped the statements that use the variable.
 
 The option `--symbols` prints the whole table. The scopes are indented like the first sample of the spec and the labels and the list of resolved names follow the second sample.
 

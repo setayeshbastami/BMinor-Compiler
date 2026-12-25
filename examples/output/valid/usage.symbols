@@ -5,7 +5,7 @@ Global Scope
   Function Scope [average]
     [param]     'values' : array [] integer  defined at 5:28  initialized, used
     [param]     'count'  : integer           defined at 5:54  initialized, used
-    [var]       'sum'    : integer           defined at 6:5   initialized, used
+    [var]       'sum'    : integer           defined at 6:5   uninitialized, used
     [var]       'i'      : integer           defined at 7:5   initialized, used
     -- References resolved in Pass 2 --
     use  'i'     at 8:10   -> resolves to [var] defined at 7:5

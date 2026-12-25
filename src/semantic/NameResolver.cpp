@@ -84,6 +84,7 @@ void NameResolver::resolveUse(Identifier& use, bool isCall) {
     bool declaredLater = symbol->kind == SymbolKind::Variable && symbol->isGlobal() &&
                          symbol->location.offset > use.location.offset;
     if (declaredLater) {
+        symbol->isUsed = true;
         reportOnce(use, "'" + use.name + "' is used before its declaration at " + symbol->location.lineColumn());
         return;
     }
